@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from "next/server";
+import nodemailer from "nodemailer";
+
+/* Demo-request / contact endpoint — real SMTP, not a stub. Ported from
+   the Hostinger mailbox already set up for deepak@kryexlabs.com. Fresh
+   transporter per request (pool:true caused silent failures under
+   Next.js's request model in practice). */
+function makeTransporter() {
+  return nodemailer.createTransport({
+    host: "smtp.hostinger.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user: "deepak@kryexlabs.com",
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
+}
+
+function buildConfirmationHTML(name: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>We received your request — Kryex Labs</title></head>
+<body style="margin:0;padding:0;background:#06070A;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#06070A;padding:48px 20px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#0F1116;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.4);">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#2E90FF 0%,#0A2460 100%);"></td></tr>
+        <tr><td style="padding:36px 44px 8px;">
+          <div style="display:inline-block;background:#F3F5F9;border-radius:8px;padding:10px 14px;margin:0 0 28px;line-height:0;">
+            <img src="https://www.kryexlabs.com/kryex-logo.png" alt="Kryex Labs" width="110" style="display:block;height:auto;" />
+          </div>
+          <h1 style="margin:0 0 8px;font-size:26px;font-weight:700;color:#F3F5F9;line-height:1.2;letter-spacing:-0.01em;">Request received.</h1>
+          <p style="margin:24px 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">Hi ${name},</p>
+          <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
+            Thanks for reaching out about Kryex. Our team reviews every request and will get back to you
+            <strong style="color:#F3F5F9;">within one business day.</strong>
+          </p>
+          <p style="margin:0 0 36px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
+            In the meantime, the <a href="https://www.kryexlabs.com/docs" style="color:#2E90FF;text-decoration:none;">docs</a> cover the architecture end to end.
+          </p>
+          <div style="height:1px;background:#1A1D25;margin:0 0 28px;"></div>
+          <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
+          <p style="margin:8px 0 32px;"><a href="mailto:deepak@kryexlabs.com" style="font-size:13px;color:#2E90FF;text-decoration:none;">deepak@kryexlabs.com</a></p>
+        </td></tr>
+        <tr><td style="padding:24px 44px;border-top:1px solid #1A1D25;">
+          <p style="margin:0;font-size:11px;color:#545A69;">© 2026 Kryex Labs. All rights reserved.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+function buildNotificationHTML(name: string, email: string, company: string, message: string): string {
+  const ts = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>New demo request — Kryex Labs</title></head>
+<body style="margin:0;padding:0;background:#06070A;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#06070A;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="520" cellpadding="0" cellspacing="0" style="background:#0F1116;border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+        <tr><td style="padding:22px 32px;border-bottom:1px solid #1A1D25;">
+          <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#2E90FF;">New demo request</p>
+          <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#F3F5F9;">${name}</h1>
+        </td></tr>
+        <tr><td style="padding:28px 32px;">
+          <p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7A8090;">Email</p>
+          <p style="margin:0 0 18px;font-size:14px;"><a href="mailto:${email}" style="color:#2E90FF;text-decoration:none;">${email}</a></p>
+          ${company ? `<p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7A8090;">Company</p><p style="margin:0 0 18px;font-size:14px;color:#F3F5F9;">${company}</p>` : ""}
+          <p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7A8090;">Message</p>
+          <p style="margin:6px 0 0;font-size:13.5px;color:#B2B7C2;line-height:1.7;white-space:pre-wrap;">${message}</p>
+          <p style="margin:24px 0 0;font-size:11px;color:#545A69;">Received: ${ts}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const { name, email, company, message } = await req.json();
+
+    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+      return NextResponse.json({ error: "Name, email, and message are required." }, { status: 400 });
+    }
+
+    const transport = makeTransporter();
+
+    const results = await Promise.allSettled([
+      transport.sendMail({
+        from: '"Kryex Labs" <deepak@kryexlabs.com>',
+        to: email,
+        subject: "We received your request — Kryex Labs",
+        html: buildConfirmationHTML(name),
+      }),
+      transport.sendMail({
+        from: '"Kryex Labs" <deepak@kryexlabs.com>',
+        to: "deepak@kryexlabs.com",
+        subject: `New demo request from ${name}`,
+        html: buildNotificationHTML(name, email, company || "", message),
+        replyTo: email,
+      }),
+    ]);
+
+    results.forEach((r, i) => {
+      if (r.status === "rejected") console.error(`Email ${i === 0 ? "confirmation" : "notification"} failed:`, r.reason);
+    });
+
+    transport.close();
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("Contact API error:", err);
+    return NextResponse.json({ error: "Something went wrong. Email deepak@kryexlabs.com directly." }, { status: 500 });
+  }
+}

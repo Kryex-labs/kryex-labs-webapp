@@ -1,0 +1,26 @@
+import { MetadataRoute } from "next";
+import { ALL_DOC_PAGES } from "@/lib/docs-nav";
+
+/* This deploy replaces the old kryexlabs.com agency site (services/about/
+   contact + per-service pages) with the product site — same domain, a
+   completely different page set. This sitemap reflects ONLY what
+   actually exists now; the old /services and /services/[slug] URLs are
+   intentionally gone, not carried forward as dead entries. */
+const BASE_URL = "https://www.kryexlabs.com";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: BASE_URL, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${BASE_URL}/security`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${BASE_URL}/about`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/demo`, changeFrequency: "monthly", priority: 0.8 },
+  ];
+
+  const docPages: MetadataRoute.Sitemap = ALL_DOC_PAGES.map((page) => ({
+    url: `${BASE_URL}/docs/en/${page.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...docPages];
+}

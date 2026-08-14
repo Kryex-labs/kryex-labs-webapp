@@ -1,0 +1,1431 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   PRODUCT FRAME — a faithful replica of the Kryex Code desktop shell.
+
+   Class names, structure, spacing and states are lifted from the real app
+   (kryex-desktop/prototype/css/{shell,components}.css) so this stays true
+   as the product evolves: when the app changes, this file is the diff.
+
+   Scoped under .kx so nothing here can leak into the marketing page.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.kx {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 700px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--text-1);
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--ring-strong), var(--shadow-window);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ═══ Titlebar — two rows, exactly as the app ═════════════════════════ */
+.kx-titlebar { flex: none; display: flex; flex-direction: column; background: var(--bg); }
+.kx-tb-row { display: flex; align-items: center; min-width: 0; }
+/* Row 1 is a 3-column grid, not a flex row — the search bar sits in the
+   dedicated center column (justify-self: center) with an equal-width
+   empty column mirroring the left cluster on the right, so it stays
+   visually centered no matter how long the session name gets. A plain
+   flex row with `margin: 0 auto` only centers within whatever space is
+   left after the OTHER siblings, which skews left the moment nothing
+   balances it on the right (exactly what happened after the win-controls
+   moved off the right edge for the macOS titlebar treatment). */
+.kx-tb-row-1 { height: 40px; padding: 0 var(--s-3); display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; column-gap: var(--s-3); align-items: center; }
+.kx-tb-left { grid-column: 1; justify-self: start; display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.kx-tb-row-2 { height: 28px; padding: 0 var(--s-3) var(--s-1); gap: var(--s-2); }
+
+.kx-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; flex: none;
+  color: var(--text-3);
+  background: transparent; border: none; border-radius: var(--r-ctl);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.kx-icon-btn:hover { background: var(--surface-3); color: var(--text-1); }
+.kx-icon-btn.active { color: var(--accent); background: var(--accent-soft); }
+.kx-icon-btn[aria-hidden="true"] { cursor: default; }
+
+.kx-session-id {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-width: 60px; max-width: 260px; flex: 0 1 auto;
+}
+.kx-session-name {
+  flex: 1 1 auto; min-width: 0;
+  font: 600 var(--fs-ui)/1 var(--font-ui);
+  color: var(--text-2);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.kx-ws-badge {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 20px; padding: 0 8px; max-width: 130px;
+  font: 500 11px/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+}
+.kx-ws-badge .kx-chev { color: var(--text-4); }
+
+.kx-search-pill {
+  grid-column: 2; width: 100%;
+  display: flex; align-items: center; gap: var(--s-2);
+  height: 26px; padding: 0 var(--s-3);
+  font: 400 var(--fs-ui)/1 var(--font-ui); text-align: left;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.kx-search-pill:hover { background: var(--surface-3); box-shadow: var(--ring-strong); color: var(--text-3); }
+.kx-search-pill .kx-kbd { margin-left: auto; }
+
+.kx-kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 17px; height: 17px; padding: 0 4.5px;
+  font: 500 10px/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-3);
+  border-radius: 4px;
+  box-shadow: var(--ring);
+}
+
+/* macOS-style traffic lights, leftmost element of the titlebar — the
+   universal "premium native app" convention every comparable product
+   screenshot uses, regardless of which OS the real app actually ships
+   on. Plain colored dots, no hover state: real macOS only reveals the
+   glyph on hover, and a static screenshot doesn't have a live hover to
+   show, so a hover effect here would just look unfinished. */
+.kx-win-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+.kx-win-controls span {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  cursor: default;
+}
+.kx-win-controls span:nth-child(1) { background: #ff5f57; }
+.kx-win-controls span:nth-child(2) { background: #febc2e; }
+.kx-win-controls span:nth-child(3) { background: #28c840; }
+
+.kx-tb-right { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+
+/* ═══ Main — floating cards on the app ground ════════════════════════ */
+.kx-main {
+  flex: 1; display: flex;
+  min-width: 0; min-height: 0;
+  padding: 0 var(--s-2) var(--s-2);
+  overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+.kx-sidebar {
+  width: 230px; flex: none;
+  display: flex; flex-direction: column;
+  background: var(--surface-1);
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  min-height: 0; overflow: hidden;
+}
+.kx-sidebar-top { padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); }
+
+.kx-seg {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--surface-2);
+  border-radius: var(--r-in);
+  box-shadow: var(--ring);
+}
+.kx-seg-btn {
+  flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 26px;
+  font: 500 var(--fs-ui)/1 var(--font-ui);
+  color: var(--text-3);
+  background: transparent; border: none; border-radius: 6px;
+}
+.kx-seg-btn.active {
+  color: var(--text-1);
+  background: var(--surface-4);
+  box-shadow: var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.kx-new-session {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%;
+  height: 30px; padding: 0 var(--s-3);
+  font: 500 var(--fs-ui)/1 var(--font-ui); text-align: left;
+  color: var(--text-1);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-in);
+  box-shadow: var(--ring-strong);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.kx-new-session:hover { background: var(--surface-3); }
+.kx-new-session:active { transform: translateY(0.5px); }
+.kx-new-session .kx-plus { color: var(--accent); }
+.kx-new-session .kx-kbd:first-of-type { margin-left: auto; }
+
+.kx-sidebar-search {
+  position: relative; width: 100%;
+  display: flex; align-items: center; gap: var(--s-2);
+  height: 28px; padding: 0 var(--s-3) 0 28px;
+  font: 400 var(--fs-ui)/1 var(--font-ui); text-align: left;
+  color: var(--text-4);
+  background: transparent; border: none;
+  border-radius: var(--r-in);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: box-shadow var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.kx-sidebar-search:hover { background: var(--surface-2); box-shadow: var(--ring-strong); }
+.kx-sidebar-search .kx-lens {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  color: var(--text-4);
+}
+
+.kx-session-scroll { flex: 1; overflow: hidden; padding: 0 var(--s-2) var(--s-3); }
+.kx-sess-group { margin-top: var(--s-3); }
+.kx-sess-group-label {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  font: 600 10.5px/1 var(--font-ui);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-4);
+}
+.kx-sess-group-label .kx-count { margin-left: auto; font-weight: 500; }
+
+.kx-sess-item {
+  width: 100%; min-width: 0;
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: 6px var(--s-2);
+  border: none; border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--text-2);
+  font: 400 var(--fs-ui)/1.35 var(--font-ui);
+  text-align: left;
+}
+.kx-sess-item.clickable {
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.kx-sess-item.clickable:hover { background: var(--surface-2); color: var(--text-1); }
+.kx-sess-item.active {
+  background: var(--surface-3); color: var(--text-1);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.kx-sess-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kx-sess-meta { font-size: 10.5px; color: var(--text-4); flex: none; }
+
+.kx-hr { height: 1px; background: var(--line); border: none; }
+
+.kx-account {
+  display: flex; align-items: center; gap: var(--s-2);
+  margin: var(--s-2); padding: var(--s-2);
+  border-radius: var(--r-in);
+}
+.kx-avatar {
+  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font: 700 10.5px/1 var(--font-ui);
+  color: #fff;
+  background: linear-gradient(135deg, #2E90FF, #1B5FD6);
+}
+.kx-acc-name { font: 500 var(--fs-ui)/1.3 var(--font-ui); color: var(--text-1); }
+.kx-acc-tier { font-size: 10.5px; color: var(--text-4); }
+.kx-account .kx-chev { margin-left: auto; color: var(--text-4); }
+
+/* ── Center — the canvas, deliberately NOT a card ────────────────────── */
+.kx-center {
+  position: relative;
+  flex: 1; display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  overflow: hidden;
+}
+
+/* The transcript scrolls. Note there is NO justify-content here: pairing
+   `justify-content: flex-end` with a scroll container overflows content off
+   the TOP of the box, where no scrollbar can reach it. Bottom-anchoring is
+   done with `margin-top: auto` on the inner column instead, which keeps a
+   short turn pinned low but still lets a long one scroll normally. */
+.kx-stream {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--s-4) var(--s-5) 0;
+  display: flex; flex-direction: column;
+}
+.kx-stream-inner {
+  display: flex; flex-direction: column; gap: var(--s-4);
+  max-width: 720px; width: 100%; margin: auto auto 0;
+  padding-bottom: var(--s-3);
+}
+
+/* Empty state — the app's "Start a task" */
+.kx-empty {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--s-2);
+  text-align: center; padding: var(--s-3) var(--s-4) var(--s-4);
+}
+.kx-empty-glyph {
+  width: 44px; height: 44px; border-radius: var(--r-card);
+  display: grid; place-items: center;
+  color: var(--text-3);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+.kx-empty h3 { font: 600 15px/1.3 var(--font-ui); color: var(--text-1); }
+.kx-empty p { font-size: var(--fs-ui); color: var(--text-3); max-width: 42ch; line-height: 1.6; }
+
+/* Suggested prompts — nothing runs until one is picked. Each card names
+   the CATEGORY of engineering work above the prompt, so the four together
+   read as a range of capability rather than four sample sentences. */
+.kx-suggest {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  width: 100%; max-width: 620px;
+  margin-top: var(--s-4);
+}
+/* The data workflow leads — it tells the governance story most completely,
+   so it gets the full width above the 2×2. */
+.kx-suggest-card:first-child { grid-column: 1 / -1; }
+.kx-suggest-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 9px 30px 10px 13px;
+  text-align: left;
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition:
+    background var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.kx-suggest-card:hover {
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--accent-line);
+  transform: translateY(-1px);
+}
+.kx-suggest-card:active { transform: translateY(0); }
+.kx-suggest-cat {
+  font: 600 9.5px/1 var(--font-ui);
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--accent);
+}
+.kx-suggest-text {
+  font: 400 11.5px/1.5 var(--font-ui);
+  color: var(--text-2);
+}
+.kx-suggest-card:hover .kx-suggest-text { color: var(--text-1); }
+.kx-suggest-go {
+  position: absolute; right: 11px; top: 13px;
+  color: var(--text-4);
+  opacity: 0; transform: translateX(-3px);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.kx-suggest-card:hover .kx-suggest-go { opacity: 1; transform: translateX(0); color: var(--accent); }
+
+/* Run another — sits above the composer once a session settles */
+.kx-another {
+  display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
+  max-width: 720px; margin: 0 auto var(--s-2);
+}
+.kx-another-label {
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-4);
+}
+.kx-another-pill {
+  height: 24px; padding: 0 10px;
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-pill);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.kx-another-pill:hover {
+  color: var(--text-1);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+
+/* User cell — right-aligned bubble */
+.kx-cell-user { display: flex; justify-content: flex-end; }
+.kx-bubble {
+  max-width: 78%;
+  padding: var(--s-2) var(--s-3);
+  font: 400 var(--fs-body)/1.55 var(--font-ui);
+  color: var(--text-1);
+  background: var(--surface-2);
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+}
+
+.kx-cell-assistant { display: flex; flex-direction: column; gap: var(--s-2); }
+/* ── Assistant prose ──────────────────────────────────────────────────
+   Same typographic contract as the app: body copy in --text-1, real
+   headings, real lists with muted markers, tables with a hairline ring,
+   and fenced code with a language header + line gutter. */
+.kx-md {
+  font: 400 var(--fs-body)/1.65 var(--font-ui);
+  color: var(--text-1);
+  user-select: text;
+  display: flex; flex-direction: column; gap: var(--s-2);
+}
+.kx-md > :first-child { margin-top: 0; }
+.kx-md code {
+  font: 500 12px/1.4 var(--font-mono);
+  color: var(--text-1);
+  background: var(--surface-3);
+  padding: 1.5px 5px; border-radius: 4px;
+  box-shadow: var(--ring);
+}
+.kx-md strong { color: var(--text-1); font-weight: 600; }
+.kx-md em { color: var(--text-1); font-style: italic; }
+.kx-md a { color: var(--accent); text-decoration: none; }
+.kx-md a:hover { text-decoration: underline; }
+
+.kx-md .md-h {
+  font-weight: 600; color: var(--text-1);
+  margin: var(--s-2) 0 0; line-height: 1.35;
+}
+.kx-md h2.md-h { font-size: 16px; letter-spacing: -0.01em; }
+.kx-md h3.md-h { font-size: 14.5px; letter-spacing: -0.005em; }
+.kx-md h4.md-h, .kx-md h5.md-h, .kx-md h6.md-h {
+  font-size: var(--fs-ui); text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-3);
+}
+
+.kx-md .md-ul, .kx-md .md-ol {
+  margin: 0; padding-left: 1.35em;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.kx-md .md-ul li, .kx-md .md-ol li { padding-left: 3px; }
+/* Nested lists sit tight under their parent item rather than opening a
+   second full-height block. */
+.kx-md .md-ul .md-ul, .kx-md .md-ul .md-ol,
+.kx-md .md-ol .md-ul, .kx-md .md-ol .md-ol {
+  margin-top: 5px; padding-left: 1.15em; gap: 4px;
+}
+.kx-md .md-ul .md-ul li::marker { color: var(--text-4); }
+.kx-md .md-ul li::marker { color: var(--accent); }
+.kx-md .md-ol li::marker { color: var(--text-4); font-variant-numeric: tabular-nums; }
+
+.kx-md .md-quote {
+  margin: 0; padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--accent-line);
+  background: var(--surface-2);
+  border-radius: 0 var(--r-ctl) var(--r-ctl) 0;
+  color: var(--text-2);
+}
+.kx-md .md-hr { height: 1px; background: var(--line); border: none; margin: var(--s-1) 0; }
+
+.kx-md .md-table-wrap {
+  overflow-x: auto; border-radius: var(--r-ctl); box-shadow: var(--ring);
+}
+.kx-md .md-table { border-collapse: collapse; width: 100%; font-size: var(--fs-ui); }
+.kx-md .md-table th, .kx-md .md-table td {
+  padding: 6px var(--s-3); text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.kx-md .md-table th { font-weight: 600; color: var(--text-2); background: var(--surface-2); }
+.kx-md .md-table td { color: var(--text-2); }
+.kx-md .md-table tr:last-child td { border-bottom: none; }
+
+/* Fenced code — header row, then gutter + body, like the app's file viewer */
+.kx-md .md-code {
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+.kx-md .md-code-head {
+  display: flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 var(--s-2) 0 var(--s-3);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-3);
+}
+.kx-md .md-code-file {
+  font: 400 var(--fs-caption)/1 var(--font-mono);
+  color: var(--text-4);
+  padding-left: 7px;
+  border-left: 1px solid var(--line-strong);
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.kx-md .md-code-copy {
+  margin-left: auto;
+  height: 20px; padding: 0 8px;
+  font: 500 10.5px/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-1);
+  border: none; border-radius: 5px;
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.kx-md .md-code-copy:hover { color: var(--text-1); background: var(--surface-2); }
+.kx-md .md-code-wrap { display: flex; align-items: stretch; overflow-x: auto; background: var(--surface-2); }
+.kx-md .md-code-gutter {
+  flex: none; margin: 0; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  font: 400 11.5px/1.6 var(--font-mono);
+  color: var(--text-4);
+  background: color-mix(in srgb, var(--surface-1) 55%, var(--surface-2));
+  text-align: right; user-select: none;
+}
+.kx-md .md-code-body {
+  flex: 1; margin: 0; padding: var(--s-2) var(--s-3);
+  font: 400 11.5px/1.6 var(--font-mono);
+  color: var(--text-1);
+  white-space: pre;
+}
+
+/* ── Tool group — collapsed is ONE naked line. No box, no border. ────── */
+.kx-tool-group { position: relative; }
+.kx-tool-group-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%; padding: 2px 0;
+  font: 500 var(--fs-ui)/1.5 var(--font-ui);
+  color: var(--text-3);
+  background: transparent; border: none; text-align: left;
+}
+.kx-tool-group-head .kx-summary { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kx-tool-group-head .kx-count { flex: none; color: var(--text-4); font-size: var(--fs-caption); }
+.kx-tool-group-head .kx-chev {
+  flex: none; color: var(--text-4);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.kx-tool-group.open .kx-tool-group-head .kx-chev { transform: rotate(90deg); }
+
+.kx-tg-add { color: var(--added); }
+.kx-tg-del { color: var(--deleted); }
+
+/* Glassy shimmer through the glyphs while a call is in flight */
+.kx-tool-group-head.running .kx-summary {
+  background: linear-gradient(90deg,
+    var(--text-4) 0%, var(--text-4) 38%,
+    var(--text-1) 50%,
+    var(--text-4) 62%, var(--text-4) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: kx-tg-shimmer 1.5s linear infinite;
+}
+@keyframes kx-tg-shimmer {
+  0%   { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-tool-group-head.running .kx-summary {
+    animation: none; background: none;
+    -webkit-text-fill-color: currentColor; color: var(--text-2);
+  }
+}
+
+.kx-tool-group-body {
+  margin-top: var(--s-1);
+  background: var(--surface-2);
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+.kx-tool-row { border-top: 1px solid var(--line); }
+.kx-tool-row:first-child { border-top: none; }
+.kx-trow-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%; padding: 6px var(--s-3);
+  border: none; background: transparent; text-align: left;
+  font: 400 var(--fs-caption)/1.4 var(--font-ui);
+  color: var(--text-3);
+}
+.kx-trow-head .kx-t-verb { flex: none; color: var(--text-4); }
+.kx-trow-head .kx-t-target {
+  flex: 0 1 auto; min-width: 0;
+  font: 500 var(--fs-caption)/1.4 var(--font-ui); color: var(--text-2);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.kx-trow-head .kx-fill { flex: 1; }
+.kx-trow-head .kx-t-stat { flex: none; font-size: 10px; }
+.kx-trow-head .kx-t-stat.ok { color: var(--ok); }
+.kx-trow-head .kx-chev { flex: none; color: var(--text-4); }
+
+/* ── Diff — dual sticky gutters, product parity ──────────────────────── */
+.kx-tdiff {
+  margin-top: var(--s-2);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  overflow: auto; max-height: 200px;
+  background: var(--surface-1);
+}
+.kx-tdiff-line {
+  display: flex;
+  width: max-content; min-width: 100%;
+  font: 400 11px/1.7 var(--font-mono);
+  white-space: pre;
+}
+.kx-tdiff-num {
+  flex: none; width: 34px; text-align: right; padding: 0 8px;
+  color: var(--text-4);
+  background: var(--surface-1);
+  border-right: 1px solid var(--line);
+}
+.kx-tdiff-content { padding: 0 var(--s-3); color: var(--text-2); }
+.kx-tdiff-line.add { background: color-mix(in srgb, var(--added) 10%, transparent); }
+.kx-tdiff-line.add .kx-tdiff-num { color: var(--added); background: color-mix(in srgb, var(--added) 14%, var(--surface-1)); }
+.kx-tdiff-line.del { background: color-mix(in srgb, var(--deleted) 9%, transparent); }
+.kx-tdiff-line.del .kx-tdiff-num { color: var(--deleted); background: color-mix(in srgb, var(--deleted) 13%, var(--surface-1)); }
+
+/* ── Todo card ───────────────────────────────────────────────────────── */
+.kx-todo {
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  padding: var(--s-2) var(--s-3);
+}
+.kx-todo-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  font: 600 var(--fs-caption)/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: var(--s-2);
+}
+.kx-todo-item {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: 4px 0;
+  font-size: var(--fs-ui); color: var(--text-2);
+}
+.kx-todo-item .kx-box {
+  width: 13px; height: 13px; border-radius: 4px; flex: none;
+  box-shadow: var(--ring-strong);
+  display: grid; place-items: center; color: #fff;
+}
+.kx-todo-item.done { color: var(--text-4); text-decoration: line-through; }
+.kx-todo-item.done .kx-box { background: var(--ok); box-shadow: none; }
+.kx-todo-item.now { color: var(--text-1); font-weight: 500; }
+.kx-todo-item.now .kx-box { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* ── Approval cell — inline, never modal. THE product moment. ────────── */
+.kx-approval {
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--warn), var(--ring);
+  overflow: hidden;
+  animation: kx-rise var(--dur-3) var(--ease-out);
+}
+@keyframes kx-rise { from { opacity: 0; transform: translateY(6px); } }
+
+.kx-approval-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font: 600 var(--fs-ui)/1 var(--font-ui);
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.kx-approval-body { padding: var(--s-3); }
+.kx-approval-body .kx-cmd {
+  display: block;
+  padding: var(--s-2) var(--s-3);
+  font: 400 12px/1.6 var(--font-mono);
+  /* --term-bg is dark in BOTH themes, so this text color must stay fixed
+     light too — following --text-1 would render black-on-black in light. */
+  color: #D8D8DE;
+  background: var(--term-bg);
+  border-radius: var(--r-ctl);
+  white-space: pre-wrap; word-break: break-word;
+}
+.kx-approval-actions {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-1) var(--s-3) var(--s-3);
+  flex-wrap: wrap;
+}
+.kx-approval-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  height: 24px; padding: 0 var(--s-2);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-ctl);
+  box-shadow: var(--ring-strong);
+}
+.kx-approval-btn.primary {
+  color: var(--accent-text); background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.kx-approval-kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 16px; padding: 0 4px;
+  font: 600 10.5px/1 var(--font-mono);
+  color: var(--text-3);
+  background: var(--surface-4);
+  border-radius: 4px;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.kx-approval-kbd.on-primary {
+  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Resolved — morphs in place so the decision stays auditable */
+.kx-approval.resolved { box-shadow: var(--ring); }
+.kx-approval.resolved .kx-approval-head { color: var(--text-3); background: transparent; }
+.kx-approval.resolved.denied .kx-approval-head .kx-res-icon { color: var(--danger); }
+
+/* ── Blocked by grant — the execution boundary ────────────────────────
+   Distinct from the amber approval gate on purpose. Amber means "someone
+   needs to decide". This is red and already decided: the call exceeded the
+   caller's access, the gateway refused it server-side, and the only way
+   forward is more access — which the agent can go and ask for. */
+.kx-err-card {
+  border-radius: var(--r-card);
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 24%, transparent);
+  overflow: hidden;
+}
+.kx-err-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font: 600 var(--fs-ui)/1.4 var(--font-ui);
+  color: var(--danger);
+}
+.kx-err-ico { flex: none; }
+.kx-err-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* have → need, the whole denial in three glyphs */
+.kx-caps { display: inline-flex; align-items: center; gap: 5px; flex: none; color: var(--text-4); }
+.kx-cap {
+  font: 700 9.5px/1 var(--font-ui);
+  letter-spacing: 0.05em;
+  padding: 3px 6px; border-radius: var(--r-pill);
+}
+.kx-cap.have { color: var(--text-3); background: var(--surface-3); }
+.kx-cap.need { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+
+.kx-err-hint {
+  padding: 0 var(--s-3) var(--s-2) calc(var(--s-3) + 13px + var(--s-2));
+  font: 400 var(--fs-caption)/1.6 var(--font-ui);
+  color: var(--text-2);
+}
+.kx-err-hint strong { color: var(--text-1); font-weight: 600; }
+.kx-err-audit {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 6px;
+  color: var(--text-4);
+}
+.kx-err-actions {
+  display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
+  padding: 0 var(--s-3) var(--s-3) calc(var(--s-3) + 13px + var(--s-2));
+}
+.kx-requested {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 var(--fs-caption)/1.4 var(--font-ui);
+  color: var(--ok);
+}
+
+/* Approved approval — resolves calm, not loud */
+.kx-approval.resolved.approved { box-shadow: var(--ring); }
+.kx-approval.resolved.approved .kx-approval-head { color: var(--text-3); background: transparent; }
+.kx-approval.resolved.approved .kx-res-icon { color: var(--ok); }
+
+/* Turn meta — "{tokens} · {phrase}" in ONE persistent row, per the app */
+.kx-turn-meta {
+  display: flex; align-items: center; gap: var(--s-2);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  padding-top: var(--s-1);
+}
+.kx-turn-meta .kx-spark { color: var(--accent); }
+.kx-turn-meta .kx-sep { opacity: 0.5; }
+.kx-turn-meta.thinking .kx-spark { animation: kx-think 1.6s ease-in-out infinite; }
+@keyframes kx-think {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50%      { opacity: 1;    transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-turn-meta.thinking .kx-spark { animation: none; }
+}
+/* The phrase fades in place as it rotates — it never becomes a second line */
+.kx-think-phrase {
+  min-width: 0;
+  animation: kx-phrase 260ms var(--ease-out);
+}
+@keyframes kx-phrase { from { opacity: 0; } }
+
+/* ── Composer ────────────────────────────────────────────────────────── */
+.kx-composer-wrap {
+  flex: none;
+  padding: var(--s-1) var(--s-5) var(--s-3);
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+.kx-composer {
+  max-width: 720px; margin: 0 auto;
+  background: var(--surface-2);
+  border-radius: var(--r-ovl);
+  box-shadow: var(--ring-strong);
+}
+.kx-composer.focused { box-shadow: 0 0 0 1px var(--accent-line); }
+.kx-composer-input-row { display: flex; align-items: flex-end; }
+.kx-composer-text {
+  display: block; flex: 1; min-width: 0; min-height: 52px;
+  padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+  font: 400 var(--fs-body)/1.55 var(--font-ui);
+  color: var(--text-1);
+}
+.kx-composer-text.placeholder { color: var(--text-4); }
+
+/* The real input. Inherits the composer's own type so switching between
+   the scripted typewriter and live typing is seamless. */
+.kx-composer-ta {
+  display: block; flex: 1; min-width: 0;
+  min-height: 52px; max-height: 132px;
+  padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+  font: 400 var(--fs-body)/1.55 var(--font-ui);
+  color: var(--text-1);
+  background: transparent;
+  border: none; resize: none; outline: none;
+  user-select: text;
+}
+.kx-composer-ta::placeholder { color: var(--text-4); }
+.kx-composer-ta:disabled { opacity: 0.6; }
+/* The composer box already shows focus via :focus-within — a second ring
+   inside it reads as a misaligned double border. */
+.kx-composer-ta:focus-visible { box-shadow: none; }
+.kx-composer:focus-within { box-shadow: 0 0 0 1px var(--accent-line); }
+
+.kx-send-btn { cursor: pointer; transition: background var(--dur-2) var(--ease-out); }
+.kx-send-btn:disabled { cursor: default; }
+.kx-send-btn:not(.idle):hover { background: var(--accent-hover); }
+
+.kx-empty-or {
+  margin-top: var(--s-1);
+  font-size: 11px !important;
+  color: var(--text-4) !important;
+}
+.kx-caret {
+  display: inline-block; width: 1.5px; height: 15px;
+  background: var(--accent); vertical-align: -3px; margin-left: 1px;
+  animation: kx-caret-blink 1s steps(1) infinite;
+}
+@keyframes kx-caret-blink { 50% { opacity: 0; } }
+
+/* Streaming reply caret — sits right after the growing markdown block, so
+   the eye has one clear "still writing" signal without a layout jump each
+   time a new paragraph starts. */
+.kx-stream-caret {
+  display: inline-block; width: 2px; height: 13px;
+  margin-top: 2px;
+  background: var(--accent);
+  animation: kx-caret-blink 0.9s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-caret, .kx-stream-caret { animation: none; }
+}
+
+.kx-send-btn {
+  flex: none; margin: 0 var(--s-3) 10px 0;
+  width: 28px; height: 28px; border-radius: var(--r-ctl);
+  display: grid; place-items: center;
+  color: var(--accent-text); background: var(--accent);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.kx-send-btn.idle { color: var(--text-4); background: var(--surface-4); box-shadow: none; }
+
+.kx-composer-bar {
+  display: flex; align-items: center; gap: var(--s-1);
+  max-width: 720px; margin: var(--s-2) auto 0;
+  padding: 0 2px;
+}
+.kx-composer-bar .kx-spacer { flex: 1; }
+.kx-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 var(--s-2);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-2);
+  background: transparent; border: none; border-radius: var(--r-ctl);
+}
+.kx-chip.muted { color: var(--text-4); font-variant-numeric: tabular-nums; }
+
+/* ── Composer pickers + their popovers ────────────────────────────── */
+.kx-chip-wrap { position: relative; display: inline-flex; }
+.kx-chip.pick { cursor: pointer; }
+.kx-chip.pick:hover, .kx-chip.pick.open { background: var(--surface-3); color: var(--text-1); }
+.kx-chip.mode {
+  font-weight: 600;
+  background: var(--surface-3);
+  box-shadow: var(--ring);
+  border-radius: 7px;
+  position: relative; overflow: hidden;
+}
+.kx-chip.mode:hover, .kx-chip.mode.open { background: var(--surface-4); }
+.kx-chip.mode .kx-mode-ico { display: inline-flex; color: var(--text-3); }
+
+/* Bypass is the one high-risk state — amber, with a slow sweep so it can
+   never be mistaken for an ordinary setting. */
+.kx-chip.mode[data-mode="bypass"] {
+  color: var(--warn); background: var(--warn-soft);
+  box-shadow: inset 0 0 0 1px var(--warn-soft);
+}
+.kx-chip.mode[data-mode="bypass"] .kx-mode-ico { color: var(--warn); }
+.kx-chip.mode[data-mode="bypass"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--warn) 16%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: kx-risk 2.6s linear infinite;
+}
+@keyframes kx-risk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .kx-chip.mode[data-mode="bypass"]::after { animation: none; }
+}
+
+/* Opens upward from the composer — the window clips overflow, and there is
+   always more room above the composer bar than below it. */
+.kx-popover {
+  position: absolute; bottom: calc(100% + 8px); z-index: 40;
+  min-width: 264px;
+  background: var(--surface-2);
+  border-radius: var(--r-ovl);
+  box-shadow: var(--shadow-pop);
+  padding: var(--s-2);
+  animation: kx-pop var(--dur-2) var(--ease-out);
+}
+@keyframes kx-pop { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
+.kx-mode-menu { right: 0; width: 336px; }
+.kx-model-menu { left: 0; width: 288px; }
+.kx-ctx-popover { left: 50%; transform: translateX(-50%); width: 288px; padding: var(--s-4); }
+
+.kx-ctx-pop-head { display: flex; align-items: baseline; margin-bottom: var(--s-2); }
+.kx-ctx-pop-title { font: 600 var(--fs-ui)/1 var(--font-ui); color: var(--text-1); }
+.kx-ctx-pop-pct { margin-left: auto; color: var(--accent); font: 600 var(--fs-ui)/1 var(--font-ui); }
+.kx-ctx-sep { height: 1px; background: var(--line); margin: var(--s-2) 0; }
+
+.kx-ctxb-row { padding: 4px 0; }
+.kx-ctxb-row.sub { padding-left: var(--s-3); }
+.kx-ctxb-row-top { display: flex; align-items: baseline; gap: var(--s-2); }
+.kx-ctxb-label { color: var(--text-2); font: 500 var(--fs-caption)/1.3 var(--font-ui); }
+.kx-ctxb-row.sub .kx-ctxb-label { color: var(--text-3); font-weight: 400; }
+.kx-ctxb-value { margin-left: auto; color: var(--text-1); font: 600 var(--fs-ui)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; }
+.kx-ctxb-hint { color: var(--text-4); font: 400 10.5px/1.2 var(--font-ui); }
+.kx-ctxb-bar { margin-top: 5px; height: 3px; border-radius: var(--r-pill); background: var(--surface-4); overflow: hidden; }
+.kx-ctxb-bar > i { display: block; height: 100%; border-radius: var(--r-pill); transition: width var(--dur-3) var(--ease-out); }
+
+.kx-menu-head {
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  font: 600 10.5px/1 var(--font-ui);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-4);
+}
+.kx-menu-foot {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: var(--s-1); padding: var(--s-2);
+  border-top: 1px solid var(--line);
+  font: 400 10.5px/1.4 var(--font-ui);
+  color: var(--text-4);
+}
+
+.kx-mode-item {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  width: 100%; padding: var(--s-2);
+  border: none; border-radius: var(--r-in);
+  background: transparent; color: var(--text-2);
+  cursor: pointer; text-align: left;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.kx-mode-item:hover, .kx-mode-item.selected { background: var(--surface-3); }
+.kx-mode-item-ico {
+  flex: none; width: 26px; height: 26px; border-radius: 7px; margin-top: 1px;
+  display: grid; place-items: center; color: var(--text-3);
+  background: var(--surface-1); box-shadow: var(--ring);
+}
+.kx-mode-item.selected .kx-mode-item-ico { color: var(--accent); }
+.kx-mode-item.risk .kx-mode-item-ico { color: var(--warn); }
+.kx-mode-item-body { flex: 1; min-width: 0; }
+.kx-mode-item-title {
+  display: flex; align-items: center; gap: 6px;
+  font: 600 var(--fs-ui)/1.3 var(--font-ui); color: var(--text-1);
+}
+.kx-mode-item-title kbd {
+  font: 600 9.5px/1 var(--font-mono);
+  color: var(--text-4);
+  padding: 2px 5px; border-radius: 4px;
+  background: var(--surface-1); box-shadow: var(--ring);
+}
+.kx-mode-item.risk .kx-mode-item-title { color: var(--warn); }
+.kx-mode-item-desc {
+  display: block; margin-top: 2px;
+  font: 400 11.5px/1.45 var(--font-ui); color: var(--text-3);
+}
+.kx-mode-item-check { flex: none; margin-top: 6px; color: var(--accent); visibility: hidden; }
+.kx-mode-item.selected .kx-mode-item-check { visibility: visible; }
+.kx-mode-item.risk.selected .kx-mode-item-check { color: var(--warn); }
+
+.kx-model-scroll { max-height: 296px; overflow-y: auto; }
+.kx-model-group + .kx-model-group { margin-top: var(--s-2); }
+.kx-model-vendor {
+  padding: var(--s-1) var(--s-2);
+  font: 600 9.5px/1 var(--font-ui);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-4);
+}
+.kx-model-item {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%; padding: 6px var(--s-2);
+  border: none; border-radius: var(--r-ctl);
+  background: transparent; cursor: pointer; text-align: left;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.kx-model-item:hover, .kx-model-item.selected { background: var(--surface-3); }
+.kx-model-name {
+  flex: 1; min-width: 0;
+  font: 500 var(--fs-ui)/1.3 var(--font-mono); color: var(--text-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.kx-model-ctx { flex: none; font: 400 10.5px/1 var(--font-ui); color: var(--text-4); }
+.kx-model-check { flex: none; color: var(--accent); visibility: hidden; }
+.kx-model-item.selected .kx-model-check { visibility: visible; }
+
+.kx-meter {
+  width: 120px; height: 3px; border-radius: var(--r-pill);
+  background: var(--surface-4); overflow: hidden;
+}
+.kx-meter > i {
+  display: block; height: 100%; border-radius: var(--r-pill);
+  background: var(--ok);
+  transition: width 600ms var(--ease-out);
+}
+.kx-meter.lvl-mid > i { background: var(--accent); }
+.kx-meter.lvl-warn > i { background: var(--warn); }
+
+/* ── Dock — transparent column of floating pane cards ────────────────── */
+.kx-dock {
+  width: 358px; flex: none;
+  display: flex; flex-direction: column; gap: var(--s-2);
+  margin-left: var(--s-2);
+  background: transparent;
+  min-width: 0; min-height: 0;
+}
+.kx-pane {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--surface-1);
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+/* The browser pane reads as a floating tool window rather than a flat
+   pane — a deliberately stronger lift than its siblings, matching the
+   premium chrome of Kryex Code's own browser tool. */
+.kx-pane-browser { flex: 1 1 auto; box-shadow: var(--ring), var(--shadow-pop); }
+.kx-pane-terminal { flex: none; height: 168px; }
+
+.kx-pane-head {
+  flex: none;
+  display: flex; align-items: center; gap: var(--s-2);
+  height: 34px; padding: 0 var(--s-2) 0 var(--s-3);
+}
+.kx-pane-title {
+  display: flex; align-items: center; gap: var(--s-2);
+  font: 600 var(--fs-caption)/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.kx-pane-head .kx-spacer { flex: 1; }
+.kx-pane-body { flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+.kx-browser-nav {
+  flex: none;
+  display: flex; align-items: center; gap: var(--s-1);
+  padding: 0 var(--s-2) var(--s-2);
+}
+.kx-url-bar {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: var(--s-2);
+  height: 26px; padding: 0 var(--s-2);
+  background: var(--surface-2);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+}
+.kx-url-input {
+  flex: 1; min-width: 0;
+  font: 400 11px/1 var(--font-mono);
+  color: var(--text-2);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.kx-url-input.empty { color: var(--text-4); font-family: var(--font-ui); }
+
+/* Trailing tool cluster — edit / bookmark / send-to-agent grouped tight,
+   the accent one set apart by color rather than a divider. */
+.kx-browser-tools { display: flex; align-items: center; gap: 1px; flex: none; }
+.kx-icon-btn.kx-accent { color: var(--accent); }
+.kx-icon-btn.kx-accent:hover { background: var(--accent-soft); color: var(--accent-hover); }
+
+.kx-browser-view {
+  flex: 1; min-height: 0; position: relative;
+  margin: 0 var(--s-2) var(--s-2);
+  background: var(--surface-2);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+
+/* Rendered page inside the agent's browser — a real invoice table view */
+.kx-page { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.kx-page-h {
+  display: flex; align-items: center; justify-content: space-between;
+  font: 600 11px/1 var(--font-ui); color: var(--text-1);
+  padding-bottom: 7px; border-bottom: 1px solid var(--line);
+}
+.kx-page-pill {
+  font: 600 9px/1 var(--font-ui); letter-spacing: .03em;
+  padding: 3px 7px; border-radius: var(--r-pill);
+  color: var(--ok); background: var(--ok-soft);
+}
+.kx-page-row {
+  display: flex; align-items: center; gap: 8px;
+  font: 400 10px/1 var(--font-mono); color: var(--text-3);
+}
+.kx-page-row .kx-b { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-4); }
+.kx-page-row .kx-amt { color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.kx-page-pill.danger { color: var(--danger); background: var(--danger-soft); }
+
+/* A single record, as the internal admin renders it — the offending field
+   is marked so the thing the agent is arguing about is visible at a glance. */
+.kx-rec-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 4px 0;
+  font: 400 10px/1.4 var(--font-mono);
+  border-bottom: 1px solid var(--line);
+}
+.kx-rec-row:last-child { border-bottom: none; }
+.kx-rec-k { color: var(--text-4); }
+.kx-rec-v { color: var(--text-2); text-align: right; }
+.kx-rec-v.bad {
+  color: var(--danger);
+  background: var(--danger-soft);
+  padding: 1px 6px; border-radius: 4px;
+}
+
+/* Error-rate sparkline for the production-debugging run */
+.kx-spark-chart {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 34px; margin: 2px 0 4px;
+}
+.kx-spark-chart span {
+  flex: 1;
+  background: color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}
+.kx-spark-chart span:last-child { background: var(--danger); }
+
+/* Rendered login page for the SSO run */
+.kx-sso {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 26px;
+  font: 500 10px/1 var(--font-ui);
+  color: var(--text-1);
+  background: var(--surface-3);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring-strong);
+}
+.kx-page-divider {
+  display: flex; align-items: center; gap: 8px;
+  font: 400 9px/1 var(--font-ui); color: var(--text-4);
+  text-align: center;
+}
+.kx-page-divider::before,
+.kx-page-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--line);
+}
+.kx-field {
+  height: 22px; padding: 0 8px;
+  display: flex; align-items: center;
+  font: 400 9.5px/1 var(--font-ui); color: var(--text-4);
+  background: var(--surface-1);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+}
+
+.kx-browser-empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; padding: var(--s-4);
+}
+.kx-browser-empty .kx-glow {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--accent); background: var(--accent-soft);
+  margin-bottom: 2px;
+}
+.kx-browser-empty .kx-big { font: 600 13px/1.3 var(--font-ui); color: var(--text-1); }
+.kx-browser-empty .kx-sub { font-size: 11px; color: var(--text-4); line-height: 1.5; max-width: 30ch; }
+
+/* Terminal */
+.kx-term {
+  flex: 1; min-height: 0;
+  margin: 0 var(--s-2) var(--s-2);
+  padding: 8px 10px;
+  background: var(--term-bg);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  font: 400 10.5px/1.65 var(--font-mono);
+  color: #C8CBD4;
+  overflow: hidden;
+}
+.kx-term .kx-t-prompt { color: var(--accent); }
+.kx-term .kx-t-ok { color: var(--ok); }
+.kx-term .kx-t-dim { color: #6C7080; }
+.kx-term .kx-t-err { color: var(--danger); }
+
+/* ═══ Status bar ══════════════════════════════════════════════════════ */
+.kx-statusbar {
+  flex: none;
+  display: flex; align-items: center; gap: var(--s-4);
+  height: 26px; padding: 0 var(--s-3);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--bg);
+}
+.kx-statusbar .kx-spacer { flex: 1; }
+.kx-status-item { display: inline-flex; align-items: center; gap: 6px; }
+.kx-backend-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--ok); }
+
+/* Shared dots */
+.kx-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.kx-dot-run  { background: var(--run); animation: kx-pulse 2.8s var(--ease-io) infinite; }
+.kx-dot-done { background: var(--text-4); }
+.kx-dot-ok   { background: var(--ok); }
+@keyframes kx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* Stream entrance — every cell rises once as it is appended */
+.kx-enter { animation: kx-rise var(--dur-3) var(--ease-out) both; }
+
+/* ── Empty dock ────────────────────────────────────────────────────── */
+.kx-dock-empty {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: var(--s-5);
+  text-align: center;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  color: var(--text-4);
+}
+.kx-dock-empty .ico { width: 22px; height: 22px; }
+.kx-dock-empty span { font-size: 12px; line-height: 1.5; max-width: 22ch; }
+
+/* ── Command palette — scoped to the window (absolute, not viewport-fixed:
+   this is one component in a marketing page, not the whole app) ───────── */
+.kx-palette-wrap {
+  position: absolute; inset: 0; z-index: 60;
+  background: rgba(6, 7, 10, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex; justify-content: center;
+  padding-top: 12%;
+  animation: kx-fade var(--dur-2) var(--ease-out);
+}
+@keyframes kx-fade { from { opacity: 0; } }
+.kx-palette {
+  width: min(460px, calc(100% - 48px));
+  height: fit-content; max-height: 68%;
+  display: flex; flex-direction: column;
+  background: var(--surface-2);
+  border-radius: var(--r-ovl);
+  box-shadow: var(--shadow-ovl);
+  overflow: hidden;
+  animation: kx-sheet var(--dur-3) var(--ease-out);
+}
+@keyframes kx-sheet { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.kx-palette-input {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.kx-palette-input input {
+  flex: 1; border: none; background: none; outline: none;
+  font: 400 15px/1 var(--font-ui);
+  color: var(--text-1);
+}
+.kx-palette-input input::placeholder { color: var(--text-4); }
+.kx-palette-list { overflow-y: auto; padding: var(--s-2); }
+.kx-palette-empty { padding: var(--s-4); text-align: center; color: var(--text-4); font-size: var(--fs-ui); }
+.kx-palette-item {
+  display: flex; align-items: center; gap: var(--s-3);
+  width: 100%; padding: var(--s-2) var(--s-3);
+  font: 400 var(--fs-ui)/1.3 var(--font-ui);
+  color: var(--text-2);
+  background: transparent; border: none; border-radius: var(--r-ctl);
+  cursor: pointer; text-align: left;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.kx-palette-item:hover, .kx-palette-item.focused { background: var(--surface-3); color: var(--text-1); }
+.kx-p-icon { width: 16px; flex: none; display: flex; justify-content: center; color: var(--text-4); }
+.kx-p-kbd { margin-left: auto; display: flex; gap: 3px; }
+.kx-p-cat { margin-left: auto; font-size: 10.5px; color: var(--text-4); }
+
+/* ── Agent memory dock pane ───────────────────────────────────────────── */
+.kx-pane-memory { flex: 1 1 auto; }
+.kx-mem-body { padding: var(--s-3); overflow-y: auto; }
+.kx-sp-row {
+  padding: var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  margin-bottom: var(--s-2);
+}
+.kx-sp-row.clickable {
+  cursor: pointer; text-align: left; width: 100%; border: none;
+  transition: background var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.kx-sp-row.clickable:hover { background: var(--surface-3); box-shadow: var(--ring-strong); }
+.kx-sp-row-head { display: flex; align-items: center; gap: var(--s-2); }
+.kx-sp-row-title { font: 600 var(--fs-ui)/1.3 var(--font-ui); color: var(--text-1); }
+.kx-sp-row-badge {
+  font: 600 10px/1 var(--font-ui); letter-spacing: 0.04em;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 2px 7px; border-radius: var(--r-pill);
+}
+.kx-sp-row-time { margin-left: auto; font-size: var(--fs-caption); color: var(--text-4); }
+.kx-sp-row-preview {
+  margin-top: var(--s-2); font-size: var(--fs-caption); line-height: 1.55; color: var(--text-2);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.kx-sp-row-stats { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); font-size: var(--fs-caption); color: var(--text-3); }
+.kx-sp-row-stats b { color: var(--text-2); font-weight: 600; }
+.kx-sp-row-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
+.kx-mem-rounds-label {
+  margin: var(--s-3) 0 var(--s-2) 2px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  font: 600 10px/1 var(--font-ui); color: var(--text-4);
+}
+
+.kx-sp-scrim {
+  position: absolute; inset: 0; z-index: 70;
+  background: rgba(6, 7, 10, 0.6); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--s-5);
+  animation: kx-fade var(--dur-2) var(--ease-out);
+}
+.kx-sp-card {
+  width: min(480px, 100%); max-height: 84%;
+  display: flex; flex-direction: column;
+  background: var(--surface-2); border-radius: var(--r-ovl); box-shadow: var(--shadow-ovl);
+  padding: var(--s-4);
+}
+.kx-sp-card h3 { font: 600 15px/1.3 var(--font-ui); margin-bottom: 5px; color: var(--text-1); }
+.kx-sp-card p { font-size: var(--fs-caption); color: var(--text-3); margin-bottom: var(--s-3); line-height: 1.5; }
+.kx-sp-card textarea {
+  flex: 1; min-height: 180px; resize: vertical;
+  padding: var(--s-3); font: 400 12.5px/1.6 var(--font-mono); color: var(--text-1);
+  background: var(--surface-1); border: none; border-radius: var(--r-in); box-shadow: var(--ring);
+}
+.kx-sp-card textarea:focus-visible { box-shadow: var(--ring-focus); }
+.kx-sp-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-3); }
+
+/* ═══ Responsive — below the readable width, the dock and sidebar go ═══ */
+@media (max-width: 1120px) {
+  .kx-dock { display: none; }
+}
+@media (max-width: 820px) {
+  /* Sidebar leaves normal flow and becomes a drawer instead of just
+     vanishing — closed (display:none) until kx-sidebar-open is set by
+     the PanelLeft button (real state now, not decoration), then it
+     slides in as an overlay positioned against .kx itself. */
+  .kx-sidebar {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    z-index: 30;
+    width: 230px;
+    border-radius: 0;
+    box-shadow: var(--shadow-pop);
+  }
+  .kx-sidebar-open .kx-sidebar {
+    display: flex;
+    animation: kx-sidebar-in var(--dur-3) var(--ease-out);
+  }
+  @keyframes kx-sidebar-in {
+    from { transform: translateX(-100%); }
+  }
+  .kx-sidebar-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .kx { height: 540px; }
+  .kx-search-pill { display: none; }
+  /* Search pill's gone, so the centered-column grid has nothing left to
+     center — collapse back to a single track sized to the left cluster
+     instead of leaving its old middle/right tracks as dead empty space. */
+  .kx-tb-row-1 { grid-template-columns: auto; justify-content: start; }
+
+  /* Attach / model / context / permission stay on ONE row at this width
+     — each chip goes compact instead of the row wrapping. A long model
+     id truncates with an ellipsis rather than pushing later chips off
+     the edge (which is what actually broke the permission chip before:
+     it wasn't wrapped, it was shoved past .kx's own overflow:hidden).
+     The mode chip drops its label and chevron entirely — the icon
+     alone (shield, check, etc.) is enough to read the current mode at
+     this size, same convention icon-only toolbar buttons use everywhere
+     else in this shell. */
+  .kx-composer-bar { flex-wrap: nowrap; gap: 4px; }
+  .kx-composer-bar .kx-spacer { display: none; }
+  .kx-chip.pick .kx-chip-text {
+    max-width: 62px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .kx-chip.mode .kx-chip-text,
+  .kx-chip.mode .kx-mode-chev {
+    display: none;
+  }
+  .kx-chip.mode { padding: 0 7px; }
+
+  /* The context meter's bar is 120px wide on desktop — on its own
+     nearly the full width of the mobile window. It's a secondary
+     indicator here (the number next to it is what matters), so it
+     shrinks to a sliver instead of crowding out the permission chip
+     next to it. */
+  .kx-composer-bar .kx-meter { width: 28px; }
+  .kx-composer-bar .kx-chip.muted { padding: 0 6px; gap: 4px; }
+
+  /* The empty-state explainer duplicates what the composer's own
+     placeholder ("Ask anything, or describe a task…") already says —
+     dropping it gives the suggestion cards room to breathe instead. */
+  .kx-empty h3,
+  .kx-empty p {
+    display: none;
+  }
+
+  /* Popovers anchor left:0 / right:0 against their trigger chip on
+     desktop, which only works because there's room on whichever side
+     they open toward. On a ~300px window there usually isn't — anchored
+     either way, part of the menu ran past .kx's own overflow:hidden
+     edge and was literally unreachable, not just cramped. Centering
+     them as fixed sheets against the viewport instead means the result
+     doesn't depend on which chip (or where wrapping put it) opened
+     them — always fully on-screen. */
+  .kx-mode-menu,
+  .kx-model-menu,
+  .kx-ctx-popover {
+    position: fixed;
+    left: 50%; right: auto; bottom: 20px;
+    transform: translateX(-50%);
+    width: min(300px, calc(100vw - 32px));
+    max-width: none;
+    z-index: 60;
+  }
+}

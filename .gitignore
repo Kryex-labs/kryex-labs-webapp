@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+
+# Secrets — the Mistral key lives here and must never be committed
+.env
+.env.local
+.env*.local
+
+.DS_Store
+*.pem
+npm-debug.log*
+next-env.d.ts
+tsconfig.tsbuildinfo

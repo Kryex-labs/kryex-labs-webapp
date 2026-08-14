@@ -1,0 +1,626 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Docs — shared shell (sidebar + content column) for every /docs/* route,
+   plus the prose/callout/step primitives the individual guide pages
+   compose from. Imported per-route from app/docs/layout.tsx, same
+   convention as app/security.css — not global, so it's obvious what
+   belongs to which section of the site.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Docs header — top category tabs + language switcher, sits below the
+   site's global Nav. Sticky so it stays reachable while scrolling a long
+   guide, same as the sidebar/TOC either side of it. ── */
+.docs-header {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.docs-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 32px;
+}
+
+.docs-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+.docs-tab {
+  padding: 7px 12px;
+  border-radius: var(--r-in);
+  font: 500 13px/1 var(--font-ui);
+  color: var(--text-3);
+  text-decoration: none;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.docs-tab:hover { color: var(--text-1); background: var(--surface-2); }
+.docs-tab.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+.docs-lang { position: relative; flex: none; }
+.docs-lang-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 11px;
+  border: none;
+  border-radius: var(--r-in);
+  background: transparent;
+  color: var(--text-2);
+  font: 500 12.5px/1 var(--font-ui);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.docs-lang-btn:hover,
+.docs-lang-btn[aria-expanded="true"] {
+  color: var(--text-1);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+.docs-lang-btn .ico-xs { transition: transform var(--dur-2) var(--ease-out); }
+.docs-lang-btn .ico-xs.open { transform: rotate(180deg); }
+
+.docs-lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 168px;
+  padding: 6px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-ovl), var(--ring);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.docs-lang-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-in);
+  font: 500 13px/1 var(--font-ui);
+  color: var(--text-2);
+  text-decoration: none;
+}
+.docs-lang-item.active { color: var(--text-1); }
+.docs-lang-item.active .ico { color: var(--accent); }
+.docs-lang-item:not(.disabled):hover { background: var(--surface-3); }
+.docs-lang-item.disabled { color: var(--text-4); cursor: default; }
+.docs-lang-soon {
+  font: 600 9.5px/1 var(--font-ui);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-4);
+  background: var(--surface-3);
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+
+.docs-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 40px 32px 96px;
+}
+
+.docs-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+/* ── Sidebar ── */
+.docs-sidebar {
+  flex: none;
+  width: 210px;
+  position: sticky;
+  top: 120px;
+}
+
+.docs-nav { display: flex; flex-direction: column; gap: 2px; }
+
+.docs-nav-label {
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+  padding: 0 10px;
+  margin: 18px 0 8px;
+}
+.docs-nav-label:first-child { margin-top: 0; }
+
+.docs-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--r-in);
+  font: 500 13.5px/1.3 var(--font-ui);
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.docs-nav-link .ico { width: 15px; height: 15px; flex: none; color: var(--text-4); }
+.docs-nav-link:hover { background: var(--surface-2); color: var(--text-1); }
+.docs-nav-link:hover .ico { color: var(--text-2); }
+.docs-nav-link.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.docs-nav-link.active .ico { color: var(--accent); }
+
+.docs-nav-link.disabled {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  font: 500 13.5px/1.3 var(--font-ui);
+  color: var(--text-4);
+  cursor: default;
+}
+
+/* Sub-sections nested under the active page — the tree the sidebar was
+   missing: category > page > sub-topic, not just a flat page list. */
+.docs-nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px;
+  padding-left: 15px;
+  border-left: 1px solid var(--line);
+  margin-left: 19px;
+}
+.docs-nav-sublink {
+  padding: 5px 8px;
+  border-radius: var(--r-in);
+  font: 400 12.5px/1.4 var(--font-ui);
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.docs-nav-sublink:hover { color: var(--text-1); background: var(--surface-2); }
+
+/* ── Content column ── */
+.docs-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 700px;
+}
+
+/* ── Right rail — "On this page" ── */
+.docs-toc {
+  flex: none;
+  width: 190px;
+  position: sticky;
+  top: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+.docs-toc-label {
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+  margin-bottom: 8px;
+}
+.docs-toc-link {
+  font: 400 12.5px/1.5 var(--font-ui);
+  color: var(--text-3);
+  text-decoration: none;
+  padding: 3px 0;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  margin-left: -11px;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.docs-toc-link:hover { color: var(--text-1); }
+.docs-toc-link.active { color: var(--accent); border-left-color: var(--accent); }
+
+/* ── Page head — kicker + copy button row, h1, lede ── */
+.docs-page-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.docs-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: none;
+  border-radius: var(--r-in);
+  background: transparent;
+  color: var(--text-3);
+  font: 500 12px/1 var(--font-ui);
+  box-shadow: none;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.docs-copy-btn:hover,
+.docs-copy-btn:active {
+  color: var(--text-1);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+
+/* ── Component flow chips (Getting Started's compact three-piece diagram) ── */
+.docs-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 32px;
+}
+.docs-flow-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  transition-delay: calc(var(--i) * 100ms);
+}
+.docs-flow.shown .docs-flow-chip { opacity: 1; transform: none; }
+.docs-flow-ico {
+  width: 30px; height: 30px;
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-in);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.docs-flow-text { display: flex; flex-direction: column; gap: 1px; }
+.docs-flow-text strong { font: 600 13px/1.2 var(--font-ui); color: var(--text-1); }
+.docs-flow-text em { font: 400 11.5px/1.2 var(--font-ui); color: var(--text-3); font-style: normal; }
+.docs-flow-arrow { flex: none; width: 15px; height: 15px; color: var(--text-4); }
+
+.docs-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.docs-content h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 2.6vw + 12px, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  margin-bottom: 16px;
+}
+
+.docs-lede {
+  font: 400 16px/1.65 var(--font-ui);
+  color: var(--text-2);
+  max-width: 62ch;
+  margin-bottom: 40px;
+}
+
+.docs-content h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  margin: 48px 0 14px;
+}
+.docs-content h2:first-of-type { margin-top: 0; }
+
+.docs-content h3 {
+  font: 600 15px/1.4 var(--font-ui);
+  color: var(--text-1);
+  margin: 26px 0 8px;
+}
+
+.docs-content p {
+  font: 400 14.5px/1.7 var(--font-ui);
+  color: var(--text-2);
+  max-width: 68ch;
+  margin-bottom: 14px;
+}
+
+.docs-content strong { color: var(--text-1); font-weight: 600; }
+.docs-content code {
+  font: 400 12.5px/1 var(--font-mono);
+  background: var(--surface-2);
+  color: var(--text-1);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.docs-content a { color: var(--accent); text-decoration: none; }
+.docs-content a:hover { text-decoration: underline; }
+
+.docs-content ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.docs-content ul li {
+  font: 400 14.5px/1.6 var(--font-ui);
+  color: var(--text-2);
+}
+
+/* ── Callout — used for roadmap/status honesty notes ── */
+.docs-callout {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  margin: 8px 0 24px;
+}
+.docs-callout .ico { flex: none; width: 17px; height: 17px; color: var(--warn); margin-top: 1px; }
+.docs-callout p { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.docs-callout strong { color: var(--text-1); }
+
+/* ── Status badges — SSO/SCIM/compliance, roadmap honesty (§16/§21) ── */
+.docs-badge {
+  display: inline-flex;
+  align-items: center;
+  font: 700 10px/1 var(--font-ui);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  flex: none;
+}
+.docs-badge.planned { color: var(--text-3); background: var(--surface-3); }
+.docs-badge.progress { color: var(--warn); background: var(--warn-soft); }
+.docs-badge.shipped { color: var(--ok); background: var(--ok-soft); }
+.docs-badge.role { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+/* ── Numbered step list (Getting Started) ── */
+.docs-steps { display: flex; flex-direction: column; margin: 12px 0 32px; }
+.docs-step {
+  display: flex;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.docs-step:first-child { border-top: none; padding-top: 4px; }
+.docs-step-n {
+  flex: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 12px/1 var(--font-ui);
+  background: var(--surface-2);
+  color: var(--text-2);
+  box-shadow: var(--ring);
+}
+.docs-step-body h3 { margin: 2px 0 6px; }
+.docs-step-body p { margin-bottom: 8px; }
+.docs-step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.docs-step-tag {
+  font: 500 12px/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-2);
+  padding: 5px 9px;
+  border-radius: var(--r-in);
+  box-shadow: var(--ring);
+}
+.docs-step-tag.unsupported { color: var(--text-4); text-decoration: line-through; }
+
+/* ── Hub landing (docs index) ── */
+.docs-hero { margin-bottom: 8px; }
+
+.docs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 8px 0 40px;
+}
+
+.docs-card {
+  display: block;
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  text-decoration: none;
+  transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.docs-card:hover {
+  box-shadow: 0 0 0 1px var(--accent);
+  transform: translateY(-2px);
+}
+.docs-card-ico {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-in);
+  background: var(--surface-2);
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.docs-card-ico .ico { width: 16px; height: 16px; }
+.docs-card h3 { margin: 0 0 6px; font: 600 15px/1.3 var(--font-ui); color: var(--text-1); }
+.docs-card p { margin: 0; font: 400 13px/1.55 var(--font-ui); color: var(--text-3); }
+
+.docs-soon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.docs-soon-card {
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  opacity: 0.7;
+}
+.docs-soon-card h3 { margin: 0 0 4px; font: 600 13.5px/1.3 var(--font-ui); color: var(--text-2); }
+.docs-soon-card p { margin: 0; font: 400 12px/1.5 var(--font-ui); color: var(--text-4); }
+
+/* ── Capability ladder (Grants & Identity) ── */
+.docs-ladder {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 20px 0 32px;
+  padding: 4px 0;
+}
+.docs-ladder-step {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.docs-ladder.shown .docs-ladder-step { opacity: 1; transform: none; }
+.docs-ladder-dot {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 11px/1 var(--font-ui);
+  background: var(--surface-2);
+  color: var(--text-3);
+  box-shadow: var(--ring);
+}
+.docs-ladder-step.admin .docs-ladder-dot { color: var(--accent-text); background: var(--accent); box-shadow: none; }
+.docs-ladder-step span.docs-ladder-label { font: 600 12px/1 var(--font-ui); color: var(--text-2); }
+.docs-ladder-arrow { flex: none; color: var(--text-4); width: 16px; height: 16px; margin: 0 -2px; }
+@media (max-width: 640px) { .docs-ladder-label { display: none; } }
+
+/* ── Grant formula (Grants & Identity) ── */
+.docs-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  margin: 8px 0 28px;
+}
+.docs-formula-term {
+  font: 600 13px/1 var(--font-mono);
+  color: var(--text-1);
+  background: var(--surface-2);
+  padding: 7px 11px;
+  border-radius: var(--r-in);
+}
+.docs-formula-op { color: var(--text-4); font: 500 14px/1 var(--font-ui); }
+
+/* ── Roles grid ── */
+.docs-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 8px 0 28px;
+}
+.docs-role {
+  display: block;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  text-decoration: none;
+  transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+a.docs-role:hover { box-shadow: 0 0 0 1px var(--accent); transform: translateY(-1px); }
+.docs-role h3 { margin: 0 0 4px; font-size: 13.5px; color: var(--text-1); }
+.docs-role p { margin: 0; font-size: 12.5px; color: var(--text-3); }
+
+/* ── Case study block — Problem / How Kryex solves it / Example / Impact,
+   used anywhere a capability deserves more than a paragraph (Context
+   Intelligence, Tool Calling, Model Gateway). Left-accent-bar sections
+   inside one card, not four separate floating boxes — reads as one
+   continuous story, not a checklist. ── */
+.docs-case {
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  margin: 20px 0 32px;
+  overflow: hidden;
+}
+.docs-case-title {
+  margin: 0;
+  padding: 16px 20px;
+  font: 600 15px/1.3 var(--font-ui);
+  color: var(--text-1);
+  border-bottom: 1px solid var(--line);
+}
+.docs-case-part {
+  display: flex;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.docs-case-part:first-of-type { border-top: none; }
+.docs-case-label {
+  flex: none;
+  width: 128px;
+  padding-top: 1px;
+  font: 700 10.5px/1.4 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.docs-case-label.problem { color: var(--danger); }
+.docs-case-label.solution { color: var(--accent); }
+.docs-case-label.example { color: var(--text-3); }
+.docs-case-label.impact { color: var(--ok); }
+.docs-case-part p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--text-2); flex: 1; }
+.docs-case-part code { font-size: 12px; }
+
+@media (max-width: 640px) {
+  .docs-case-part { flex-direction: column; gap: 6px; }
+  .docs-case-label { width: auto; }
+}
+
+/* ── Embedded full-bleed section (Architecture/Deployment guides reuse
+   the home page's own animated components) — cancel the docs-content
+   max-width for just that child so it isn't awkwardly squeezed. ── */
+.docs-embed {
+  margin: 8px -1px 32px;
+}
+
+@media (max-width: 1100px) {
+  .docs-toc { display: none; }
+}
+
+@media (max-width: 900px) {
+  .docs-header-inner { padding: 10px 20px; flex-wrap: wrap; gap: 10px; }
+  .docs-tabs { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .docs-tab { flex: none; }
+  .docs-shell { flex-direction: column; gap: 24px; padding: 28px 20px 72px; }
+  .docs-main { flex-direction: column; gap: 0; }
+  .docs-sidebar { width: 100%; position: static; }
+  .docs-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .docs-nav-item { display: contents; }
+  .docs-nav-label { display: none; }
+  .docs-nav-link.disabled { display: none; }
+  .docs-nav-link { padding: 7px 11px; background: var(--surface-2); border-radius: var(--r-in); }
+  .docs-nav-link.active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  /* Sub-section tree only makes sense in the vertical desktop layout —
+     the right-rail "On this page" TOC (also hidden below 1100px)
+     already covers this on mobile via normal scrolling. */
+  .docs-nav-sub { display: none; }
+  .docs-content { max-width: 100%; }
+  .docs-page-head-top { align-items: flex-start; }
+  .docs-copy-btn span { display: none; }
+  .docs-card-grid { grid-template-columns: 1fr; }
+  .docs-soon-grid { grid-template-columns: 1fr; }
+  .docs-role-grid { grid-template-columns: 1fr; }
+}

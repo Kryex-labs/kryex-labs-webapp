@@ -1,0 +1,380 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX LABS — Security page (/security).
+
+   Separate stylesheet from site.css on purpose: this is a second route,
+   not another landing-page section, and keeping it in its own file makes
+   it obvious at a glance what belongs to which page as the site grows
+   past two routes. Reuses site.css's design tokens throughout (--accent,
+   --surface-*, --r-*, --ease-out, etc.) and the real product chrome from
+   window.css (.enf-glass, .enf-field, .kx-cmd) — no new visual language,
+   per the instruction to keep the same high-level chrome as the home
+   page since this is still governance content, just on its own page.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Hero ── */
+.sec-hero {
+  position: relative;
+  padding: 140px 0 40px;
+  overflow: hidden;
+}
+.sec-hero::before {
+  content: "";
+  position: absolute; top: -320px; left: 50%;
+  width: 1100px; height: 700px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.sec-hero-inner {
+  position: relative;
+  max-width: 780px; margin: 0 auto;
+  text-align: center;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-hero-inner.shown { opacity: 1; transform: translateY(0); }
+.sec-hero h1 {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.5vw, 58px);
+  font-weight: 600; letter-spacing: -0.03em; line-height: 1.08;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.sec-hero-sub {
+  max-width: 62ch; margin: 22px auto 0;
+  font-size: 17px; line-height: 1.6;
+  color: var(--text-2);
+}
+.sec-hero .hero-ctas { margin-top: 32px; justify-content: center; }
+
+/* ── Four pillars ── */
+.sec-pillars-section { padding: 60px 0 120px; }
+.sec-pillars {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-pillars.shown { opacity: 1; transform: translateY(0); }
+.sec-pillar {
+  padding: 26px 22px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  transition: box-shadow 220ms var(--ease-out), transform 220ms var(--ease-out);
+  transition-delay: calc(var(--i) * 60ms);
+}
+.sec-pillars.shown .sec-pillar { transition-delay: calc(var(--i) * 90ms); }
+.sec-pillar:hover { box-shadow: var(--ring-strong), 0 0 0 1px var(--accent); transform: translateY(-3px); }
+.sec-pillar-ico {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.sec-pillar-ico .ico { width: 17px; height: 17px; }
+.sec-pillar h3 {
+  font-family: var(--font-display);
+  font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+.sec-pillar p {
+  margin-top: 8px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text-2);
+}
+.sec-pillar-demo {
+  margin-top: 14px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.sec-pillar-demo-label { font: 500 10.5px/1 var(--font-ui); color: var(--text-3); }
+.sec-masked-key {
+  display: block; width: 100%;
+  padding: 7px 10px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* ── Shared section chrome (audit / live / identity all use this) ── */
+.sec-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+  text-align: center;
+}
+.sec-sub {
+  max-width: 62ch; margin: 16px auto 0;
+  font-size: 15.5px; line-height: 1.6;
+  color: var(--text-2);
+  text-align: center;
+}
+.sec-audit h2, .sec-live h2, .sec-identity h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 600; letter-spacing: -0.026em; line-height: 1.16;
+  color: var(--text-1);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── Audit chain ── */
+.sec-audit { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-audit-inner {
+  max-width: 680px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-audit-inner.shown { opacity: 1; transform: translateY(0); }
+/* .enf-field ships opacity:0 by default and only reveals under
+   .enf-audit.shown (Enforcement.tsx's own wrapper class). The expanded
+   "raw event" detail here mounts on click, not on scroll, so it needs
+   its own always-visible state rather than the scroll-triggered one. */
+.enf-field.open { opacity: 1; transform: none; }
+.enf-field.ok .enf-field-v {
+  color: var(--ok);
+  background: var(--ok-soft);
+  padding: 2px 8px; border-radius: var(--r-pill);
+}
+
+/* ── Event — the primary reading layer. Plain sentence first, the exact
+   `.enf-glass` metadata is one click away, never the first thing read. ── */
+.sec-event { display: flex; gap: 16px; text-align: left; }
+.sec-event-ico {
+  flex: none;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+.sec-event-ico .ico { width: 15px; height: 15px; }
+.sec-event-ico.ok { color: var(--ok); background: var(--ok-soft); }
+.sec-event-ico.danger { color: var(--danger); background: var(--danger-soft); }
+.sec-event-ico.neutral { color: var(--text-2); background: var(--surface-2); }
+
+.sec-event-body { flex: 1; min-width: 0; }
+.sec-event-top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap;
+}
+.sec-event-body h3 {
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+.sec-event-ts { flex: none; font: 500 11px/1 var(--font-mono); color: var(--text-4); }
+.sec-event-body p { margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+
+.sec-event-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px;
+  padding: 0;
+  border: none; background: none;
+  font: 600 12px/1 var(--font-ui);
+  color: var(--accent);
+  cursor: pointer;
+}
+.sec-event-toggle .ico { width: 11px; height: 11px; transition: transform 200ms var(--ease-out); }
+.sec-event-toggle .ico.open { transform: rotate(180deg); }
+
+.sec-chain-card { margin-top: 14px; animation: dep2-detail-rise 260ms var(--ease-out) both; }
+
+.sec-chain { margin-top: 48px; display: flex; flex-direction: column; }
+.sec-chain-item {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+  transition-delay: calc(var(--i) * 160ms);
+}
+.sec-audit-inner.shown .sec-chain-item { opacity: 1; transform: translateY(0); }
+.sec-chain-card { background: var(--surface-2); }
+.sec-chain-link {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  height: 44px;
+}
+.sec-chain-link-line {
+  width: 1.5px; flex: 1;
+  background: linear-gradient(to bottom, var(--line), var(--accent-line));
+}
+.sec-chain-link-label {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: 500 10px/1 var(--font-mono);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.sec-chain-link-label .ico { width: 9px; height: 9px; }
+
+.sec-audit-footer {
+  display: flex; align-items: flex-start; gap: 8px;
+  max-width: 54ch; margin: 32px auto 0;
+  font-size: 13px; line-height: 1.6;
+  color: var(--text-2);
+  text-align: left;
+}
+.sec-audit-footer .ico { flex: none; margin-top: 3px; color: var(--accent); }
+
+/* ── Live enforcement ── */
+.sec-live { padding: 120px 0; }
+.sec-live-inner {
+  max-width: 760px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-live-inner.shown { opacity: 1; transform: translateY(0); }
+
+.sec-live-board {
+  margin-top: 52px;
+  display: flex; flex-direction: column; gap: 36px;
+}
+.sec-live-row { display: flex; flex-direction: column; gap: 10px; }
+.sec-live-label { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sec-live-tag {
+  flex: none;
+  font: 700 11px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+}
+.sec-live-tag.bad { color: var(--warn); background: var(--warn-soft); }
+.sec-live-tag.good { color: var(--accent); background: var(--accent-soft); }
+.sec-live-detail { font-size: 13px; color: var(--text-2); }
+
+.sec-live-track {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.sec-live-fill-normal {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: var(--accent);
+  transition: width 900ms var(--ease-out);
+}
+.sec-live-inner.shown .sec-live-fill-normal { width: 35%; }
+.sec-live-marker {
+  position: absolute; top: -5px;
+  width: 20px; height: 20px; margin-left: -10px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: 0 0 0 1.5px var(--warn);
+  color: var(--warn);
+  z-index: 2;
+}
+.sec-live-marker .ico { width: 10px; height: 10px; }
+.sec-live-exposure {
+  position: absolute; left: 35%; top: 0; bottom: 0;
+  width: 0%;
+  transition: width 900ms var(--ease-out) 950ms;
+}
+.sec-live-inner.shown .sec-live-exposure { width: var(--exposure); }
+.sec-live-exposure.bad { background: var(--warn); }
+.sec-live-exposure.good { background: var(--accent); }
+
+.sec-live-end { font-size: 12.5px; color: var(--text-3); }
+.sec-live-end strong { color: var(--text-1); font-weight: 600; }
+.sec-live-end.bad strong { color: var(--warn); }
+.sec-live-end.good strong { color: var(--accent); }
+
+/* ── Identity + compliance ── */
+.sec-identity { padding: 100px 0 140px; background: var(--surface-1); }
+.sec-identity-inner {
+  max-width: 780px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-identity-inner.shown { opacity: 1; transform: translateY(0); }
+
+.sec-idp-row {
+  margin-top: 44px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.sec-idp-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  text-align: left;
+}
+.sec-idp-logo {
+  flex: none;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.sec-idp-logo-svg { width: 16px; height: 16px; }
+.sec-idp-card.scim .sec-idp-logo .ico { width: 16px; height: 16px; }
+.sec-idp-card > div { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.sec-idp-name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+.sec-idp-note { font-size: 11px; color: var(--text-3); }
+
+.sec-status {
+  flex: none;
+  font: 700 9.5px/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+}
+.sec-status.planned { color: var(--text-3); background: var(--surface-3); }
+.sec-status.progress { color: var(--warn); background: var(--warn-soft); }
+
+.sec-compliance { margin-top: 56px; }
+.sec-compliance-label {
+  display: block; text-align: center; margin-bottom: 22px;
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.sec-compliance-track {
+  display: flex; align-items: stretch; justify-content: center; gap: 0;
+  flex-wrap: wrap;
+}
+.sec-compliance-step {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 0 20px;
+  border-left: 1px dashed var(--line);
+}
+.sec-compliance-step:first-child { border-left: none; }
+.sec-compliance-name { font-size: 13px; font-weight: 600; color: var(--text-1); text-align: center; }
+
+.sec-closing {
+  margin-top: 72px;
+  text-align: center;
+}
+.sec-closing h3 {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.sec-closing p { margin-top: 8px; font-size: 14.5px; color: var(--text-2); }
+.sec-closing .btn { margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-hero-inner, .sec-pillars, .sec-audit-inner, .sec-chain-item,
+  .sec-live-inner, .sec-identity-inner { transition: none; }
+  .sec-live-fill-normal, .sec-live-exposure { transition: none; }
+  .sec-live-inner.shown .sec-live-fill-normal { width: 35%; }
+  .sec-live-inner.shown .sec-live-exposure { width: var(--exposure); }
+}
+
+@media (max-width: 900px) {
+  .sec-pillars { grid-template-columns: repeat(2, 1fr); }
+  .sec-idp-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .sec-hero { padding: 110px 0 30px; }
+  .sec-pillars { grid-template-columns: 1fr; }
+  .sec-compliance-track { flex-direction: column; gap: 20px; }
+  .sec-compliance-step { border-left: none; padding: 0; }
+}

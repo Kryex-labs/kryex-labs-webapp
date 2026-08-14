@@ -1,0 +1,192 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import * as I from "./Icons";
+import * as BI from "./BrandIcons";
+import { useReducedMotion } from "./useReveal";
+import { DOC_CATEGORIES } from "@/lib/docs-nav";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+/* Shared across every route. Structured like Kong's footer — its own
+   distinct section, a real link grid, and a giant wordmark band.
+
+   The wordmark stays dim/low-contrast at rest — a resting, low-angle
+   3D extrusion (real CSS, a stepped text-shadow stack, not a baked
+   image) — and only comes alive as it scrolls through the viewport:
+   light travels left-to-right across the letters as the band enters,
+   the whole word reaches full brightness while centered, then dims
+   back down as it leaves. Both the sweep position and the brightness
+   are tied directly to scroll PROGRESS through the band (scrub, not a
+   fixed-duration tween), so it tracks the scrollbar exactly rather
+   than animating on its own. Gated behind prefers-reduced-motion per
+   the animate skill's hard rules — reduced users get it permanently at
+   full brightness, fully legible, never mid-sweep. */
+const EXTRUDE_STEPS = 40;
+const BEVEL_LIGHT = "color-mix(in srgb, var(--accent-hover) 70%, #fff 30%)";
+const BEVEL_DARK = "color-mix(in srgb, var(--accent) 20%, #000 80%)";
+const EXTRUSION_SHADOW = Array.from({ length: EXTRUDE_STEPS }, (_, i) => {
+  const t = i / (EXTRUDE_STEPS - 1);
+  const dx = ((i + 1) * 0.0032).toFixed(4);
+  const dy = ((i + 1) * 0.005).toFixed(4);
+  const color = `color-mix(in srgb, ${BEVEL_DARK} ${(t * 100).toFixed(1)}%, ${BEVEL_LIGHT} ${(100 - t * 100).toFixed(1)}%)`;
+  return `${dx}em ${dy}em 0 ${color}`;
+}).join(", ");
+
+export default function Footer() {
+  const reduced = useReducedMotion();
+  const rootRef = useRef<HTMLElement>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (reduced || !bandRef.current || !wordmarkRef.current) return;
+
+    /* illum holds at full brightness for a real plateau (progress 0.35–0.65)
+       instead of a single instant peak, and the sweep travels a wide
+       enough range that its wash — now broad enough to cover both words
+       at once (see the gradient stops in site.css) — sits over the full
+       "Kryex Labs" string for that whole plateau, not just "Kryex". */
+    const illumFor = (p: number) => {
+      const d = Math.abs(p - 0.5);
+      if (d <= 0.15) return 1;
+      return gsap.utils.clamp(0, 1, 1 - (d - 0.15) / 0.35);
+    };
+
+    const ctx = gsap.context(() => {
+      const el = wordmarkRef.current!;
+      const apply = (sweep: number, illum: number) => {
+        el.style.setProperty("--sweep", `${sweep.toFixed(2)}%`);
+        el.style.setProperty("--illum", illum.toFixed(3));
+      };
+
+      const st = ScrollTrigger.create({
+        trigger: bandRef.current,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.5,
+        onUpdate: (self) => {
+          const p = self.progress; // 0 entering → 0.5 centered → 1 leaving
+          apply(-15 + p * 130, illumFor(p));
+        },
+      });
+
+      apply(-15 + st.progress * 130, illumFor(st.progress));
+
+      return () => st.kill();
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
+  return (
+    <footer className="foot" ref={rootRef}>
+      <div className="foot-links">
+        <div className="wrap foot-links-grid">
+          <div className="foot-col foot-col-brand">
+            <a className="foot-brand" href="/">
+              <I.KryexMark className="foot-brand-mark" />
+              Kryex Labs
+            </a>
+            <p className="foot-tag">
+              Self-hosted execution governance for regulated enterprises — deployed inside your
+              own infrastructure from day one.
+            </p>
+            <div className="foot-social">
+              <a
+                className="foot-social-icon"
+                href="https://www.linkedin.com/company/kryex-labs"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                <BI.LinkedIn className="ico" />
+              </a>
+              <span className="foot-social-icon" aria-label="X (Twitter)">
+                <BI.XTwitter className="ico" />
+              </span>
+              <span className="foot-social-icon" aria-label="YouTube">
+                <BI.YouTube className="ico" />
+              </span>
+              <span className="foot-social-icon" aria-label="GitHub">
+                <BI.GitHub className="ico" />
+              </span>
+            </div>
+          </div>
+
+          <div className="foot-col">
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#product">Overview</a></li>
+              <li><a href="/#architecture">Architecture</a></li>
+              <li><a href="/#deployment">Deployment</a></li>
+              <li><a href="/security">Security</a></li>
+              <li><a href="/demo">Request a demo</a></li>
+            </ul>
+          </div>
+
+          <div className="foot-col">
+            <h3>Documentation</h3>
+            <ul>
+              {DOC_CATEGORIES.map((c) => (
+                <li key={c.id}>
+                  <a href={`/docs/en/${c.pages[0].slug}`}>{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="foot-col">
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/about">About</a></li>
+              <li><a href="/demo">Contact</a></li>
+              <li className="foot-soon"><span>Pricing<em className="foot-soon-tag">Soon</em></span></li>
+              <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
+              <li className="foot-soon"><span>Blog<em className="foot-soon-tag">Soon</em></span></li>
+            </ul>
+          </div>
+
+          <div className="foot-col">
+            <h3>Legal</h3>
+            <ul>
+              <li className="foot-soon"><span>Privacy Policy<em className="foot-soon-tag">Soon</em></span></li>
+              <li className="foot-soon"><span>Terms of Service<em className="foot-soon-tag">Soon</em></span></li>
+              <li className="foot-soon"><span>Security Disclosure<em className="foot-soon-tag">Soon</em></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="foot-wordmark-band" ref={bandRef}>
+        <div className="foot-wordmark-stage">
+          <div className="foot-wordmark" ref={wordmarkRef}>
+            <span className="foot-wordmark-extrude" aria-hidden="true" style={{ textShadow: EXTRUSION_SHADOW }}>
+              Kryex Labs
+            </span>
+            <span className="foot-wordmark-face">Kryex Labs</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="foot-bottom">
+        <div className="wrap foot-bottom-inner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/kryex-logo.png" alt="Kryex Labs" className="foot-bottom-logo" />
+          <div className="foot-bottom-meta">
+            <div className="foot-main">Kryex Labs · Bangalore, India</div>
+            <p className="foot-legal">
+              All product names, logos, and brands are property of their respective owners.
+              Company, product, and service names used on this website are for identification
+              purposes only.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,256 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX LABS — site tokens.
+
+   Derived directly from the product's own design system
+   (kryex-desktop/prototype/css/tokens.css) so the embedded product frame
+   is pixel-true, with two deliberate changes for the marketing surface:
+
+   1. The accent moves to the CRYSTAL BLUE of the Kryex mark — brighter and
+      cooler than the product's #6190FF, which read muddy against a large
+      dark field.
+   2. The neutral ramp carries a slight cool/blue bias rather than the
+      product's warm-neutral, so the ground agrees with the mark instead of
+      fighting it.
+
+   Everything else — spacing, radii, motion curves, semantic colors, the
+   six-state button contract — is the product's, unchanged.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  --font-display: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
+  --font-ui:      var(--font-inter), "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono:    var(--font-jetbrains), "Cascadia Code", Consolas, monospace;
+
+  /* Product-frame type scale — the app's own, not the site's */
+  --fs-caption: 11.5px;
+  --fs-ui:      12.5px;
+  --fs-body:    13.5px;
+
+  /* ── Space (base-4) ───────────────────────────────────────────────── */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* ── Radius ───────────────────────────────────────────────────────── */
+  --r-ctl: 6px;
+  --r-in:  8px;
+  --r-card: 10px;
+  --r-ovl: 14px;
+  --r-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io:  cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-1: 110ms;
+  --dur-2: 170ms;
+  --dur-3: 260ms;
+}
+
+/* ═══ DARK (default) ══════════════════════════════════════════════════ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Page ground — cooler and one step deeper than the app itself, so the
+     product window reads as sitting ON the page rather than being it. */
+  --page:      #06070A;
+  --page-2:    #090B10;
+
+  /* Surface ramp — cool-neutral near-black, 5 steps */
+  --bg:        #0A0B0F;
+  --surface-1: #0F1116;
+  --surface-2: #14161C;
+  --surface-3: #1A1D25;
+  --surface-4: #222630;
+
+  --line:        rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --ring:        0 0 0 1px var(--line);
+  --ring-strong: 0 0 0 1px var(--line-strong);
+  --ring-focus:  0 0 0 2px rgba(46, 144, 255, 0.6);
+
+  --text-1: #F3F5F9;
+  --text-2: #B2B7C2;
+  --text-3: #7A8090;
+  --text-4: #545A69;
+
+  /* Crystal blue — the mark's own blue */
+  --accent:        #2E90FF;
+  --accent-hover:  #57A6FF;
+  --accent-active: #1B7BE8;
+  --accent-text:   #05070C;
+  --accent-soft:   rgba(46, 144, 255, 0.13);
+  --accent-line:   rgba(46, 144, 255, 0.4);
+
+  --ok:     #3DD68C;  --ok-soft:     rgba(61, 214, 140, 0.12);
+  --warn:   #F2B33D;  --warn-soft:   rgba(242, 179, 61, 0.12);
+  --danger: #F06A6A;  --danger-soft: rgba(240, 106, 106, 0.12);
+  --info:   #63C3E8;  --info-soft:   rgba(99, 195, 232, 0.12);
+
+  --added: #3DD68C;
+  --deleted: #F06A6A;
+
+  --run: #7C8DB5;
+
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
+  --shadow-ovl: 0 24px 72px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-strong);
+  --shadow-window: 0 40px 120px -24px rgba(0, 0, 0, 0.85);
+
+  --term-bg: #0A0C11;
+}
+
+/* ═══ LIGHT — same tokens, inverted ramp ══════════════════════════════ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --page:      #EDEFF4;
+  --page-2:    #F4F6F9;
+
+  --bg:        #F3F5F8;
+  --surface-1: #FBFCFD;
+  --surface-2: #FFFFFF;
+  --surface-3: #F0F2F6;
+  --surface-4: #E6E9EF;
+
+  --line:        rgba(16, 22, 38, 0.09);
+  --line-strong: rgba(16, 22, 38, 0.16);
+  --ring:        0 0 0 1px var(--line);
+  --ring-strong: 0 0 0 1px var(--line-strong);
+  --ring-focus:  0 0 0 2px rgba(10, 111, 232, 0.55);
+
+  --text-1: #12151C;
+  --text-2: #474D5A;
+  --text-3: #7C8390;
+  --text-4: #A6ACB8;
+
+  --accent:        #0A6FE8;
+  --accent-hover:  #0961CE;
+  --accent-active: #0854B4;
+  --accent-text:   #FFFFFF;
+  --accent-soft:   rgba(10, 111, 232, 0.09);
+  --accent-line:   rgba(10, 111, 232, 0.35);
+
+  --ok:     #189D5F;  --ok-soft:     rgba(24, 157, 95, 0.11);
+  --warn:   #B87A14;  --warn-soft:   rgba(184, 122, 20, 0.11);
+  --danger: #D2453F;  --danger-soft: rgba(210, 69, 63, 0.1);
+  --info:   #2288B4;  --info-soft:   rgba(34, 136, 180, 0.1);
+
+  --added: #189D5F;
+  --deleted: #D2453F;
+
+  --run: #8391B3;
+
+  --shadow-pop: 0 8px 28px rgba(25, 30, 45, 0.14), 0 0 0 1px var(--line-strong);
+  --shadow-ovl: 0 24px 72px rgba(25, 30, 45, 0.22), 0 0 0 1px var(--line-strong);
+  --shadow-window: 0 40px 110px -30px rgba(22, 30, 55, 0.35);
+
+  /* Terminal stays dark in light theme — pro convention, product parity */
+  --term-bg: #12151C;
+}
+
+/* ═══ Base ════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--page);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text-1);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--accent-soft); }
+
+.mono { font-family: var(--font-mono); }
+.num  { font-variant-numeric: tabular-nums lining-nums; }
+
+:focus { outline: none; }
+:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--r-ctl); }
+
+/* Scrollbars — the product's own treatment: a hairline thumb that stays out
+   of the way but is always THERE, so a long transcript never looks like it
+   has simply been cut off. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-4);
+  background-clip: content-box;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══ Site primitives ═════════════════════════════════════════════════ */
+
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  height: 40px; padding: 0 18px;
+  font-family: var(--font-ui);
+  font-size: 14px; font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text-1);
+  background: transparent;
+  border: none; border-radius: var(--r-in);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition:
+    background var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.btn:active { transform: translateY(0.5px); }
+
+.btn-primary {
+  color: var(--accent-text);
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-outline {
+  color: var(--text-1);
+  background: var(--surface-2);
+  box-shadow: var(--ring-strong);
+}
+.btn-outline:hover { background: var(--surface-3); box-shadow: var(--ring-strong); }
+
+.btn-sm { height: 26px; padding: 0 10px; font-size: var(--fs-caption); gap: 6px; }
+
+/* Icon system — matches the product: stroke SVG, inherits currentColor */
+.ico {
+  width: 15px; height: 15px; flex: none;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-sm { width: 13px; height: 13px; stroke-width: 1.9; }
+.ico-xs { width: 11px; height: 11px; stroke-width: 2.1; }
+.ico-fill { fill: currentColor; stroke: none; }

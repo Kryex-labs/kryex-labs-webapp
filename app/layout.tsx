@@ -1,0 +1,168 @@
+import type { Metadata } from "next";
+import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+import "./window.css";
+import "./site.css";
+
+/* Marketing voice — precise, engineered, deliberately not the product's UI
+   face. Instrument Sans carries the headlines only. */
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+/* Product voice — Inter and JetBrains Mono are what Kryex Code actually
+   renders, so the embedded frame stays true to the app. */
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+const BASE_URL = "https://www.kryexlabs.com";
+const TITLE = "Kryex — the self-hosted execution engine for enterprise AI engineering";
+const DESCRIPTION =
+  "Run autonomous AI developers inside your own infrastructure. Any model, every action policy-checked before it runs, every prompt and tool call logged to storage only you can read.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(BASE_URL),
+  /* Plain string, not a title template — every page already sets its own
+     complete title ("About — Kryex Labs", "X — Kryex Docs", ...), so a
+     "%s | Kryex Labs" template would double the suffix on every one of
+     them instead of composing with it. */
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: [
+    "AI execution governance",
+    "self-hosted AI infrastructure",
+    "autonomous AI developers",
+    "agentic AI security",
+    "AI agent governance",
+    "air-gapped AI deployment",
+    "AI policy enforcement",
+    "enterprise AI engineering",
+    "AI audit trail",
+    "bring your own model",
+    "Kryex Labs",
+  ],
+  authors: [{ name: "Deepak Khimavath", url: BASE_URL }],
+  creator: "Deepak Khimavath",
+  publisher: "Kryex Labs",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: BASE_URL,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: BASE_URL,
+    siteName: "Kryex Labs",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  /* Same domain, same Search Console property as the agency site this
+     deploy replaces — carrying the existing verification token forward
+     so ownership stays verified instead of resetting on deploy. */
+  verification: {
+    google: "FZhjup5Cj378d_8SvhLox_tBdlfsa_lyuPE5itHicPY",
+  },
+};
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Kryex Labs",
+  url: BASE_URL,
+  logo: `${BASE_URL}/kryex-logo.png`,
+  foundingDate: "2026",
+  description: DESCRIPTION,
+  founder: [
+    {
+      "@type": "Person",
+      name: "Deepak Khimavath",
+      jobTitle: "Co-founder, Kryex Labs",
+    },
+    {
+      "@type": "Person",
+      name: "Pranav Anurag",
+      jobTitle: "Co-founder, Kryex Labs",
+    },
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: "deepak@kryexlabs.com",
+    contactType: "customer service",
+    availableLanguage: "English",
+  },
+  sameAs: ["https://www.linkedin.com/company/kryex-labs"],
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Kryex Labs",
+  url: BASE_URL,
+  description: DESCRIPTION,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    /* The font variables must live on <html>, not <body>: globals.css builds
+       --font-display/--font-ui on :root, and a var() is substituted where it
+       is DECLARED. Declared on :root while --font-instrument only existed on
+       body, every alias resolved to nothing and the page fell back to serif. */
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${instrument.variable} ${inter.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applied before paint so a light-theme visitor never sees a dark flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('kryex-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
+          }}
+        />
+      </head>
+      <body>
+        {children}
+        <script
+          id="schema-organization"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        <script
+          id="schema-website"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
+      </body>
+    </html>
+  );
+}

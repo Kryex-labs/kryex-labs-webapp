@@ -1,0 +1,2014 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX LABS — marketing surface.
+
+   The product frame (window.css) is dense and utilitarian by design. This
+   layer is the opposite: quiet, wide, and typographic, so the window reads
+   as the loudest thing on the page. Boldness is spent in exactly one place
+   — the headline and the crystal-blue accent. Everything else recedes.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ═══ Nav ═════════════════════════════════════════════════════════════ */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--page) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  transition: border-color var(--dur-3) var(--ease-out);
+}
+.nav.scrolled { border-bottom-color: var(--line); }
+
+.nav-inner {
+  height: 64px;
+  display: flex; align-items: center; gap: 40px;
+}
+
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 600; letter-spacing: -0.022em;
+  color: var(--text-1);
+  text-decoration: none;
+  flex: none;
+}
+.brand-mark { width: 22px; height: 22px; color: var(--text-2); flex: none; }
+
+.nav-links {
+  display: flex; align-items: center; gap: 30px;
+  font-size: 14px; font-weight: 450;
+  color: var(--text-2);
+}
+.nav-links a {
+  color: inherit; text-decoration: none;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.nav-links a:hover { color: var(--text-1); }
+
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.theme-toggle {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center;
+  color: var(--text-3);
+  background: transparent;
+  border: none; border-radius: var(--r-in);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.theme-toggle:hover { background: var(--surface-2); color: var(--text-1); }
+.theme-toggle .ico { width: 16px; height: 16px; }
+
+.nav-hamburger {
+  display: none;
+  width: 36px; height: 36px; flex: none;
+  align-items: center; justify-content: center;
+  color: var(--text-2);
+  background: transparent;
+  border: none; border-radius: var(--r-in);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.nav-hamburger:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-hamburger .ico { width: 19px; height: 19px; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}
+
+/* ═══ Mobile nav panel — drops from below the top bar ══════════════════ */
+.mobile-nav-overlay {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 45;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+.mobile-nav-panel {
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  padding: 24px 24px 32px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mobile-nav-item {
+  padding: 14px 12px;
+  border-radius: var(--r-in);
+  font: 500 17px/1 var(--font-display);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.mobile-nav-item:hover,
+.mobile-nav-item:active { background: var(--surface-2); }
+.mobile-nav-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.mobile-nav-actions .btn { width: 100%; }
+
+@media (min-width: 901px) {
+  .mobile-nav-overlay { display: none; }
+}
+
+/* ═══ Shared scroll-reveal utility — up / left / right, not only
+   vertical. Content is always present in the DOM; this only animates
+   its entrance. ═══════════════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+}
+.reveal-up    { transform: translateY(20px); }
+.reveal-left  { transform: translateX(-32px); }
+.reveal-right { transform: translateX(32px); }
+.reveal.shown { opacity: 1; transform: translate(0, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: none; }
+}
+
+/* Image reveal — a clip-path wipe, the visual parallel to RevealText's
+   mask-reveal for headlines (text gets a mask, images get a wipe; same
+   family of technique, not a second animation system). Driven by the
+   same useReveal IntersectionObserver hook as `.reveal`, just a
+   different property. Marketing imagery only, per the animate skill's
+   frequency gate — never apply to something a visitor sees repeatedly
+   in normal product use. */
+.reveal-clip {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 650ms var(--ease-io);
+}
+.reveal-clip.shown { clip-path: inset(0 0 0% 0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-clip { transition: opacity 300ms var(--ease-out); clip-path: none; opacity: 0; }
+  .reveal-clip.shown { opacity: 1; }
+}
+
+/* ═══ Hero ════════════════════════════════════════════════════════════ */
+.hero {
+  position: relative;
+  padding: 88px 0 0;
+  overflow: hidden;
+}
+
+/* A single cool wash behind the headline — the only ambient effect on the
+   page, sized to sit behind the type and die out before the window. */
+.hero::before {
+  content: "";
+  position: absolute; top: -320px; left: 50%;
+  width: 1100px; height: 700px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.hero-head {
+  position: relative;
+  max-width: 880px; margin: 0 auto;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  height: 30px; padding: 0 14px 0 10px;
+  font-size: 12.5px; font-weight: 500; letter-spacing: 0.005em;
+  color: var(--text-2);
+  background: var(--surface-1);
+  border-radius: var(--r-pill);
+  box-shadow: var(--ring);
+  margin-bottom: 28px;
+}
+.eyebrow .ico { width: 13px; height: 13px; color: var(--accent); }
+.eyebrow .sep { color: var(--text-4); }
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.6vw, 68px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+h1 .accent { color: var(--accent); }
+
+/* Mask-reveal scaffold — shared by Hero.tsx's bespoke on-mount timeline
+   AND by RevealText.tsx (components/RevealText.tsx), the reusable
+   scroll-triggered version used for every other section headline
+   site-wide. The outer span clips, the inner one is what actually
+   translates. Both are inert without JS (block-level, no transform), so
+   a headline reads normally if GSAP never runs (reduced motion, JS
+   disabled) — one scaffold, one motion signature, not a bespoke
+   implementation per section (design bible §78). */
+.reveal-line-mask { display: block; overflow: hidden; }
+.reveal-line { display: block; }
+
+.hero-sub {
+  max-width: 62ch; margin: 26px auto 0;
+  font-size: 17.5px; line-height: 1.6;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.hero-ctas {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 34px;
+}
+.hero-ctas .btn { height: 44px; padding: 0 22px; font-size: 14.5px; }
+
+.hero-note {
+  margin-top: 18px;
+  font-size: 12.5px; color: var(--text-4);
+}
+
+/* ── The window, on its stage ── */
+.stage {
+  position: relative;
+  margin-top: 64px;
+  padding-bottom: 8px;
+}
+
+/* Frames the window against the page without inventing a device chrome:
+   a hairline plinth that fades outward, so the card looks seated. */
+.stage-plinth {
+  position: absolute; inset: auto 0 0 0; height: 60%;
+  background: linear-gradient(to top, var(--page-2), transparent);
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+.stage-window { position: relative; }
+
+.stage-caption {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 22px;
+  font-size: 12.5px; color: var(--text-4);
+  text-align: center;
+}
+.stage-caption .ico { width: 13px; height: 13px; color: var(--text-4); }
+
+/* ═══ Proof strip — the three claims the window just demonstrated ══════ */
+.proof {
+  padding: 88px 0 0;
+}
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: var(--ring);
+}
+.proof-cell {
+  padding: 26px 24px;
+  background: var(--page);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.proof-cell .ico { width: 17px; height: 17px; color: var(--accent); }
+.proof-k {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-1);
+  margin-top: 3px;
+}
+.proof-v {
+  font-size: 13.5px; line-height: 1.6;
+  color: var(--text-3);
+}
+
+/* ═══ Enforcement sequence — scroll-driven, grounded in the real
+   architecture (Figma "01 System Architecture" + "03 Enforcement
+   Sequence"). Built from the hero window's own card vocabulary
+   (.kx-tool-row, .kx-cmd, .kx-err-card) so this reads as proof of the
+   product, not a second illustration style invented for the marketing
+   page.
+
+   Contrast note: body copy in this section uses --text-2, never --text-3
+   or --text-4 — measured, --text-3 is 3.32:1 against the light page
+   background (fails WCAG AA's 4.5:1 for normal text) and --text-4 is
+   1.98:1 (barely legible). Both read fine on the dark theme, which is why
+   this went unnoticed until someone actually toggled to light. ═════════ */
+.enf { padding: 120px 0 40px; }
+
+.enf-head { max-width: 760px; margin: 0 auto; text-align: center; }
+.enf-head h2 {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.enf-head h2 code {
+  font-family: var(--font-mono); font-size: 0.72em; font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px; border-radius: 6px;
+  white-space: nowrap;
+}
+.enf-sub {
+  max-width: 58ch; margin: 20px auto 0;
+  font-size: 16px; line-height: 1.6;
+  color: var(--text-2);
+}
+.enf-sub strong { color: var(--text-1); font-weight: 600; }
+
+/* ── Governed surfaces — the breadth claim, stated before any example ── */
+.enf-surfaces {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  max-width: 900px; margin: 40px auto 0;
+}
+.enf-surface {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.enf-surfaces.shown .enf-surface { opacity: 1; transform: translateY(0); }
+.enf-surface .ico { color: var(--accent); flex: none; }
+.enf-surface-label { font: 600 13px/1.2 var(--font-ui); color: var(--text-1); }
+.enf-surface-ex { font: 400 11.5px/1.2 var(--font-ui); color: var(--text-2); margin-top: 1px; }
+
+.enf-worked-label {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 56px 0 0;
+  font: 600 12.5px/1 var(--font-ui);
+  letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--accent);
+}
+.enf-worked-label .ico { color: var(--accent); }
+.enf-worked-example {
+  text-transform: none; letter-spacing: normal; font-weight: 400;
+  color: var(--text-2);
+}
+
+/* ── Sticky visual + step list ────────────────────────────────────────
+   Desktop: a two-column scrollytelling layout — the visual stays pinned
+   while the step list scrolls past it. Below the breakpoint, sticky is
+   dropped entirely and each step carries its own inline visual instead
+   (.enf-step-visual-mobile), since a pinned column has no room on a
+   narrow viewport. */
+.enf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  margin-top: 32px;
+  align-items: start;
+}
+.enf-sticky-col { position: relative; height: 100%; }
+.enf-sticky { position: sticky; top: 96px; }
+
+.enf-steps {
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--line);
+}
+.enf-step {
+  position: relative;
+  padding: 28px 0 28px 40px;
+  transition: opacity 260ms var(--ease-out);
+}
+.enf-step-num {
+  position: absolute; left: -19px; top: 28px;
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  font: 600 15px/1 var(--font-mono);
+  color: var(--text-2);
+  background: var(--page); border-radius: 50%;
+  box-shadow: var(--ring-strong);
+  transition: color 260ms var(--ease-out), box-shadow 260ms var(--ease-out), background 260ms var(--ease-out);
+}
+.enf-step.active .enf-step-num {
+  color: var(--accent-text);
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.enf-step-body h3 {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-2);
+  transition: color 260ms var(--ease-out);
+}
+.enf-step.active .enf-step-body h3 { color: var(--text-1); }
+.enf-step-body p {
+  margin-top: 8px;
+  font-size: 14.5px; line-height: 1.6;
+  color: var(--text-2);
+  max-width: 42ch;
+}
+.enf-step-visual-mobile { display: none; margin-top: 18px; }
+
+/* ── The plane rail — a real animated SVG, not decoration: the filled
+   node is which architecture layer just acted, driven by the same
+   `active` step as the text and card. ── */
+.enf-rail-wrap { margin-bottom: 14px; }
+.enf-rail { width: 100%; height: 26px; display: block; overflow: visible; }
+.enf-rail-line { stroke: var(--line-strong); stroke-width: 2; }
+.enf-rail-node circle:first-child {
+  fill: var(--surface-3);
+  stroke: var(--line-strong); stroke-width: 2;
+  transition: fill 300ms var(--ease-out), r 300ms var(--ease-out);
+}
+.enf-rail-node.active circle:first-child {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.enf-rail-pulse {
+  fill: none; stroke: var(--accent); stroke-width: 1.5;
+  opacity: 0.5;
+  animation: enf-pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes enf-pulse {
+  0%   { r: 7; opacity: 0.55; }
+  100% { r: 16; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .enf-rail-pulse { animation: none; opacity: 0; } }
+
+.enf-rail-labels {
+  display: flex; justify-content: space-between;
+  margin-top: 4px;
+  font: 600 9.5px/1.2 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.enf-rail-labels span { flex: 1; text-align: center; transition: color 260ms var(--ease-out); }
+.enf-rail-labels span:first-child { text-align: left; }
+.enf-rail-labels span:last-child { text-align: right; }
+.enf-rail-labels span.active { color: var(--accent); }
+
+/* ── The visual card itself — a fresh rise-in every time the step
+   changes (keyed remount in the component), so switching steps shuffles
+   cleanly instead of cutting instantly from one card to the next. ── */
+.enf-visual-frame { animation: enf-card-rise 420ms var(--ease-out) both; }
+@keyframes enf-card-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) { .enf-visual-frame { animation: none; } }
+
+.enf-card {
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring-strong), var(--shadow-pop);
+  padding: var(--s-4);
+  display: flex; flex-direction: column; gap: var(--s-2);
+}
+.enf-card-bare { box-shadow: var(--ring-strong), var(--shadow-pop); border-radius: var(--r-card); overflow: hidden; }
+.enf-card-head {
+  display: flex; align-items: center; gap: 7px;
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 2px;
+}
+.enf-cmd { display: block; padding: var(--s-3); font-size: 12.5px; }
+.enf-card-foot { font-size: 12px; line-height: 1.5; color: var(--text-2); margin-top: 2px; }
+.enf-quote {
+  font-family: var(--font-display);
+  font-size: 17px; font-style: italic;
+  color: var(--text-1); line-height: 1.5;
+}
+.enf-inline-btn { align-self: flex-start; height: 30px; padding: 0 14px; font-size: 12.5px; margin-top: 4px; }
+
+.enf-pulse-dot { fill: var(--ok); animation: enf-dotblink 1.6s ease-in-out infinite; }
+@keyframes enf-dotblink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .enf-pulse-dot { animation: none; } }
+
+/* Step 2 — the "or, just as easily" rotator proving the boundary isn't
+   database-specific. Crossfades on each rotation via a keyed remount. */
+.enf-or {
+  display: flex; align-items: center; gap: 10px;
+  margin: 4px 0 -2px;
+  font-size: 11px; color: var(--text-2);
+}
+.enf-or::before, .enf-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.enf-rotator {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  animation: enf-card-rise 380ms var(--ease-out) both;
+}
+.enf-rot-verb { font: 600 12.5px/1.3 var(--font-mono); color: var(--accent); }
+.enf-rot-target { font: 400 11.5px/1.3 var(--font-mono); color: var(--text-2); word-break: break-all; }
+.enf-rot-kind { font: 500 10px/1 var(--font-ui); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
+
+/* Step 3 — dashes flow toward a wall, reading as "in transit, then caught" */
+.enf-intercept { width: 100%; height: 32px; margin-top: 4px; }
+.enf-intercept-flow {
+  stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 6 7;
+  animation: enf-flow 900ms linear infinite;
+}
+.enf-intercept-wall { stroke: var(--danger); stroke-width: 3; stroke-linecap: round; }
+.enf-intercept-stop { fill: var(--danger); }
+@keyframes enf-flow { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .enf-intercept-flow { animation: none; } }
+
+/* ── Outcome pair ── */
+.enf-outcomes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4);
+  margin-top: 96px;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.enf-outcomes.shown { opacity: 1; transform: translateY(0); }
+.enf-outcome {
+  border-radius: var(--r-card);
+  padding: var(--s-4);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.enf-outcome-head {
+  display: flex; align-items: center; gap: 8px;
+  font: 600 14px/1 var(--font-ui);
+  color: var(--danger);
+  margin-bottom: 10px;
+}
+.enf-outcome-head.ok { color: var(--ok); }
+.enf-outcome p { font-size: 14px; line-height: 1.65; color: var(--text-2); }
+.enf-outcome code {
+  font-family: var(--font-mono); font-size: 0.92em;
+  color: var(--text-1); background: var(--surface-2);
+  padding: 1.5px 6px; border-radius: 4px; box-shadow: var(--ring);
+}
+
+/* ── Audit event — assembles as a glass card ─────────────────────────── */
+.enf-audit {
+  margin: 64px auto 0; max-width: 640px;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.enf-audit.shown { opacity: 1; transform: translateY(0); }
+.enf-audit-label {
+  display: flex; align-items: center; gap: 8px;
+  font: 600 12.5px/1.4 var(--font-ui);
+  color: var(--text-2);
+  margin-bottom: 14px;
+  justify-content: center; text-align: center;
+}
+.enf-audit-label .ico { color: var(--accent); flex: none; }
+
+.enf-glass {
+  position: relative;
+  border-radius: var(--r-ovl);
+  padding: var(--s-4);
+  background: color-mix(in srgb, var(--surface-1) 68%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--ring-strong), var(--shadow-pop);
+  overflow: hidden;
+}
+.enf-glass::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
+}
+.enf-glass-top {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-bottom: 12px; margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-2);
+}
+.enf-glass-hash { color: var(--text-2); }
+
+.enf-glass-fields { display: flex; flex-direction: column; gap: 2px; }
+.enf-field {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+  padding: 7px 4px;
+  border-radius: 6px;
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity 380ms var(--ease-out), transform 380ms var(--ease-out), background 150ms var(--ease-out);
+}
+.enf-audit.shown .enf-field { opacity: 1; transform: translateX(0); }
+.enf-field:hover { background: var(--surface-2); }
+.enf-field-k {
+  font: 500 12px/1.4 var(--font-mono);
+  color: var(--text-2);
+}
+.enf-field-v {
+  font: 600 12.5px/1.4 var(--font-mono);
+  color: var(--text-1);
+  text-align: right;
+}
+.enf-field.danger .enf-field-v {
+  color: var(--danger);
+  background: var(--danger-soft);
+  padding: 2px 8px; border-radius: var(--r-pill);
+}
+
+.enf-audit-note {
+  margin-top: 16px;
+  font-size: 13px; line-height: 1.6; color: var(--text-2);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .enf-grid { grid-template-columns: 1fr; gap: 0; }
+  .enf-sticky-col { display: none; }
+  .enf-step-visual-mobile { display: block; }
+  .enf-outcomes { grid-template-columns: 1fr; }
+  .enf-worked-label { flex-direction: column; gap: 2px; text-align: center; }
+}
+
+/* ═══ Moments — two atmospheric, single-claim sections replacing the
+   architecture-documentation feel of an earlier pass. Modeled on how
+   Apple turns a technical claim into one bold statement + an abstract
+   glow, never a labeled box diagram. Each section commits to its own
+   accent color rather than reusing the page's blue everywhere — the red
+   moment needs to feel like a wall, the model-orbit moment needs to feel
+   expansive, and using the same blue for both would flatten that
+   difference. ═══════════════════════════════════════════════════════ */
+.moment {
+  position: relative;
+  padding: 150px 0;
+  overflow: hidden;
+  text-align: center;
+}
+.moment-glow {
+  position: absolute; left: 50%; top: 50%;
+  width: 900px; height: 900px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.moment-glow-danger { background: radial-gradient(circle, var(--danger), transparent 70%); }
+.moment-glow-accent { background: radial-gradient(circle, var(--accent), transparent 70%); }
+:root[data-theme="light"] .moment-glow { opacity: 0.16; }
+
+.moment-inner {
+  position: relative; max-width: 720px; margin: 0 auto;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.moment-inner.shown { opacity: 1; transform: translateY(0); }
+
+.moment h2 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 600; letter-spacing: -0.03em; line-height: 1.08;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.moment-sub {
+  max-width: 54ch; margin: 24px auto 0;
+  font-size: 17px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* Moment 1 — the override attempt. Two bubbles, nothing else. */
+.moment-scene {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 56px; text-align: left;
+}
+.moment-bubble {
+  max-width: 480px; padding: 14px 20px;
+  border-radius: var(--r-ovl);
+  font-size: 14.5px; line-height: 1.5;
+}
+.moment-bubble.user {
+  align-self: flex-end;
+  background: var(--surface-2); color: var(--text-1);
+  box-shadow: var(--ring);
+  border-bottom-right-radius: 4px;
+}
+.moment-bubble.gateway {
+  align-self: flex-start;
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--danger-soft); color: var(--danger); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 28%, transparent);
+  border-bottom-left-radius: 4px;
+}
+.moment-bubble.gateway .ico { flex: none; margin-top: 2px; }
+.moment-bubble.gateway span { font-weight: 400; color: var(--text-2); }
+
+/* Moment 2 — BYOM. An orbit, not a diagram: real provider logos drift
+   around the product, staying upright via a counter-rotation on the
+   innermost element (a static rotate+translate+rotate places each badge
+   on the circle; the ring's own spin then revolves it; the badge's own
+   reversed spin cancels that same rotation so the mark never tilts).
+   Monochrome — currentColor, never the brand's own palette — the same
+   restrained "works with" convention as every AI infra site, deliberate
+   so it reads as compatibility rather than sponsorship, and so eleven
+   different brand colors don't turn the ring into a slot machine.
+   Radius is generous (176px) specifically so the ring keeps working as
+   more providers join — a 12th or 20th badge just gets a little closer
+   to its neighbors, never overlaps. */
+.moment-orbit-label {
+  display: block; margin-bottom: 18px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+}
+/* Every ancestor here is deliberately pointer-events:none, punched back
+   open ONLY on .moment-orbit-logo (the visible 48px circle). Without
+   this, .moment-orbit-chip-wrap — position:absolute; inset:0, i.e. the
+   FULL 380x380 box, merely repositioned by transform — stays hoverable
+   across its whole untransformed hit area, not just the small circle
+   rendered inside it. With 14 of those giant boxes stacked on top of
+   each other, hovering "near" any of them (or even the wrong one
+   entirely, since paint order ≠ which box you're visually over) could
+   trigger a hover — confirmed while fixing this: the glow and the pause
+   were firing on proximity, not on the actual mark, and sometimes on a
+   DIFFERENT node than the one under the cursor. Restricting hit-testing
+   to the one real visible element fixes both at once. */
+.moment-orbit { position: relative; width: 380px; height: 380px; margin: 0 auto 28px; pointer-events: none; }
+.moment-orbit-core {
+  position: absolute; inset: 0; margin: auto;
+  width: 88px; height: 88px; border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: var(--ring-strong), 0 0 44px var(--accent-line);
+  display: grid; place-items: center;
+  z-index: 2;
+}
+.moment-orbit-mark { width: 34px; height: 34px; color: var(--text-1); }
+.moment-orbit-ring { position: absolute; inset: 0; animation: moment-spin 50s linear infinite; }
+.moment-orbit-chip-wrap {
+  position: absolute; inset: 0;
+  transform: rotate(var(--angle)) translate(176px) rotate(calc(-1 * var(--angle)));
+  display: flex; align-items: center; justify-content: center;
+}
+.moment-orbit-logo {
+  pointer-events: auto;
+  display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--surface-1);
+  box-shadow: var(--ring-strong);
+  color: var(--text-2);
+  cursor: default;
+  animation: moment-counterspin 50s linear infinite;
+  transition: color 200ms var(--ease-out), background 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+/* One node lighting up at a time, not the whole ring — a bright ring plus
+   an accent glow reads as "this one, specifically" rather than a generic
+   hover tint. */
+.moment-orbit-logo:hover {
+  color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 20px 3px var(--accent-line);
+}
+.moment-orbit-logo-svg { width: 21px; height: 21px; }
+
+/* Pause on hover — scoped with :has() to an ACTUAL logo being hovered,
+   not the orbit's bounding box, so it engages exactly when the cursor is
+   on a mark and not a moment before. Both the ring's revolve AND every
+   logo's counter-spin pause together (same duration, opposite
+   direction) — freezing only one half of that pair would leave marks
+   visibly mid-tilt. */
+.moment-orbit:has(.moment-orbit-logo:hover) .moment-orbit-ring,
+.moment-orbit:has(.moment-orbit-logo:hover) .moment-orbit-logo {
+  animation-play-state: paused;
+}
+
+@keyframes moment-spin { to { transform: rotate(360deg); } }
+@keyframes moment-counterspin { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .moment-orbit-ring, .moment-orbit-logo { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .moment { padding: 100px 0; }
+  .moment-orbit { width: 300px; height: 300px; transform: scale(0.82); }
+  .moment-bubble { max-width: 100%; }
+}
+
+/* ═══ Deployment modes — a live trace of the call, not a labeled box
+   diagram. Grounded in Figma "01 · System Architecture" (Tool Proxy /
+   PDP / Model Gateway are the real component names) plus the exact
+   routing Deepak specified for each mode. Deliberately a different
+   interaction shape than the two `.moment` sections above it (a
+   mode switch + animated diagram, not a scroll reveal) and than the
+   BYOM orbit (a straight trace, not a ring) — variety per section, not
+   the same visual language reused. ═══════════════════════════════════ */
+.dep2 { padding: 140px 0; }
+/* Docs-embed variant — same interactive diagram, none of the full
+   marketing section's vertical weight or duplicate headline (the docs
+   page's own h1/prose already carries that). */
+.dep2.compact { padding: 0; background: none; }
+.dep2.compact .dep2-inner { max-width: 100%; opacity: 1; transform: none; transition: none; }
+
+.dep2-inner {
+  max-width: 760px; margin: 0 auto; text-align: center;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.dep2-inner.shown { opacity: 1; transform: translateY(0); }
+
+.dep2-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.dep2 h2 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600; letter-spacing: -0.028em; line-height: 1.14;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.dep2-sub {
+  max-width: 50ch; margin: 16px auto 0;
+  font-size: 15.5px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ── Mode switch — a segmented pill control, not sidebar tabs (kept
+   distinct from the Deployment section's earlier draft on purpose). ── */
+.dep2-switch {
+  display: inline-flex; gap: 2px; margin: 40px auto 0;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.dep2-switch-btn {
+  padding: 9px 22px;
+  border: none; border-radius: var(--r-pill);
+  background: transparent;
+  font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color 200ms var(--ease-out), background 200ms var(--ease-out);
+}
+.dep2-switch-btn:hover { color: var(--text-2); }
+.dep2-switch-btn.active {
+  color: var(--page);
+  background: var(--accent);
+}
+
+/* ── The stage — the live trace itself ── */
+.dep2-stage {
+  margin-top: 52px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  padding: 48px 32px 36px;
+}
+
+.dep2-flow {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  gap: 0;
+  max-width: 560px; margin: 0 auto;
+  animation: dep2-flow-rise 380ms var(--ease-out) both;
+}
+@keyframes dep2-flow-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dep2-col { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dep2-sources { gap: 8px; min-width: 96px; }
+
+.dep2-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px 7px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+.dep2-chip-logo { width: 17px; height: 17px; flex: none; color: var(--text-2); }
+.dep2-chip span { font: 500 12px/1 var(--font-ui); color: var(--text-2); white-space: nowrap; }
+
+.dep2-line {
+  position: relative;
+  flex: 1 1 60px; height: 2px; min-width: 40px;
+  background: var(--line);
+  overflow: hidden;
+}
+.dep2-line.active::after {
+  content: "";
+  position: absolute; top: 0; left: -35%; width: 35%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  filter: drop-shadow(0 0 5px var(--accent-line));
+  animation: dep2-travel 1.9s ease-in-out infinite;
+}
+@keyframes dep2-travel {
+  0%   { left: -35%; opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+.dep2-gate-node, .dep2-exec-node {
+  position: relative;
+  width: 60px; height: 60px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 26px 3px var(--accent-line);
+}
+.dep2-gate-node .ico, .dep2-exec-node .ico { width: 24px; height: 24px; }
+.dep2-exec-node { color: var(--text-2); background: var(--surface-2); box-shadow: var(--ring-strong); }
+
+.dep2-gate-pulse {
+  position: absolute; inset: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--accent);
+  opacity: 0;
+  animation: dep2-breathe 2.2s var(--ease-out) infinite;
+}
+@keyframes dep2-breathe {
+  0%   { transform: scale(0.85); opacity: 0.55; }
+  70%  { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.dep2-col-label {
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.02em; text-align: center;
+  color: var(--text-2);
+  max-width: 100px;
+}
+
+/* MCP-only bypass arc — the "elevated risk" claim drawn as a real second
+   path around the gate, not a caption next to the diagram. */
+.dep2-bypass {
+  position: absolute; left: 0; top: -46px;
+  width: 100%; height: 70px;
+  overflow: visible;
+  pointer-events: none;
+}
+.dep2-bypass-path {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  opacity: 0.75;
+}
+.dep2-bypass-tag {
+  position: absolute; left: 50%; top: -78px;
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+  font: 600 11px/1 var(--font-ui);
+  color: var(--warn);
+  white-space: nowrap;
+}
+.dep2-bypass-tag .ico { width: 12px; height: 12px; }
+.dep2-flow.has-bypass { margin-top: 46px; }
+
+/* ── Detail card below the stage — swaps content, not layout, on mode
+   change (keyed remount + rise animation, same technique as the
+   Enforcement audit card, so switching never feels like a page jump). ── */
+.dep2-detail {
+  max-width: 640px; margin: 36px auto 0;
+  animation: dep2-detail-rise 380ms var(--ease-out) both;
+}
+@keyframes dep2-detail-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.dep2-risk {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.dep2-risk .ico { width: 12px; height: 12px; }
+.dep2-risk.protected {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.dep2-risk.elevated {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.dep2-detail h3 {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 21px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+/* Fact grid — replaces a single dense paragraph with three labeled rows
+   (For / Setup / Enforcement) held IDENTICAL across all three modes on
+   purpose: same labels every time means switching modes reads as a
+   comparison ("what changed in this row"), not three unrelated blurbs. */
+.dep2-facts {
+  margin-top: 22px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  overflow: hidden;
+  text-align: left;
+}
+.dep2-fact {
+  display: grid; grid-template-columns: 108px 1fr;
+  gap: 20px;
+  padding: 16px 20px;
+}
+.dep2-fact + .dep2-fact { border-top: 1px solid var(--line); }
+.dep2-fact dt {
+  font: 600 11px/1.4 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+  padding-top: 1px;
+}
+.dep2-fact dd {
+  margin: 0;
+  font-size: 14.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+.dep2-fact.warn dt { color: var(--warn); }
+.dep2-fact.warn dd { color: var(--text-1); }
+.dep2-fact.warn { background: var(--warn-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dep2-flow, .dep2-detail { animation: none; }
+  .dep2-line.active::after { animation: none; opacity: 0.5; left: 0; width: 100%; }
+  .dep2-gate-pulse { animation: none; opacity: 0; }
+}
+
+@media (max-width: 560px) {
+  .dep2-fact { grid-template-columns: 1fr; gap: 4px; }
+}
+
+@media (max-width: 640px) {
+  .dep2-stage { padding: 40px 16px 30px; }
+  .dep2-flow { flex-wrap: nowrap; }
+  .dep2-chip span { display: none; }
+  .dep2-chip { padding: 8px; }
+  .dep2-col-label { font-size: 9.5px; max-width: 64px; }
+  .dep2-gate-node, .dep2-exec-node { width: 48px; height: 48px; }
+  .dep2-gate-node .ico, .dep2-exec-node .ico { width: 19px; height: 19px; }
+  .dep2-bypass-tag { font-size: 9.5px; padding: 4px 9px; white-space: normal; text-align: center; max-width: 200px; }
+}
+
+/* ═══ Comparison — REWRITE. Not a Kryex-vs-category table anymore: a
+   grid of real, named, siloed tools (each with a genuine, sourced note
+   on what governance THEY have) collapsing visually into one unifying
+   Kryex band beneath. The shape carries the argument — nine separate
+   cards above, one continuous band below, three short connector ticks
+   physically drawing the "underneath all of it" claim instead of just
+   asserting it in a headline. ═══════════════════════════════════════ */
+.cmp { position: relative; padding: 140px 0; overflow: hidden; }
+
+/* Atmospheric wash behind the scene specifically — same technique as
+   .moment-glow (radial gradient, blurred, low opacity), sized and
+   positioned to sit behind the Alex scene rather than the whole section,
+   since that card was the part reading as empty gutter on wide screens. */
+.cmp-scene-glow {
+  position: absolute; left: 50%; top: 420px;
+  width: 900px; height: 700px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent), transparent 70%);
+  filter: blur(90px);
+  opacity: 0.16;
+  pointer-events: none;
+}
+:root[data-theme="light"] .cmp-scene-glow { opacity: 0.1; }
+
+.cmp-inner {
+  position: relative;
+  max-width: 900px; margin: 0 auto; text-align: center;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.cmp-inner.shown { opacity: 1; transform: translateY(0); }
+
+.cmp-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.cmp h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.8vw, 42px);
+  font-weight: 600; letter-spacing: -0.026em; line-height: 1.16;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.cmp-sub {
+  max-width: 60ch; margin: 16px auto 0;
+  font-size: 15.5px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ── The scene — the concrete, undeniable proof of "approval isn't
+   authorization," built from the product's own real chrome (.kx-approval,
+   .kx-err-card, .kx-cap — the exact classes Enforcement.tsx and the hero
+   window use) so it reads as a screenshot, not an illustration. This is
+   the actual claim; the tool grid below is supporting evidence for it. ── */
+.cmp-scene {
+  max-width: 640px; margin: 52px auto 0;
+  text-align: left;
+}
+.cmp-persona {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 22px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.cmp-persona-avatar {
+  flex: none;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font: 700 12.5px/1 var(--font-ui);
+  color: var(--text-2);
+}
+.cmp-persona > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cmp-persona-name { font-size: 15px; font-weight: 600; color: var(--text-1); }
+.cmp-persona-grant { font-size: 13px; color: var(--text-3); display: inline-flex; align-items: center; }
+.cmp-persona-cap { margin-left: 6px; }
+
+.cmp-scene-line {
+  margin: 20px 0 14px;
+  font-size: 15px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+.cmp-scene-card { animation: none; }
+
+.cmp-scene-arrow {
+  display: flex; align-items: center; gap: 8px;
+  margin: 18px 0;
+  padding-left: 4px;
+  font-size: 13.5px; font-weight: 600;
+  color: var(--text-3);
+}
+.cmp-scene-arrow .ico { width: 15px; height: 15px; color: var(--accent); }
+
+.cmp-scene-footer {
+  margin-top: 20px;
+  font-size: 13.5px; line-height: 1.6;
+  color: var(--text-3);
+}
+.cmp-scene-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.cmp-scene-footer a:hover { text-decoration: underline; }
+
+.cmp-tier-heading {
+  margin: 64px auto 0;
+  max-width: 46ch;
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+
+/* ── Silo grid — each card deliberately looks self-contained: its own
+   border, its own corner radius, no shared background with neighbors —
+   visually "these don't talk to each other" before the copy says it. ── */
+.cmp-silo-grid {
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: left;
+}
+.cmp-silo {
+  padding: 18px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.cmp-silo-head { display: flex; align-items: center; gap: 10px; }
+.cmp-silo-logo {
+  flex: none;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.cmp-silo-logo-svg { width: 16px; height: 16px; }
+.cmp-silo-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cmp-silo-name { font-size: 13.5px; font-weight: 600; color: var(--text-1); }
+.cmp-silo-kind { font-size: 11px; color: var(--text-3); }
+.cmp-silo-note {
+  margin-top: 12px;
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ── Connectors — three short ticks visually collapsing the 3-column
+   grid above into the one band below. Their x-positions line up with
+   the grid's column centers (1/6, 3/6, 5/6 of the row width). ── */
+.cmp-connectors {
+  position: relative;
+  height: 28px;
+  margin: 0 auto;
+}
+.cmp-connectors span {
+  position: absolute; top: 0;
+  width: 1.5px; height: 100%;
+  background: linear-gradient(to bottom, var(--line), var(--accent));
+}
+.cmp-connectors span:nth-child(1) { left: 16.66%; }
+.cmp-connectors span:nth-child(2) { left: 50%; }
+.cmp-connectors span:nth-child(3) { left: 83.33%; }
+
+/* ── The unifying band ── */
+.cmp-unify {
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 40px -12px var(--accent-line);
+  padding: 32px 36px;
+  text-align: left;
+}
+.cmp-unify-head { display: flex; align-items: flex-start; gap: 16px; }
+.cmp-unify-mark { flex: none; width: 34px; height: 34px; color: var(--accent); margin-top: 2px; }
+.cmp-unify-head h3 {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.cmp-unify-head p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+
+.cmp-unify-list {
+  margin-top: 22px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  list-style: none; padding: 0;
+}
+.cmp-unify-list li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13.5px; line-height: 1.4;
+  color: var(--text-1);
+}
+.cmp-unify-list .ico { flex: none; width: 15px; height: 15px; color: var(--accent); margin-top: 1px; }
+
+.cmp-unify-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 24px;
+  font-size: 13px; font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.cmp-unify-link .ico { width: 13px; height: 13px; transition: transform 200ms var(--ease-out); }
+.cmp-unify-link:hover .ico { transform: translateX(3px); }
+
+.cmp-footnote {
+  max-width: 64ch; margin: 28px auto 0;
+  font-size: 12.5px; line-height: 1.6;
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-inner { transition: none; }
+  .cmp-unify-link .ico { transition: none; }
+}
+
+@media (max-width: 860px) {
+  .cmp-silo-grid { grid-template-columns: repeat(2, 1fr); }
+  .cmp-connectors span:nth-child(1) { left: 25%; }
+  .cmp-connectors span:nth-child(2) { left: 75%; }
+  .cmp-connectors span:nth-child(3) { display: none; }
+}
+
+@media (max-width: 560px) {
+  .cmp-silo-grid { grid-template-columns: 1fr; }
+  .cmp-connectors { display: none; }
+  .cmp-unify { padding: 26px 22px; margin-top: 12px; }
+  .cmp-unify-list { grid-template-columns: 1fr; }
+  .cmp-unify-head { flex-direction: column; }
+}
+
+/* ═══ Identity & delegation — grounded in Figma "02 · Identity &
+   Delegated Administration". Body text uses --text-1/--text-2 only, per
+   the contrast rule learned building the section above (--text-3 is
+   3.32:1 on the light page, --text-4 is 1.98:1 — both fail WCAG AA).
+   ═══════════════════════════════════════════════════════════════════ */
+.idn { padding: 100px 0 20px; }
+
+.idn-head { max-width: 720px; margin: 0 auto; text-align: center; }
+.idn-head h2 {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.idn-sub {
+  max-width: 58ch; margin: 18px auto 0;
+  font-size: 16px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+.idn-block { margin-top: 100px; }
+.idn-block-label {
+  text-align: center;
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 28px;
+}
+
+/* ── Onboarding ── */
+.idn-onboard { display: flex; align-items: stretch; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.idn-onboard-arrow { width: 18px; height: 18px; flex: none; align-self: center; color: var(--text-2); }
+.idn-stage {
+  flex: 1 1 260px; max-width: 320px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  padding: var(--s-4);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.idn-stage-badge {
+  align-self: flex-start;
+  font: 600 9.5px/1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 4px 8px; border-radius: var(--r-pill);
+}
+.idn-stage h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text-1); margin-top: 2px; }
+.idn-stage p { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+.idn-stage-rows { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+.idn-stage-rows span {
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2);
+  padding: 3px 8px; border-radius: 5px; background: var(--surface-2);
+}
+
+/* ── Delegation chain ── */
+.idn-chain { display: flex; flex-direction: column; align-items: center; max-width: 640px; margin: 0 auto; }
+.idn-role, .idn-slice {
+  width: 100%; border-radius: var(--r-card);
+  background: var(--surface-1); box-shadow: var(--ring);
+  padding: var(--s-4); text-align: left;
+}
+.idn-role-tag { font: 600 10px/1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.idn-role h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text-1); margin-top: 8px; }
+.idn-role p { font-size: 13px; line-height: 1.55; color: var(--text-2); margin-top: 6px; }
+
+.idn-chain-link {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600;
+}
+.idn-chain-link::before { content: ""; width: 1px; height: 22px; background: var(--line-strong); }
+.idn-chain-link span { margin-top: 4px; }
+
+.idn-slice { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent-line), var(--ring); }
+.idn-slice-head { display: flex; align-items: center; gap: 8px; font: 600 13px/1 var(--font-ui); color: var(--accent); margin-bottom: 14px; }
+.idn-slice-rows { display: flex; flex-direction: column; gap: 7px; }
+.idn-slice-rows div { display: flex; justify-content: space-between; gap: 14px; font-size: 12.5px; }
+.idn-slice-rows span { color: var(--text-2); flex: none; }
+.idn-slice-rows code { font-family: var(--font-mono); color: var(--text-1); text-align: right; }
+.idn-slice-note {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 12px; line-height: 1.5; color: var(--text-2);
+}
+
+.idn-outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); max-width: 900px; margin: 40px auto 0; }
+.idn-person { border-radius: var(--r-card); background: var(--surface-1); box-shadow: var(--ring); padding: var(--s-4); }
+.idn-person-tag { font: 600 10px/1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
+.idn-person h3 { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-1); margin-top: 8px; }
+.idn-person-cap {
+  display: inline-block; margin-top: 10px;
+  font: 600 11px/1 var(--font-mono); padding: 4px 9px; border-radius: var(--r-pill);
+}
+.idn-person-cap.ok { color: var(--ok); background: var(--ok-soft); }
+.idn-person-cap.none { color: var(--text-2); background: var(--surface-3); }
+.idn-person-cap.read { color: var(--info); background: var(--info-soft); }
+.idn-person p { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+
+/* ── Grant formula ── */
+.idn-formula { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.idn-term {
+  padding: 10px 18px; border-radius: var(--r-pill);
+  background: var(--surface-1); box-shadow: var(--ring-strong);
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--text-1);
+}
+.idn-times { color: var(--text-2); font-size: 16px; }
+.idn-formula-example {
+  max-width: 760px; margin: 28px auto 0; text-align: center;
+  border-radius: var(--r-card); background: var(--surface-1); box-shadow: var(--ring);
+  padding: var(--s-4);
+}
+.idn-formula-example code {
+  display: block; font-family: var(--font-mono); font-size: 12.5px;
+  color: var(--text-1); line-height: 1.6; word-break: break-word;
+}
+.idn-formula-example p { margin-top: 10px; font-size: 12.5px; color: var(--text-2); }
+
+/* ── Capability ladder ── */
+.idn-ladder { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.idn-rung {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px 18px; min-width: 150px;
+  border-radius: var(--r-card); background: var(--surface-1); box-shadow: var(--ring);
+}
+.idn-rung-k { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--accent); }
+.idn-rung-d { font-size: 11.5px; color: var(--text-2); }
+.idn-rung-arrow { align-self: center; color: var(--text-2); font-size: 16px; }
+.idn-modifier {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 22px; font-size: 13px; color: var(--text-2);
+}
+.idn-modifier-tag { font: 700 11px/1 var(--font-ui); color: var(--warn); background: var(--warn-soft); padding: 5px 10px; border-radius: var(--r-pill); }
+
+/* ── Policy rules ── */
+.idn-rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); max-width: 780px; margin: 0 auto; }
+.idn-rule {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card); background: var(--surface-1); box-shadow: var(--ring);
+}
+.idn-rule .ico { color: var(--ok); flex: none; margin-top: 2px; }
+.idn-rule h4 { font: 600 14px/1.3 var(--font-ui); color: var(--text-1); }
+.idn-rule p { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+
+@media (max-width: 760px) {
+  .idn-onboard { flex-direction: column; align-items: center; }
+  .idn-onboard-arrow { transform: rotate(90deg); }
+  .idn-outcomes { grid-template-columns: 1fr; max-width: 420px; }
+  .idn-rules { grid-template-columns: 1fr; }
+}
+
+/* ═══ Footer — its own section, distinct background from the page above it,
+   modeled structurally on Kong's footer: a real link grid, a giant
+   scroll-tilt wordmark band, then a quiet legal bar. ═══════════════════ */
+.foot {
+  margin-top: 40px;
+  background: var(--page-2);
+  border-top: 1px solid var(--line);
+}
+
+.foot-links { padding: 72px 0 56px; }
+.foot-links-grid {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(4, 1fr);
+  gap: 32px;
+}
+
+.foot-col-brand { padding-right: 24px; }
+.foot-brand {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 600; letter-spacing: -0.022em;
+  color: var(--text-1);
+  text-decoration: none;
+}
+.foot-brand-mark { width: 22px; height: 22px; color: var(--text-2); flex: none; }
+.foot-tag {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 13px; line-height: 1.6;
+  color: var(--text-3);
+}
+.foot-social { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.foot-social-icon {
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--r-in);
+  box-shadow: var(--ring);
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+a.foot-social-icon:hover { color: var(--text-1); background: var(--surface-3); }
+.foot-social-icon .ico { width: 15px; height: 15px; }
+
+.foot-col h3 {
+  margin: 0 0 14px;
+  font-family: var(--font-ui);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-4);
+}
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.foot-col a {
+  font-size: 13.5px; color: var(--text-2); text-decoration: none;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.foot-col a:hover { color: var(--text-1); }
+.foot-soon span {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13.5px; color: var(--text-4); cursor: default;
+}
+.foot-soon-tag {
+  font: 600 9px/1 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border-radius: var(--r-pill);
+  padding: 2.5px 6px;
+}
+
+/* ═══ Wordmark band — the loudest thing in the footer, and genuine 3D:
+   no baked image. Two stacked copies of the same text build real depth
+   the browser actually paints —
+     1. `.foot-wordmark-extrude`: transparent glyphs, a stepped
+        text-shadow trail (JS-generated, Footer.tsx) fakes the extruded
+        body of the letterforms, graded dark-to-blue for a lit bevel.
+     2. `.foot-wordmark-face`: the crisp front face — a gradient
+        clipped to text with a WIDE bright wash that travels across the
+        letters as `--sweep` moves (JS, tied to scroll progress). The
+        wash is deliberately wide (not a thin line) so at the moment it
+        crosses center it covers "Kryex" and "Labs" together, not just
+        the first word.
+   `--illum` (also scroll-progress-driven, held at 1 for a real plateau
+   rather than a single instant) dims the whole group near the resting
+   state and brings it to full brightness — with an ambient blue bloom,
+   `drop-shadow` sized off the same variable — while the band sits
+   centered in the viewport: dark → light sweeps in → fully lit →
+   fades back out, tracking the scrollbar exactly (scrub, not a
+   fixed-duration tween). A constant low-angle rotateX gives the
+   floor-mounted camera framing; the animated part is the light, not
+   the geometry. Reduced-motion users get it permanently at full
+   brightness, centered wash, never mid-transition. ═══════════════════ */
+.foot-wordmark-band {
+  background: var(--page);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 48px 0 68px;
+  overflow: hidden;
+}
+.foot-wordmark-stage {
+  width: 100%;
+  padding: 0 3vw;
+  perspective: 1400px;
+  display: flex;
+  justify-content: center;
+}
+.foot-wordmark {
+  --sweep: 50%;
+  --illum: 1;
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 16vw, 260px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotateX(6deg);
+  transform-origin: 50% 100%;
+  /* Glow stays a tight rim, not a halo — CTO-inspecting-the-footer bar,
+     not a gaming logo. One shallow drop-shadow, not a stacked bloom. */
+  filter:
+    brightness(calc(0.6 + var(--illum) * 0.42))
+    saturate(calc(0.78 + var(--illum) * 0.22))
+    drop-shadow(0 0 calc(var(--illum) * 9px) color-mix(in srgb, var(--accent) 30%, transparent));
+}
+.foot-wordmark-face,
+.foot-wordmark-extrude {
+  display: block;
+}
+.foot-wordmark-face {
+  position: relative;
+  background-image: linear-gradient(
+    100deg,
+    var(--text-4) 0%,
+    var(--text-4) calc(var(--sweep) - 55%),
+    #fff calc(var(--sweep) - 28%),
+    var(--accent-hover) var(--sweep),
+    #fff calc(var(--sweep) + 28%),
+    var(--text-4) calc(var(--sweep) + 55%),
+    var(--text-4) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.foot-wordmark-extrude {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  z-index: -1;
+}
+
+.foot-bottom { padding: 28px 0 56px; }
+.foot-bottom-inner {
+  display: flex; align-items: center; gap: 20px;
+  padding-top: 28px;
+}
+.foot-bottom-logo { height: 20px; width: auto; flex: none; opacity: 0.85; }
+.foot-bottom-meta { display: flex; flex-direction: column; gap: 6px; }
+.foot-main { font-size: 12.5px; color: var(--text-4); }
+.foot-legal {
+  max-width: 62ch;
+  font-size: 11.5px; line-height: 1.6;
+  color: var(--text-4);
+}
+
+@media (max-width: 900px) {
+  .foot-links-grid { grid-template-columns: 1fr 1fr; }
+  .foot-col-brand { grid-column: 1 / -1; padding-right: 0; margin-bottom: 8px; }
+}
+@media (max-width: 560px) {
+  .foot-links-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .foot-bottom-inner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 20px; }
+  .hero { padding-top: 60px; }
+  .hero-ctas { flex-direction: column; align-items: stretch; }
+  .hero-ctas .btn { width: 100%; }
+  .stage { margin-top: 44px; }
+}
+
+/* ═══ Ask Assistant — global, shared by every non-home page. Modeled on
+   Claude Docs' pattern: a quiet, bottom-centered input — corrected from
+   top-center per direct feedback ("centered should not be on top, it
+   should be bottom") — Ctrl+I to focus it, Enter opens a right-side
+   panel holding the conversation.
+
+   PUSH, DON'T COVER: opening the panel toggles `.ask-open` on <body>
+   (see below) which gives the page a `margin-right` equal to the
+   panel's width — Nav/main/Footer genuinely reflow into the remaining
+   space, the same way a real docs site's center column narrows when its
+   side panel opens. No scrim, no dimming: the page stays fully readable
+   and interactive beside the panel, never underneath it. Only stops
+   with the X button — no Escape, no click-away — the panel is meant to
+   persist across a whole multi-question conversation. ═══════════════ */
+.ask-bar {
+  position: fixed; bottom: 28px; left: 50%; z-index: 60;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 9px;
+  width: 320px; height: 46px; padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--ring-strong), var(--shadow-pop);
+  color: var(--text-3);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.ask-bar.hidden { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.98); pointer-events: none; }
+.ask-bar:focus-within {
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 5px var(--accent-soft), var(--shadow-pop);
+}
+.ask-bar .ico { flex: none; width: 15px; height: 15px; color: var(--accent); }
+.ask-bar input {
+  flex: 1; min-width: 0;
+  border: none; background: none; outline: none;
+  font: 400 13.5px/1 var(--font-ui);
+  color: var(--text-1);
+}
+/* The whole pill already shows focus via `.ask-bar:focus-within` above —
+   the global `:focus-visible` ring (globals.css) would otherwise draw a
+   second, tighter ring directly around just the input, nested inside
+   the first. One focus indicator for one component, not two. */
+.ask-bar input:focus-visible { box-shadow: none; border-radius: 0; }
+.ask-bar input::placeholder { color: var(--text-4); }
+.ask-bar-kbd { flex: none; display: flex; gap: 3px; }
+
+/* Nothing about the panel's size is static — --ask-panel-w is the one
+   source of truth, live-updated by the drag handle in AskAssistant.tsx,
+   and both the panel's own width and the body-push margin read from it
+   so they can never disagree. */
+:root { --ask-panel-w: 420px; }
+
+/* The push itself — lives on body so it applies uniformly regardless of
+   which page/layout is mounted. Guarded to wide viewports only; below
+   640px there's no room to push without breaking the page, so the panel
+   falls back to a full-screen overlay there instead (media query below). */
+body { transition: margin-right 320ms var(--ease-out); }
+@media (min-width: 641px) {
+  body.ask-open { margin-right: var(--ask-panel-w); overflow-x: hidden; }
+}
+/* Dragging the handle needs the margin to track the pointer 1:1, same
+   reasoning as the panel's own `.resizing` state below — a transition
+   mid-drag reads as lag, not smoothness. */
+body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
+
+.ask-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 62;
+  width: min(var(--ask-panel-w), 100vw);
+  display: flex; flex-direction: column;
+  background: var(--surface-1);
+  box-shadow: -8px 0 40px -12px rgba(0, 0, 0, 0.35), inset 1px 0 0 var(--line);
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-out);
+}
+.ask-panel.open { transform: translateX(0); }
+/* Apple fluid-interface principle: an interruptible/direct-manipulation
+   drag must track the pointer with zero transition lag — the width
+   transition only serves state changes like open/close, never a live
+   drag, so it's suspended for the duration of one. */
+.ask-panel.resizing { transition: none; }
+
+.ask-resize-handle {
+  position: absolute; top: 0; bottom: 0; left: -6px; z-index: 2;
+  width: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ask-resize-grip {
+  width: 3px; height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  transition: background 160ms var(--ease-out), height 160ms var(--ease-out);
+}
+.ask-resize-handle:hover .ask-resize-grip,
+.ask-panel.resizing .ask-resize-grip {
+  background: var(--accent);
+  height: 64px;
+}
+
+.ask-panel-head {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ask-panel-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 14px/1 var(--font-ui);
+  color: var(--text-1);
+}
+.ask-panel-title .ico { color: var(--accent); }
+.ask-panel-head-actions { display: flex; align-items: center; gap: 4px; }
+
+.ask-panel-log {
+  flex: 1; overflow-y: auto;
+  padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.ask-panel-empty {
+  margin: auto 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  text-align: center;
+  color: var(--text-3);
+}
+.ask-panel-empty .ico { width: 22px; height: 22px; color: var(--accent); }
+.ask-panel-empty p { font-size: 13px; line-height: 1.5; max-width: 26ch; }
+.ask-panel-empty strong { color: var(--text-2); font-weight: 600; }
+
+.ask-turn { display: flex; }
+.ask-turn.user { justify-content: flex-end; }
+.ask-turn.assistant { justify-content: flex-start; }
+.ask-bubble-user {
+  max-width: 84%;
+  padding: 9px 14px;
+  border-radius: var(--r-ovl);
+  border-bottom-right-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13.5px; line-height: 1.5;
+}
+.ask-bubble-assistant { max-width: 100%; font-size: 13.5px; }
+.ask-bubble-assistant .kx-md { font-size: 13.5px; }
+
+.ask-provenance {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font: 500 11px/1 var(--font-ui);
+  color: var(--text-3);
+}
+.ask-provenance .ico { width: 10px; height: 10px; color: var(--accent); }
+
+.ask-thinking {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-3);
+}
+.ask-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  animation: ask-pulse 1.1s ease-in-out infinite;
+}
+.ask-dot:nth-child(2) { animation-delay: 0.15s; }
+.ask-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ask-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* Blinking caret at the tail of a still-streaming answer — the same
+   "something is actively being written" signal a terminal cursor gives,
+   so the pause between tokens never reads as the response having
+   silently finished. */
+.ask-caret {
+  display: inline-block;
+  width: 2px; height: 13px;
+  margin-left: 2px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: ask-caret-blink 900ms step-end infinite;
+}
+@keyframes ask-caret-blink { 50% { opacity: 0; } }
+
+.ask-error {
+  padding: 10px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12.5px; line-height: 1.5;
+}
+
+.ask-panel-input {
+  flex: none;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.ask-panel-input input {
+  flex: 1; min-width: 0;
+  height: 34px; padding: 0 12px;
+  border: none; border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  font: 400 13px/1 var(--font-ui);
+  color: var(--text-1);
+  outline: none;
+}
+.ask-panel-input input::placeholder { color: var(--text-4); }
+.ask-panel-input input:focus-visible { box-shadow: var(--ring-focus); }
+.ask-panel-input .kx-icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-bar, .ask-panel, body { transition: none; }
+  .ask-dot, .ask-caret { animation: none; opacity: 0.7; }
+}
+
+@media (max-width: 640px) {
+  .ask-bar { bottom: 16px; left: 16px; right: 16px; width: auto; transform: none; }
+  .ask-bar.hidden { transform: translateY(8px) scale(0.98); }
+  .ask-panel { width: 100vw; }
+  /* No room to resize on a phone screen — the panel is already full-width. */
+  .ask-resize-handle { display: none; }
+}
+
+/* ═══ System architecture — real content from product doc §5, motion
+   language studied live from konghq.com's node-graph diagram (an
+   original equivalent, not their implementation — see SystemDiagram.tsx
+   for what was actually found there vs. what was built instead). ═══ */
+.arch { padding: 140px 0; }
+/* Docs-embed variant — see the matching .dep2.compact rule above. */
+.arch.compact { padding: 0; }
+.arch.compact .arch-inner { max-width: 100%; opacity: 1; transform: none; transition: none; }
+.arch.compact .arch-diagram { margin-top: 0; }
+
+.arch-inner {
+  max-width: 800px; margin: 0 auto; text-align: center;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.arch-inner.shown { opacity: 1; transform: translateY(0); }
+
+.arch-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.arch h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 600; letter-spacing: -0.026em; line-height: 1.16;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.arch-sub {
+  max-width: 62ch; margin: 16px auto 0;
+  font-size: 15.5px; line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* Nothing here scrolls — the whole composition shrinks as ONE
+   proportional unit on a narrow viewport instead. Every card dimension
+   and font size below is `clamp()`-based (vw-relative, same fluid
+   technique the site's own h1/h2 already use) rather than a fixed px
+   value + a breakpoint jump, so it scales continuously with no size at
+   which it suddenly looks wrong or needs a horizontal scrollbar. */
+.arch-diagram {
+  position: relative;
+  width: 100%; max-width: 900px; margin: 64px auto 0;
+  aspect-ratio: 900 / 460;
+}
+.arch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arch-rail { fill: none; stroke: var(--line); stroke-width: 2; }
+.arch-flow {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-dasharray: 6 10; stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--accent-line));
+  opacity: 0.85;
+}
+/* The shared self-hosted perimeter — one frame around the WHOLE diagram
+   (hubs and the governed connections both), not a claim attached to any
+   single node. `--line` (used for ordinary dividers) is far too faint
+   at this size — 0.09 alpha on a ~860×384 box read as basically invisible
+   — so this uses the accent color at partial opacity instead, giving it
+   real presence as a deliberate boundary, not a stray hairline. No text
+   tag on it on purpose: the headline, sub-copy, and footnote already say
+   "self-hosted" in words — the frame's job is to show it, not repeat it. */
+.arch-boundary {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.4;
+  stroke-width: 2;
+  stroke-dasharray: 5 7;
+}
+
+.arch-hub {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(108px, 20.5vw, 200px);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: clamp(10px, 1.9vw, 18px) clamp(8px, 1.6vw, 16px);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  box-shadow: var(--ring-strong), var(--shadow-pop);
+  text-align: center;
+}
+.arch-hub.fulcrum {
+  width: clamp(120px, 22.5vw, 220px);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 32px var(--accent-line), var(--shadow-pop);
+}
+.arch-hub-ico {
+  width: clamp(24px, 3.7vw, 36px); height: clamp(24px, 3.7vw, 36px);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.arch-hub-ico .ico { width: 55%; height: 55%; }
+.arch-hub-role {
+  font: 700 clamp(7px, 0.95vw, 9.5px)/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+.arch-hub-title {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.55vw, 15.5px); font-weight: 600; letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+.arch-hub-body {
+  font-size: clamp(8.5px, 1.15vw, 11.5px); line-height: 1.4;
+  color: var(--text-3);
+}
+
+.arch-leaf {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: clamp(4px, 0.8vw, 8px);
+  padding: clamp(6px, 0.9vw, 9px) clamp(7px, 1.4vw, 14px);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  font-size: clamp(8.5px, 1.15vw, 12px); font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.arch-leaf-ico { display: grid; place-items: center; color: var(--accent); }
+.arch-leaf-ico .ico { width: clamp(10px, 1.4vw, 14px); height: clamp(10px, 1.4vw, 14px); }
+
+/* Real bug, not a style call: `.arch-diagram`'s height comes purely from
+   `aspect-ratio`, shrinking with viewport width — but `.arch-hub`'s
+   108px minimum width (and the wrapped title+body text inside it) does
+   NOT shrink past a comfortable reading size. Below ~560px the card's
+   actual content height exceeds what the aspect-ratio box budgets for
+   it, so the vertically-centered (`translate(-50%,-50%)`) card spills
+   above the container into whatever prose sits right before the diagram
+   in the page's normal flow — confirmed via getBoundingClientRect, not
+   just a screenshot glance (the card's top edge measured ~40px above
+   the diagram container's own top). Dropping the body paragraph on
+   narrow viewports removes the tallest, most variable-height part of
+   the card, bringing it back inside the budgeted height. */
+@media (max-width: 560px) {
+  .arch-hub-body { display: none; }
+  .arch-hub { gap: 2px; }
+}
+
+.arch-footnote {
+  display: flex; align-items: flex-start; gap: 8px; justify-content: center;
+  max-width: 54ch; margin: 40px auto 0;
+  font-size: 13px; line-height: 1.6;
+  color: var(--text-2);
+  text-align: left;
+}
+.arch-footnote .ico { flex: none; margin-top: 3px; color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-inner { transition: none; }
+  /* No CSS `animation` to cancel here — the dash flow is a GSAP tween
+     gated entirely behind useReducedMotion() in SystemDiagram.tsx, so a
+     reduced-motion visitor never gets it in the first place; the path
+     just renders as a static dashed line. */
+}
