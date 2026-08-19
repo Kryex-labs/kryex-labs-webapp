@@ -32,7 +32,7 @@ const jetbrains = JetBrains_Mono({
 const BASE_URL = "https://www.kryexlabs.com";
 const TITLE = "Kryex — the self-hosted execution engine for enterprise AI engineering";
 const DESCRIPTION =
-  "Run autonomous AI developers inside your own infrastructure. Any model, every action policy-checked before it runs, every prompt and tool call logged to storage only you can read.";
+  "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -130,6 +130,24 @@ const websiteSchema = {
   description: DESCRIPTION,
 };
 
+const softwareSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Kryex",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, Windows, macOS",
+  description: "Self-hosted execution engine for enterprise AI engineering. Policy-checked governance, BYOM, air-gap-capable deployment.",
+  provider: {
+    "@type": "Organization",
+    name: "Kryex Labs",
+    url: BASE_URL,
+  },
+  offers: {
+    "@type": "Offer",
+    url: `${BASE_URL}/demo`,
+  },
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     /* The font variables must live on <html>, not <body>: globals.css builds
@@ -161,6 +179,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           id="schema-website"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
+        <script
+          id="schema-software"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
         />
       </body>
     </html>

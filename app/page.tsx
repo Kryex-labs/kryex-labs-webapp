@@ -1,4 +1,16 @@
+import type { Metadata } from "next";
 import Nav from "@/components/Nav";
+
+export const metadata: Metadata = {
+  title: { absolute: "Kryex — Self-Hosted Execution Engine for Enterprise AI" },
+  description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
+  alternates: { canonical: "https://www.kryexlabs.com" },
+  openGraph: {
+    title: "Kryex — Self-Hosted Execution Engine for Enterprise AI",
+    description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
+    url: "https://www.kryexlabs.com",
+  },
+};
 import Hero from "@/components/Hero";
 import SystemDiagram from "@/components/SystemDiagram";
 import Enforcement from "@/components/Enforcement";

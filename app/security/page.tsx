@@ -10,8 +10,9 @@ import AskAssistant from "@/components/AskAssistant";
 
 export const metadata: Metadata = {
   title: "Security — Kryex",
-  description:
-    "Self-hosted and air-gap-capable by construction. Credentials never reach the client, every governance check is live, and the audit trail is yours — Kryex Labs cannot read it.",
+  description: "Self-hosted, air-gap-capable AI governance. Credentials never leave your infrastructure. Every check is live, every audit trail is yours alone.",
+  alternates: { canonical: "https://www.kryexlabs.com/security" },
+  openGraph: { url: "https://www.kryexlabs.com/security" },
 };
 
 export default function SecurityPage() {
