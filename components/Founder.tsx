@@ -2,6 +2,7 @@
 
 import { useReducedMotion, useReveal } from "./useReveal";
 import RevealText from "./RevealText";
+import * as BI from "./BrandIcons";
 
 /* Founder section — company voice for the "why," then two founders
    presented as equals: each gets the same treatment, photo beside their
@@ -93,7 +94,18 @@ export default function Founder() {
             </div>
             <div className="founder-person-info">
               <h3>Deepak Khimavath</h3>
-              <span className="founder-person-role">Co-founder, Kryex Labs</span>
+              <span className="founder-person-role">
+                Co-founder, Kryex Labs
+                <a
+                  className="founder-person-linkedin"
+                  href="https://www.linkedin.com/in/deepak-khimavath-338074219/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Deepak Khimavath on LinkedIn"
+                >
+                  <BI.LinkedIn className="ico" />
+                </a>
+              </span>
               <p>
                 Built Kryex end-to-end — the governance engine, the policy model, and the
                 infrastructure it runs on. Before Kryex, he built and shipped production AI agents
