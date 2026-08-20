@@ -613,22 +613,30 @@
 .kx-todo-item.now { color: var(--text-1); font-weight: 500; }
 .kx-todo-item.now .kx-box { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
-/* ── Approval cell — inline, never modal. THE product moment. ────────── */
+/* ── Approval cell — inline, never modal. THE product moment.
+   Redesigned to match the current desktop app: the amber ring/header
+   that used to wrap the whole card is gone. Amber now means one
+   specific thing only (a sandbox-escape reason, not modeled in this
+   demo) — a routine approval is a neutral, calm card, not an alarm. ── */
 .kx-approval {
   border-radius: var(--r-card);
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--warn), var(--ring);
+  box-shadow: var(--ring-strong);
   overflow: hidden;
   animation: kx-rise var(--dur-3) var(--ease-out);
 }
 @keyframes kx-rise { from { opacity: 0; transform: translateY(6px); } }
 
-.kx-approval-head {
-  display: flex; align-items: center; gap: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  font: 600 var(--fs-ui)/1 var(--font-ui);
-  color: var(--warn);
-  background: var(--warn-soft);
+.kx-approval-head { padding: var(--s-3) var(--s-3) 0; }
+.kx-approval-title {
+  font: 600 var(--fs-body)/1.4 var(--font-ui);
+  color: var(--text-1);
+  letter-spacing: -0.005em;
+}
+.kx-approval-reason {
+  margin-top: 4px;
+  font: 400 var(--fs-ui)/1.5 var(--font-ui);
+  color: var(--text-2);
 }
 .kx-approval-body { padding: var(--s-3); }
 .kx-approval-body .kx-cmd {
@@ -642,42 +650,54 @@
   border-radius: var(--r-ctl);
   white-space: pre-wrap; word-break: break-word;
 }
+
+/* Deny/Revise sit left, the allow pair right — the destructive and the
+   default answer are never adjacent, so a fast Enter-hand can't clip Deny. */
 .kx-approval-actions {
-  display: flex; align-items: center; gap: var(--s-2);
-  padding: var(--s-1) var(--s-3) var(--s-3);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-2);
+  padding: 0 var(--s-3) var(--s-3);
   flex-wrap: wrap;
 }
+.kx-approval-group { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+
 .kx-approval-btn {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  height: 24px; padding: 0 var(--s-2);
-  font: 500 var(--fs-caption)/1 var(--font-ui);
+  height: 26px; padding: 0 var(--s-3);
+  font: 500 var(--fs-ui)/1 var(--font-ui);
   color: var(--text-2);
-  background: var(--surface-2);
+  background: var(--surface-3);
   border: none; border-radius: var(--r-ctl);
-  box-shadow: var(--ring-strong);
+  box-shadow: var(--ring);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
+/* The default answer carries a brighter rim + full-strength label rather
+   than a filled accent block — a solid blue button reads as an ad next
+   to the neutral card, and pulls the eye toward "yes" on a decision
+   that should stay genuinely neutral. */
 .kx-approval-btn.primary {
-  color: var(--accent-text); background: var(--accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--text-1);
+  background: var(--surface-4);
+  box-shadow: 0 0 0 1px var(--text-4);
 }
 .kx-approval-kbd {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 20px; height: 16px; padding: 0 4px;
   font: 600 10.5px/1 var(--font-mono);
   color: var(--text-3);
-  background: var(--surface-4);
+  background: color-mix(in srgb, var(--text-4) 16%, transparent);
   border-radius: 4px;
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
-.kx-approval-kbd.on-primary {
-  color: var(--accent-text);
-  background: rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
-}
+.kx-approval-kbd.on-primary { color: var(--text-2); }
 
 /* Resolved — morphs in place so the decision stays auditable */
 .kx-approval.resolved { box-shadow: var(--ring); }
-.kx-approval.resolved .kx-approval-head { color: var(--text-3); background: transparent; }
+.kx-approval.resolved .kx-approval-head {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font: 500 var(--fs-ui)/1 var(--font-ui);
+  color: var(--text-3);
+}
 .kx-approval.resolved.denied .kx-approval-head .kx-res-icon { color: var(--danger); }
 
 /* ── Blocked by grant — the execution boundary ────────────────────────
@@ -1041,6 +1061,94 @@
 .kx-pane-head .kx-spacer { flex: 1; }
 .kx-pane-body { flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
 
+/* ── File viewer — opened from a tool row's diff. Same floating-tool
+   weight as the browser pane, since it's the pane most worth a user's
+   attention when it's open. ─────────────────────────────────────────── */
+.kx-pane-fileviewer { flex: 1 1 auto; box-shadow: var(--ring), var(--shadow-pop); }
+.kx-fv-path {
+  min-width: 0; flex: 0 1 auto;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 400 var(--fs-caption)/1 var(--font-mono);
+  color: var(--text-3);
+}
+.kx-fv-toolbar {
+  flex: none;
+  display: flex; align-items: center;
+  padding: 0 var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.kx-fv-modes {
+  display: flex; gap: 2px; padding: 2px;
+  background: var(--surface-2);
+  border-radius: var(--r-in);
+}
+.kx-fv-mode-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 var(--s-2);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-3);
+  background: transparent;
+  border: none; border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.kx-fv-mode-btn:hover { color: var(--text-1); }
+.kx-fv-mode-btn.active { color: var(--text-1); background: var(--surface-4); box-shadow: var(--ring); }
+
+.kx-fv-body { flex: 1; min-height: 0; overflow: auto; padding: var(--s-3); }
+.kx-fv-inline { margin-top: 0; max-height: none; }
+
+.kx-fv-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  height: 100%;
+}
+.kx-fv-side-col {
+  border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  background: var(--surface-1);
+  overflow: auto;
+}
+.kx-fv-side-label {
+  position: sticky; top: 0;
+  padding: 6px var(--s-3);
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+.kx-fv-side .kx-tdiff-line { width: 100%; }
+
+.kx-fv-editor {
+  width: 100%; height: 100%;
+  padding: var(--s-3);
+  font: 400 12px/1.7 var(--font-mono);
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: none; border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  resize: none;
+}
+.kx-fv-editor:focus-visible { box-shadow: var(--ring-focus); }
+
+/* ── "Open in file viewer" — the pill under an inline diff that opens
+   the same change in the dedicated pane. ────────────────────────────── */
+.kx-tdiff-open {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: var(--s-2);
+  height: 24px; padding: 0 var(--s-2);
+  font: 500 var(--fs-caption)/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: none; border-radius: var(--r-ctl);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.kx-tdiff-open:hover { color: var(--text-1); background: var(--surface-3); }
+
 .kx-browser-nav {
   flex: none;
   display: flex; align-items: center; gap: var(--s-1);
@@ -1187,19 +1295,6 @@
 .kx-term .kx-t-dim { color: #6C7080; }
 .kx-term .kx-t-err { color: var(--danger); }
 
-/* ═══ Status bar ══════════════════════════════════════════════════════ */
-.kx-statusbar {
-  flex: none;
-  display: flex; align-items: center; gap: var(--s-4);
-  height: 26px; padding: 0 var(--s-3);
-  font: 500 var(--fs-caption)/1 var(--font-ui);
-  color: var(--text-3);
-  background: var(--bg);
-}
-.kx-statusbar .kx-spacer { flex: 1; }
-.kx-status-item { display: inline-flex; align-items: center; gap: 6px; }
-.kx-backend-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--ok); }
-
 /* Shared dots */
 .kx-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
 .kx-dot-run  { background: var(--run); animation: kx-pulse 2.8s var(--ease-io) infinite; }
@@ -1335,6 +1430,9 @@
 /* ═══ Responsive — below the readable width, the dock and sidebar go ═══ */
 @media (max-width: 1120px) {
   .kx-dock { display: none; }
+  /* Opens a pane that lives in the dock — dead click below the width
+     where the dock itself is hidden, so the trigger goes with it. */
+  .kx-tdiff-open { display: none; }
 }
 @media (max-width: 820px) {
   /* Sidebar leaves normal flow and becomes a drawer instead of just

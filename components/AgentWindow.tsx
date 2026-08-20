@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as I from "./Icons";
-import { WORKFLOWS, cellsAt, type Cell, type Workflow } from "./workflows";
+import { WORKFLOWS, cellsAt, type Cell, type DiffLine, type Workflow } from "./workflows";
 import Markdown from "./Markdown";
 import { ALL_MODELS, DEFAULT_MODEL, MODES, ModeMenu, ModelMenu } from "./Menus";
 import Palette from "./Palette";
@@ -65,6 +65,27 @@ export default function AgentWindow() {
      PanelLeft button is real now, not decoration. */
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  /* File viewer — opened from a tool row's diff, not a titlebar toggle
+     like Browser/Terminal, since there's nothing to show until a file
+     is actually picked. Real state, not scripted: mode genuinely
+     switches what's rendered, and edit mode is a real, typable
+     textarea (seeded from the diff's own post-edit lines — never
+     fabricated content) rather than a decorative button. */
+  const [fileViewer, setFileViewer] = useState<{ path: string; diff: DiffLine[] } | null>(null);
+  const [fvMode, setFvMode] = useState<"inline" | "side" | "edit">("inline");
+  const [fvEditText, setFvEditText] = useState("");
+
+  const openFileViewer = useCallback((path: string, diff: DiffLine[]) => {
+    setFileViewer({ path, diff });
+    setFvMode("inline");
+    setFvEditText(
+      diff
+        .filter((d) => d.n !== undefined)
+        .map((d) => d.t.replace(/^[+\- ] ?/, ""))
+        .join("\n"),
+    );
+  }, []);
 
   /* The suggestion cards land a beat after the empty state itself, so a
      fresh visitor sees "Start a task" register before the options arrive —
@@ -612,7 +633,7 @@ export default function AgentWindow() {
                 </div>
                 <div className="kx-cell-assistant">
                   {cells.map((c, n) => (
-                    <Fragment key={n}>{renderCell(c)}</Fragment>
+                    <Fragment key={n}>{renderCell(c, openFileViewer)}</Fragment>
                   ))}
                   {demoRunning && (
                     <div className="kx-turn-meta thinking">
@@ -734,6 +755,91 @@ export default function AgentWindow() {
 
         {/* ── Dock ── */}
         <aside className="kx-dock">
+          {fileViewer && (
+            <div className="kx-pane kx-pane-fileviewer">
+              <div className="kx-pane-head">
+                <span className="kx-pane-title"><I.Code className="ico ico-sm" /> File Viewer</span>
+                <span className="kx-fv-path" title={fileViewer.path}>{fileViewer.path}</span>
+                <span className="kx-spacer" />
+                <button type="button" className="kx-icon-btn" onClick={() => setFileViewer(null)} title="Close">
+                  <I.X className="ico ico-sm" />
+                </button>
+              </div>
+              <div className="kx-fv-toolbar">
+                <div className="kx-fv-modes">
+                  <button
+                    type="button"
+                    className={`kx-fv-mode-btn ${fvMode === "inline" ? "active" : ""}`}
+                    onClick={() => setFvMode("inline")}
+                  >
+                    Inline
+                  </button>
+                  <button
+                    type="button"
+                    className={`kx-fv-mode-btn ${fvMode === "side" ? "active" : ""}`}
+                    onClick={() => setFvMode("side")}
+                  >
+                    Side by side
+                  </button>
+                  <button
+                    type="button"
+                    className={`kx-fv-mode-btn ${fvMode === "edit" ? "active" : ""}`}
+                    onClick={() => setFvMode("edit")}
+                  >
+                    <I.Pencil className="ico ico-xs" /> Edit
+                  </button>
+                </div>
+              </div>
+              <div className="kx-fv-body">
+                {fvMode === "inline" && (
+                  <div className="kx-tdiff kx-fv-inline">
+                    {fileViewer.diff.map((d, n) => (
+                      <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
+                        <span className="kx-tdiff-num">{d.o ?? ""}</span>
+                        <span className="kx-tdiff-num">{d.n ?? ""}</span>
+                        <span className="kx-tdiff-content">{d.t}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {fvMode === "side" && (
+                  <div className="kx-fv-side">
+                    <div className="kx-fv-side-col">
+                      <div className="kx-fv-side-label">Before</div>
+                      {fileViewer.diff
+                        .filter((d) => d.k !== "add")
+                        .map((d, n) => (
+                          <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
+                            <span className="kx-tdiff-num">{d.o ?? ""}</span>
+                            <span className="kx-tdiff-content">{d.t}</span>
+                          </div>
+                        ))}
+                    </div>
+                    <div className="kx-fv-side-col">
+                      <div className="kx-fv-side-label">After</div>
+                      {fileViewer.diff
+                        .filter((d) => d.k !== "del")
+                        .map((d, n) => (
+                          <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
+                            <span className="kx-tdiff-num">{d.n ?? ""}</span>
+                            <span className="kx-tdiff-content">{d.t}</span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+                {fvMode === "edit" && (
+                  <textarea
+                    className="kx-fv-editor"
+                    value={fvEditText}
+                    onChange={(e) => setFvEditText(e.target.value)}
+                    spellCheck={false}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
           {showMemory && <MemoryPane active={showStream} />}
           {showBrowser && <div className="kx-pane kx-pane-browser">
             <div className="kx-pane-head">
@@ -806,7 +912,7 @@ export default function AgentWindow() {
             </div>
           </div>}
 
-          {!showBrowser && !showTerminal && !showMemory && (
+          {!fileViewer && !showBrowser && !showTerminal && !showMemory && (
             <div className="kx-dock-empty">
               <I.Layers className="ico" />
               <span>Nothing docked. Reopen Browser, Terminal, or Agent memory from the titlebar.</span>
@@ -814,14 +920,6 @@ export default function AgentWindow() {
           )}
         </aside>
       </div>
-
-      {/* ═══ Status bar — just the live connection dot. Token spend and
-         quota were account-level numbers with nothing behind them on a
-         marketing page; removed rather than shown as a static prop. ═══ */}
-      <footer className="kx-statusbar">
-        <span className="kx-backend-dot" title="Backend connected" />
-        <span className="kx-status-item">Backend connected</span>
-      </footer>
 
       <Palette
         open={paletteOpen}
@@ -841,9 +939,10 @@ export default function AgentWindow() {
    Cell renderers
    ═══════════════════════════════════════════════════════════════════════ */
 
-function renderCell(c: Cell) {
+function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[]) => void) {
   switch (c.k) {
-    case "tools":
+    case "tools": {
+      const diffTarget = c.diff && (c.rows.find(([v]) => v === "Edit")?.[1] ?? c.rows[0]?.[1]);
       return (
         <div className={`kx-tool-group kx-enter ${c.open ? "open" : ""}`}>
           <div className={`kx-tool-group-head ${c.isRunning ? "running" : ""}`}>
@@ -865,20 +964,32 @@ function renderCell(c: Cell) {
                 </div>
               ))}
               {c.diff && (
-                <div className="kx-tdiff">
-                  {c.diff.map((d, n) => (
-                    <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
-                      <span className="kx-tdiff-num">{d.o ?? ""}</span>
-                      <span className="kx-tdiff-num">{d.n ?? ""}</span>
-                      <span className="kx-tdiff-content">{d.t}</span>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="kx-tdiff">
+                    {c.diff.map((d, n) => (
+                      <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
+                        <span className="kx-tdiff-num">{d.o ?? ""}</span>
+                        <span className="kx-tdiff-num">{d.n ?? ""}</span>
+                        <span className="kx-tdiff-content">{d.t}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {diffTarget && (
+                    <button
+                      type="button"
+                      className="kx-tdiff-open"
+                      onClick={() => onOpenFile(diffTarget, c.diff!)}
+                    >
+                      <I.Expand className="ico ico-xs" /> Open in file viewer
+                    </button>
+                  )}
+                </>
               )}
             </div>
           )}
         </div>
       );
+    }
 
     case "md":
       return (
@@ -911,24 +1022,31 @@ function renderCell(c: Cell) {
       const approved = c.state === "approved";
       return (
         <div className={`kx-approval ${approved ? "resolved approved" : ""}`}>
-          <div className="kx-approval-head">
-            {approved ? <I.Check className="ico ico-sm kx-res-icon" /> : <I.Alert className="ico ico-sm kx-res-icon" />}
-            {approved
-              ? `Allowed once — ${c.tool} · ${c.okNote ?? "ran clean"}`
-              : `Approval required — ${c.tool}`}
-          </div>
-          {!approved && (
+          {approved ? (
+            <div className="kx-approval-head">
+              <I.Check className="ico ico-sm kx-res-icon" />
+              {`Allowed once — ${c.tool} · ${c.okNote ?? "ran clean"}`}
+            </div>
+          ) : (
             <>
+              <div className="kx-approval-head">
+                <div className="kx-approval-title">Allow Kryex to run this command?</div>
+                <div className="kx-approval-reason">Manual mode asks before every action — {c.tool}</div>
+              </div>
               <div className="kx-approval-body">
                 <code className="kx-cmd">{c.cmd}</code>
               </div>
               <div className="kx-approval-actions">
-                <span className="kx-approval-btn">Deny<span className="kx-approval-kbd">Esc</span></span>
-                <span className="kx-approval-btn"><I.Pencil className="ico ico-xs" /> Revise</span>
-                <span className="kx-approval-btn">Allow for session<span className="kx-approval-kbd">⇧⏎</span></span>
-                <span className="kx-approval-btn primary">
-                  Allow once<span className="kx-approval-kbd on-primary">⏎</span>
-                </span>
+                <div className="kx-approval-group">
+                  <span className="kx-approval-btn">Deny<span className="kx-approval-kbd">Esc</span></span>
+                  <span className="kx-approval-btn"><I.Pencil className="ico ico-xs" /> Revise</span>
+                </div>
+                <div className="kx-approval-group">
+                  <span className="kx-approval-btn">Allow for session<span className="kx-approval-kbd">⇧⏎</span></span>
+                  <span className="kx-approval-btn primary">
+                    Allow once<span className="kx-approval-kbd on-primary">⏎</span>
+                  </span>
+                </div>
               </div>
             </>
           )}

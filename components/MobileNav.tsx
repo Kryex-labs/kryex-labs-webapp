@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useReducedMotion } from "./useReveal";
 
-type NavLink = { href: string; label: string };
+type NavLink = { href: string; label: string; soon?: boolean };
 
 /* Mobile nav panel — drops from below the top bar, each link staggered
    in one after another via GSAP (same technique as RevealText/
@@ -47,11 +47,18 @@ export default function MobileNav({ open, onClose, links }: { open: boolean; onC
     <div className="mobile-nav-overlay" onClick={onClose}>
       <div className="mobile-nav-panel" ref={panelRef} onClick={(e) => e.stopPropagation()}>
         <nav className="mobile-nav-links">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) =>
+            l.soon ? (
+              <span key={l.href} className="mobile-nav-item disabled">
+                {l.label}
+                <em className="nav-soon-tag">Soon</em>
+              </span>
+            ) : (
+              <a key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
+                {l.label}
+              </a>
+            ),
+          )}
         </nav>
         <div className="mobile-nav-actions mobile-nav-item">
           <a className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</a>

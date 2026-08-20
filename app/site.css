@@ -42,6 +42,20 @@
   transition: color var(--dur-1) var(--ease-out);
 }
 .nav-links a:hover { color: var(--text-1); }
+.nav-link-soon {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--text-4);
+  cursor: default;
+}
+.nav-soon-tag {
+  font: 600 9px/1 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border-radius: var(--r-pill);
+  padding: 2.5px 6px;
+}
 
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
@@ -98,14 +112,17 @@
   gap: 2px;
 }
 .mobile-nav-item {
+  display: flex; align-items: center; gap: 8px;
   padding: 14px 12px;
   border-radius: var(--r-in);
   font: 500 17px/1 var(--font-display);
   color: var(--text-1);
   text-decoration: none;
 }
-.mobile-nav-item:hover,
-.mobile-nav-item:active { background: var(--surface-2); }
+.mobile-nav-item:not(.disabled):hover,
+.mobile-nav-item:not(.disabled):active { background: var(--surface-2); }
+.mobile-nav-item.disabled { color: var(--text-4); cursor: default; }
+.mobile-nav-item.disabled .nav-soon-tag { font-size: 10px; }
 .mobile-nav-actions {
   display: flex;
   flex-direction: column;

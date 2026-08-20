@@ -4,11 +4,16 @@ import { useEffect, useState } from "react";
 import * as I from "./Icons";
 import MobileNav from "./MobileNav";
 
+/* Pricing had no destination — `/#pricing` pointed at a section that
+   doesn't exist anywhere on the site, so the link was live-looking but
+   dead on every page. `soon` renders it with the same disabled/"Soon"
+   treatment docs.css already uses for not-yet-built pages, instead of
+   a link that silently does nothing. */
 const NAV_LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#deployment", label: "Deployment" },
   { href: "/security", label: "Security" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/#pricing", label: "Pricing", soon: true },
   { href: "/docs", label: "Docs" },
   { href: "/about", label: "About" },
 ];
@@ -50,9 +55,16 @@ export default function Nav() {
         </a>
 
         <div className="nav-links">
-          {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href}>{l.label}</a>
-          ))}
+          {NAV_LINKS.map((l) =>
+            l.soon ? (
+              <span key={l.href} className="nav-link-soon">
+                {l.label}
+                <em className="nav-soon-tag">Soon</em>
+              </span>
+            ) : (
+              <a key={l.href} href={l.href}>{l.label}</a>
+            ),
+          )}
         </div>
 
         <div className="nav-right">
