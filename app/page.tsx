@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
   alternates: { canonical: "https://www.kryexlabs.com" },
   openGraph: {
+    type: "website",
     title: "Kryex — Self-Hosted Execution Engine for Enterprise AI",
     description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
     url: "https://www.kryexlabs.com",

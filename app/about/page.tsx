@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "About — Kryex Labs",
   description: "Kryex Labs builds the self-hosted execution-governance layer for enterprises that can't send their code, data, or infrastructure to someone else's cloud.",
   alternates: { canonical: "https://www.kryexlabs.com/about" },
-  openGraph: { url: "https://www.kryexlabs.com/about" },
+  openGraph: { type: "website", url: "https://www.kryexlabs.com/about" },
 };
 
 export default function AboutPage() {

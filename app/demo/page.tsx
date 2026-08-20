@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Request a Demo — Kryex Labs",
   description: "Talk to our team about how Kryex governs what your developers — and their agents — are allowed to execute, self-hosted, from day one.",
   alternates: { canonical: "https://www.kryexlabs.com/demo" },
-  openGraph: { url: "https://www.kryexlabs.com/demo" },
+  openGraph: { type: "website", url: "https://www.kryexlabs.com/demo" },
 };
 
 const DEMO_POINTS = [

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Security — Kryex",
   description: "Self-hosted, air-gap-capable AI governance. Credentials never leave your infrastructure. Every check is live, every audit trail is yours alone.",
   alternates: { canonical: "https://www.kryexlabs.com/security" },
-  openGraph: { url: "https://www.kryexlabs.com/security" },
+  openGraph: { type: "website", url: "https://www.kryexlabs.com/security" },
 };
 
 export default function SecurityPage() {
