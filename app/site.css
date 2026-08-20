@@ -1445,8 +1445,45 @@ h1 .accent { color: var(--accent); }
 }
 
 /* ═══ 404 — replaces the framework default, same Nav/Footer chrome as
-   every real page. ═══════════════════════════════════════════════════ */
-.notfound { padding: 140px 0 160px; }
+   every real page. The numeral (NotFoundGlyph) is this page's one
+   distinct flourish: the same honest CSS-extrusion technique as the
+   footer wordmark — a graded, stepped text-shadow, no baked image —
+   but tilted by the POINTER instead of scroll, since a page this short
+   never scrolls. ═══════════════════════════════════════════════════ */
+.notfound { padding: 90px 0 160px; overflow: hidden; }
+
+.notfound-stage {
+  perspective: 1100px;
+  margin-bottom: 8px;
+}
+.notfound-404 {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(88px, 16vw, 200px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 260ms var(--ease-out);
+}
+.notfound-404-face {
+  position: relative;
+  background-image: linear-gradient(180deg, #fff 0%, var(--text-1) 55%, var(--text-3) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.notfound-404-extrude {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  z-index: -1;
+}
+
 .notfound-inner {
   max-width: 520px;
   display: flex;
@@ -1454,22 +1491,12 @@ h1 .accent { color: var(--accent); }
   align-items: flex-start;
   gap: 16px;
 }
-.notfound-glyph {
-  display: grid; place-items: center;
-  width: 48px; height: 48px;
-  color: var(--text-3);
-  background: var(--surface-2);
-  border-radius: var(--r-card);
-  box-shadow: var(--ring);
-  margin-bottom: 4px;
-}
-.notfound-glyph .ico { width: 22px; height: 22px; }
 .notfound h1 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); }
 .notfound p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--text-2); }
 .notfound-actions { display: flex; gap: 12px; margin-top: 12px; }
 
 @media (max-width: 560px) {
-  .notfound { padding: 100px 0 120px; }
+  .notfound { padding: 64px 0 120px; }
   .notfound-actions { flex-direction: column; align-items: stretch; width: 100%; }
 }
 

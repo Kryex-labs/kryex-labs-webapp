@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/react";
 import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./window.css";
@@ -185,6 +186,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
         />
+        <Analytics />
       </body>
     </html>
   );
