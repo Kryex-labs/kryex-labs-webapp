@@ -81,12 +81,65 @@ function buildNotificationHTML(name: string, email: string, company: string, mes
 </html>`;
 }
 
+/* ── Spam protection ───────────────────────────────────────────────────
+   This route sends real mail through real SMTP credentials on every
+   accepted request — nothing stood between it and a bot before this.
+   Three layers, cheapest first:
+
+   1. Honeypot (`website`): invisible to a real visitor, but a simple
+      form-filling bot fills every field it finds. Any value here means
+      drop it — silently, still returning success, so the bot gets no
+      signal telling it which field to avoid next time.
+   2. Elapsed time (`loadedAt`): a human takes at least a few seconds to
+      read three labels and type into them. Sub-second submissions are
+      scripted, not typed.
+   3. Per-IP rate limit: an in-memory sliding window, not Redis — the
+      honest limitation is that it resets on a cold serverless start and
+      only holds per warm instance, so it's a real speed bump against a
+      simple flood, not a guarantee against a determined attacker. Good
+      enough for "bot hitting the endpoint in a loop"; a persistent
+      attacker needs a real store, which isn't set up on this deploy. */
+const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
+const RATE_LIMIT_MAX = 5;
+const MIN_FILL_TIME_MS = 2500;
+const submissionsByIp = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (submissionsByIp.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  recent.push(now);
+  submissionsByIp.set(ip, recent);
+  return recent.length > RATE_LIMIT_MAX;
+}
+
+function clientIp(req: NextRequest): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return req.headers.get("x-real-ip") || "unknown";
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, company, message } = await req.json();
+    const ip = clientIp(req);
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many requests. Try again in a few minutes." },
+        { status: 429 },
+      );
+    }
+
+    const { name, email, company, message, website, loadedAt } = await req.json();
 
     if (!name?.trim() || !email?.trim() || !message?.trim()) {
       return NextResponse.json({ error: "Name, email, and message are required." }, { status: 400 });
+    }
+
+    /* Bot signals — accept the request (so the client's already-shown
+       "sent" confirmation stays honest-looking) but never touch SMTP. */
+    const isHoneypotFilled = typeof website === "string" && website.trim().length > 0;
+    const submittedTooFast = typeof loadedAt === "number" && Date.now() - loadedAt < MIN_FILL_TIME_MS;
+    if (isHoneypotFilled || submittedTooFast) {
+      return NextResponse.json({ success: true });
     }
 
     const transport = makeTransporter();

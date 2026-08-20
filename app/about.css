@@ -169,6 +169,18 @@
 .demo-info-item .ico { flex: none; width: 15px; height: 15px; color: var(--accent); margin-top: 2px; }
 
 .demo-form { padding: 48px 44px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Honeypot — off-screen, not display:none/visibility:hidden. Bots that
+   bother to check computed visibility skip those two; position it out
+   of the viewport instead, which still reads as "not visible" to a
+   screen reader (aria-hidden) but doesn't trip the simpler check. */
+.demo-field-trap {
+  position: absolute;
+  width: 1px; height: 1px;
+  left: -9999px;
+  overflow: hidden;
+}
+
 .demo-field { display: flex; flex-direction: column; gap: 6px; }
 .demo-field label { font: 600 12px/1 var(--font-ui); color: var(--text-3); }
 .demo-field input,

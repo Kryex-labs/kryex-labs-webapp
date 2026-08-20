@@ -1444,6 +1444,35 @@ h1 .accent { color: var(--accent); }
   .idn-rules { grid-template-columns: 1fr; }
 }
 
+/* ═══ 404 — replaces the framework default, same Nav/Footer chrome as
+   every real page. ═══════════════════════════════════════════════════ */
+.notfound { padding: 140px 0 160px; }
+.notfound-inner {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.notfound-glyph {
+  display: grid; place-items: center;
+  width: 48px; height: 48px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--r-card);
+  box-shadow: var(--ring);
+  margin-bottom: 4px;
+}
+.notfound-glyph .ico { width: 22px; height: 22px; }
+.notfound h1 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); }
+.notfound p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--text-2); }
+.notfound-actions { display: flex; gap: 12px; margin-top: 12px; }
+
+@media (max-width: 560px) {
+  .notfound { padding: 100px 0 120px; }
+  .notfound-actions { flex-direction: column; align-items: stretch; width: 100%; }
+}
+
 /* ═══ Footer — its own section, distinct background from the page above it,
    modeled structurally on Kong's footer: a real link grid, a giant
    scroll-tilt wordmark band, then a quiet legal bar. ═══════════════════ */

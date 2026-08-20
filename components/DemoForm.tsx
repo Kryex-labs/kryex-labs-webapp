@@ -14,9 +14,11 @@ export default function DemoForm() {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot — see below
   const [sent, setSent] = useState(false);
   const [toast, setToast] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
+  const [loadedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (!toast) return;
@@ -28,7 +30,11 @@ export default function DemoForm() {
     e.preventDefault();
     if (sent) return;
 
-    const payload = { name, email, company, message };
+    /* Honeypot + elapsed-time are sent alongside the real fields — the
+       route decides what to do with them. The UI shows the same success
+       state either way (real submission or silently-dropped bot), so a
+       bot gets no signal telling it which fields to avoid next time. */
+    const payload = { name, email, company, message, website, loadedAt };
     setSentEmail(email);
     setSent(true);
     setToast(true);
@@ -65,6 +71,24 @@ export default function DemoForm() {
         </div>
       ) : (
         <form className="demo-form" onSubmit={submit}>
+          {/* Honeypot — invisible to a real visitor (off-screen, not
+              display:none, since some bots skip hidden fields), but a
+              simple form-filling bot fills every input it finds. Any
+              value here means the submission gets silently dropped
+              server-side without exposing the fact anywhere the bot's
+              response can see. */}
+          <div className="demo-field-trap" aria-hidden="true">
+            <label htmlFor="demo-website">Website</label>
+            <input
+              id="demo-website"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
           <div className="demo-field">
             <label htmlFor="demo-name">Name</label>
             <input id="demo-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required />
