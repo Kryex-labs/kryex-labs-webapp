@@ -154,8 +154,8 @@ export default function Footer() {
           <div className="foot-col">
             <h3>Legal</h3>
             <ul>
-              <li className="foot-soon"><span>Privacy Policy<em className="foot-soon-tag">Soon</em></span></li>
-              <li className="foot-soon"><span>Terms of Service<em className="foot-soon-tag">Soon</em></span></li>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms of Service</a></li>
               <li className="foot-soon"><span>Security Disclosure<em className="foot-soon-tag">Soon</em></span></li>
             </ul>
           </div>
