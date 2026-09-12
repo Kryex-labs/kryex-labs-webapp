@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as I from "./Icons";
@@ -88,10 +89,10 @@ export default function Footer() {
       <div className="foot-links">
         <div className="wrap foot-links-grid">
           <div className="foot-col foot-col-brand">
-            <a className="foot-brand" href="/">
+            <Link className="foot-brand" href="/">
               <I.KryexMark className="foot-brand-mark" />
               Kryex Labs
-            </a>
+            </Link>
             <p className="foot-tag">
               Self-hosted execution governance for regulated enterprises — deployed inside your
               own infrastructure from day one.
@@ -121,11 +122,11 @@ export default function Footer() {
           <div className="foot-col">
             <h3>Product</h3>
             <ul>
-              <li><a href="/#product">Overview</a></li>
-              <li><a href="/#architecture">Architecture</a></li>
-              <li><a href="/#deployment">Deployment</a></li>
-              <li><a href="/security">Security</a></li>
-              <li><a href="/demo">Request a demo</a></li>
+              <li><Link href="/#product">Overview</Link></li>
+              <li><Link href="/#architecture">Architecture</Link></li>
+              <li><Link href="/#deployment">Deployment</Link></li>
+              <li><Link href="/security">Security</Link></li>
+              <li><Link href="/demo">Request a demo</Link></li>
             </ul>
           </div>
 
@@ -134,7 +135,7 @@ export default function Footer() {
             <ul>
               {DOC_CATEGORIES.map((c) => (
                 <li key={c.id}>
-                  <a href={`/docs/en/${c.pages[0].slug}`}>{c.label}</a>
+                  <Link href={`/docs/en/${c.pages[0].slug}`}>{c.label}</Link>
                 </li>
               ))}
             </ul>
@@ -143,8 +144,8 @@ export default function Footer() {
           <div className="foot-col">
             <h3>Company</h3>
             <ul>
-              <li><a href="/about">About</a></li>
-              <li><a href="/demo">Contact</a></li>
+              <li><Link href="/about">About</Link></li>
+              <li><Link href="/demo">Contact</Link></li>
               <li className="foot-soon"><span>Pricing<em className="foot-soon-tag">Soon</em></span></li>
               <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
               <li className="foot-soon"><span>Blog<em className="foot-soon-tag">Soon</em></span></li>
@@ -154,8 +155,8 @@ export default function Footer() {
           <div className="foot-col">
             <h3>Legal</h3>
             <ul>
-              <li><a href="/privacy">Privacy Policy</a></li>
-              <li><a href="/terms">Terms of Service</a></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
               <li className="foot-soon"><span>Security Disclosure<em className="foot-soon-tag">Soon</em></span></li>
             </ul>
           </div>

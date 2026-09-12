@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "../docs.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -47,7 +48,7 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <strong>Demo requests.</strong> When you submit the form on the{" "}
-                <a href="/demo">Request a Demo</a> page: your name, work email, company (optional),
+                <Link href="/demo">Request a Demo</Link> page: your name, work email, company (optional),
                 and whatever you write in the message field.
               </li>
               <li>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "../docs.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -76,14 +77,14 @@ export default function TermsPage() {
             <p>
               The AI assistant is powered by Mistral AI; this site is hosted on Vercel; demo-request
               email is delivered through Hostinger. Each operates under its own terms — see the{" "}
-              <a href="/privacy">Privacy Policy</a> for exactly what&apos;s shared with each.
+              <Link href="/privacy">Privacy Policy</Link> for exactly what&apos;s shared with each.
             </p>
 
             <h2 id="disclaimers">7. Disclaimers</h2>
             <p>
               This site, and the AI assistant on it, are provided as-is. We work to keep everything
               on it accurate — see the{" "}
-              <a href="/docs/en/getting-started">docs</a> for what&apos;s honestly shipped versus
+              <Link href="/docs/en/getting-started">docs</Link> for what&apos;s honestly shipped versus
               roadmap — but we don&apos;t warrant that the site or the assistant will be error-free,
               uninterrupted, or perfectly accurate at every moment.
             </p>

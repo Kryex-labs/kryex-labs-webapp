@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import * as I from "./Icons";
 import MobileNav from "./MobileNav";
 
@@ -49,10 +50,10 @@ export default function Nav() {
   return (
     <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap nav-inner">
-        <a className="brand" href="/">
+        <Link className="brand" href="/">
           <I.KryexMark className="brand-mark" />
           Kryex
-        </a>
+        </Link>
 
         <div className="nav-links">
           {NAV_LINKS.map((l) =>
@@ -62,7 +63,7 @@ export default function Nav() {
                 <em className="nav-soon-tag">Soon</em>
               </span>
             ) : (
-              <a key={l.href} href={l.href}>{l.label}</a>
+              <Link key={l.href} href={l.href}>{l.label}</Link>
             ),
           )}
         </div>
@@ -71,7 +72,7 @@ export default function Nav() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle color theme">
             <I.Contrast className="ico" />
           </button>
-          <a className="btn btn-primary" href="/demo">Request a demo</a>
+          <Link className="btn btn-primary" href="/demo">Request a demo</Link>
           <button
             className="nav-hamburger"
             onClick={() => setMobileOpen((v) => !v)}

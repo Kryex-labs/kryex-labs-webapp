@@ -26,7 +26,28 @@ export const Terminal = (p: P) => (
   <S {...p}><polyline points="4 6 10 12 4 18" /><line x1="13" y1="18" x2="20" y2="18" /></S>
 );
 export const Minus = (p: P) => <S {...p}><line x1="5" y1="12" x2="19" y2="12" /></S>;
+export const Mic = (p: P) => (
+  <S {...p}>
+    <rect x="9" y="2" width="6" height="11" rx="3" />
+    <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="22" />
+    <line x1="9" y1="22" x2="15" y2="22" />
+  </S>
+);
+export const MicOff = (p: P) => (
+  <S {...p}>
+    <line x1="2" y1="2" x2="22" y2="22" />
+    <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6" />
+    <path d="M17 10v2a5 5 0 0 1-.11 1.06M5 10v2a7 7 0 0 0 11.85 5.02" />
+    <line x1="12" y1="19" x2="12" y2="22" />
+    <line x1="9" y1="22" x2="15" y2="22" />
+  </S>
+);
 export const Square = (p: P) => <S {...p}><rect x="5" y="5" width="14" height="14" rx="1.5" /></S>;
+export const Pause = (p: P) => (
+  <S {...p}><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></S>
+);
+export const Play = (p: P) => <S {...p}><path d="M7 4l13 8-13 8V4z" fill="currentColor" stroke="none" /></S>;
 export const X = (p: P) => (
   <S {...p}><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></S>
 );

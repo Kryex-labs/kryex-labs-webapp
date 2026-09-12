@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AgentWindow from "./AgentWindow";
@@ -117,7 +118,7 @@ export default function Hero() {
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
-            <a className="btn btn-primary" href="/demo">Request a demo</a>
+            <Link className="btn btn-primary" href="/demo">Request a demo</Link>
             <a className="btn btn-outline" href="#architecture">Read the architecture</a>
           </div>
 

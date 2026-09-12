@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as I from "./Icons";
 import * as B from "./BrandIcons";
 import { useReducedMotion, useReveal } from "./useReveal";
@@ -91,7 +92,7 @@ export default function SecurityIdentity() {
           <div className="sec-closing">
             <h3>Have a security questionnaire?</h3>
             <p>Send it over — we&apos;ll fill it out against the architecture, not a template.</p>
-            <a className="btn btn-primary" href="/#demo">Request a security review</a>
+            <Link className="btn btn-primary" href="/#demo">Request a security review</Link>
           </div>
         </div>
       </div>

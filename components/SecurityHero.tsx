@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as I from "./Icons";
 import { useReducedMotion, useReveal } from "./useReveal";
 import RevealText from "./RevealText";
@@ -79,8 +80,8 @@ export default function SecurityHero() {
               reachable at all.
             </p>
             <div className="hero-ctas">
-              <a className="btn btn-primary" href="/#demo">Request a security review</a>
-              <a className="btn btn-outline" href="/#architecture">See it enforced, live</a>
+              <Link className="btn btn-primary" href="/#demo">Request a security review</Link>
+              <Link className="btn btn-outline" href="/#architecture">See it enforced, live</Link>
             </div>
           </div>
         </div>

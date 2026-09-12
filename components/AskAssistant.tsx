@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as I from "./Icons";
 import Markdown from "./Markdown";
+import { useKrix } from "./Krix";
 
 /* ═══════════════════════════════════════════════════════════════════════
    Ask Assistant — every non-home page gets one (per instruction: home
@@ -19,25 +20,16 @@ import Markdown from "./Markdown";
    tells it to do. What you get back is genuine tool use, not a content
    dump wearing a chat UI.
 
-   REVISED (2026-08-08): three fixes to the first pass, all per direct
-   feedback —
-   1. The bar moved from a bottom-right floating pill to a top-center
-      one, matching the Claude Docs reference exactly.
-   2. The panel no longer overlays the page (no scrim, no covering
-      content). Opening it toggles a class on <body> that gives the page
-      a `margin-right` equal to the panel's width, so Nav/main/Footer
-      genuinely reflow into the narrower remaining space — the same
-      "push, don't cover" behavior real docs sites use. Only on wide
-      viewports; below 640px there's no room to push, so the panel keeps
-      the full-screen overlay behavior there (see site.css media query).
-   3. The panel now only closes on the X button — Escape and click-away
-      were removed. Once open, it stays open until the visitor explicitly
-      dismisses it, even across multiple questions.
-
-   Also: real token-by-token streaming (see /api/assistant's rewrite) and
-   a visible "reading this page…" status between the tool-call decision
-   and the streamed answer, not just a single blob that appears at once.
-   ═══════════════════════════════════════════════════════════════════════ */
+   VOICE (Krix) now lives one level up, in KrixProvider (components/Krix.tsx,
+   mounted once in the root layout) rather than in this component — this
+   component remounts on every page navigation, which used to kill the
+   mic/audio session outright the moment a visitor (or Krix's own
+   confirmed navigation) moved to a different page. This panel is now
+   just a thin consumer of that shared engine: the Voice tab starts/shows
+   it, but the session, its floating "Krix is active" indicator, and the
+   page-to-page persistence all live in KrixProvider. Text and voice still
+   share one `turns` log there, so switching modes mid-conversation never
+   loses context. */
 
 type Turn = { role: "user" | "assistant"; content: string; readPage?: boolean; readLabel?: string | null };
 
@@ -58,15 +50,17 @@ const DEFAULT_PANEL_W = 420;
 const PANEL_W_KEY = "kryex-ask-panel-w";
 
 export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: string; docsPages?: DocsPageRef[] }) {
+  const krix = useKrix();
+  const { turns, setTurns } = krix;
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<"asking" | "reading" | "answering" | null>(null);
   const [readingLabel, setReadingLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panelWidth, setPanelWidth] = useState(DEFAULT_PANEL_W);
   const [resizing, setResizing] = useState(false);
+  const [mode, setMode] = useState<"text" | "voice">("text");
   const barInputRef = useRef<HTMLInputElement>(null);
   const panelInputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -252,6 +246,21 @@ export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: stri
     }
   };
 
+  const switchMode = (m: "text" | "voice") => {
+    if (m === mode) return;
+    krix.dismissNav();
+    setMode(m);
+  };
+
+  const voiceStatusLabel: Record<string, string> = {
+    idle: "",
+    listening: "Listening…",
+    processing: "Thinking…",
+    speaking: "Speaking…",
+    paused: "Paused — mic muted",
+    error: "",
+  };
+
   return (
     <>
       <form
@@ -298,6 +307,22 @@ export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: stri
             <I.Spark className="ico ico-sm" />
             Assistant
           </span>
+          <div className="kx-seg ask-mode-seg">
+            <button
+              type="button"
+              className={`kx-seg-btn ${mode === "text" ? "active" : ""}`}
+              onClick={() => switchMode("text")}
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              className={`kx-seg-btn ${mode === "voice" ? "active" : ""}`}
+              onClick={() => switchMode("voice")}
+            >
+              <I.Mic className="ico ico-xs" /> Voice
+            </button>
+          </div>
           <div className="ask-panel-head-actions">
             {turns.length > 0 && (
               <button
@@ -319,12 +344,22 @@ export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: stri
         </div>
 
         <div className="ask-panel-log" ref={logRef}>
-          {turns.length === 0 && !busy && (
+          {turns.length === 0 && !busy && mode === "text" && (
             <div className="ask-panel-empty">
               <I.Spark className="ico" />
               <p>
                 Ask about the <strong>{pageLabel}</strong> page — I&apos;ll read what&apos;s actually here before
                 answering.
+              </p>
+            </div>
+          )}
+          {turns.length === 0 && mode === "voice" && krix.voiceState === "idle" && (
+            <div className="ask-panel-empty">
+              <I.Mic className="ico" />
+              <p>
+                Talk to Krix about the <strong>{pageLabel}</strong> page — same grounded answers as text, out
+                loud. It stays active while you move around the site, and can offer to take you to another page,
+                with your say-so first.
               </p>
             </div>
           )}
@@ -365,30 +400,75 @@ export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: stri
               </div>
             );
           })}
+          {mode === "voice" && krix.pendingNav && (
+            <div className="ask-nav-confirm">
+              <I.ArrowRight className="ico ico-sm" />
+              <span>
+                Go to <strong>{krix.pendingNav.label}</strong>?
+              </span>
+              <div className="ask-nav-confirm-actions">
+                <button type="button" className="kx-approval-btn" onClick={krix.dismissNav}>
+                  Not now
+                </button>
+                <button type="button" className="kx-approval-btn primary" onClick={krix.confirmNavigate}>
+                  Go
+                </button>
+              </div>
+            </div>
+          )}
           {error && <div className="ask-error">{error}</div>}
+          {mode === "voice" && krix.voiceError && <div className="ask-error">{krix.voiceError}</div>}
         </div>
 
-        <form
-          className="ask-panel-input"
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(value);
-          }}
-        >
-          <input
-            ref={panelInputRef}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder="Ask a follow-up…"
-            aria-label="Ask a follow-up question"
-            disabled={busy}
-            spellCheck={false}
-            autoComplete="off"
-          />
-          <button type="submit" className="kx-icon-btn" disabled={busy || !value.trim()} aria-label="Send">
-            <I.Send className="ico ico-sm" />
-          </button>
-        </form>
+        {mode === "text" ? (
+          <form
+            className="ask-panel-input"
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask(value);
+            }}
+          >
+            <input
+              ref={panelInputRef}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder="Ask a follow-up…"
+              aria-label="Ask a follow-up question"
+              disabled={busy}
+              spellCheck={false}
+              autoComplete="off"
+            />
+            <button type="submit" className="kx-icon-btn" disabled={busy || !value.trim()} aria-label="Send">
+              <I.Send className="ico ico-sm" />
+            </button>
+          </form>
+        ) : (
+          <div className="ask-voice-bar">
+            {krix.isActive ? (
+              <>
+                <button type="button" className="ask-voice-btn active" onClick={krix.togglePause}>
+                  {krix.isPaused ? <I.Play className="ico ico-sm" /> : <I.Pause className="ico ico-sm" />}
+                  {krix.isPaused ? "Resume" : "Pause"}
+                </button>
+                <button type="button" className="ask-voice-btn end" onClick={krix.endVoiceSession} aria-label="End voice session">
+                  <I.MicOff className="ico ico-sm" />
+                  End
+                </button>
+                <span className="ask-voice-status">{voiceStatusLabel[krix.voiceState]}</span>
+              </>
+            ) : (
+              <button
+                type="button"
+                className={`ask-voice-btn ${krix.voiceState}`}
+                onClick={krix.startVoiceSession}
+                aria-label="Talk to Krix"
+              >
+                <I.Mic className="ico ico-sm" />
+                {krix.voiceState === "error" ? "Try again" : "Talk to Krix"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </>
   );

@@ -1803,15 +1803,17 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
 
 .ask-panel-head {
   flex: none;
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; gap: 10px;
   height: 56px; padding: 0 16px;
   border-bottom: 1px solid var(--line);
 }
 .ask-panel-title {
+  flex: 1;
   display: inline-flex; align-items: center; gap: 8px;
   font: 600 14px/1 var(--font-ui);
   color: var(--text-1);
 }
+.ask-mode-seg { flex: none; width: 140px; }
 .ask-panel-title .ico { color: var(--accent); }
 .ask-panel-head-actions { display: flex; align-items: center; gap: 4px; }
 
@@ -1914,9 +1916,186 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
 .ask-panel-input input:focus-visible { box-shadow: var(--ring-focus); }
 .ask-panel-input .kx-icon-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* ── Navigation confirm — Krix can propose a page, never navigate on
+   its own. Same button language as the product demo's approval card
+   (kx-approval-btn), so "confirm before a real action happens" reads
+   as one consistent idea across the site, not two different patterns. */
+.ask-nav-confirm {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring-strong);
+  font-size: 13px; color: var(--text-2);
+}
+.ask-nav-confirm .ico { color: var(--text-3); flex: none; }
+.ask-nav-confirm strong { color: var(--text-1); }
+.ask-nav-confirm-actions { display: flex; gap: 6px; margin-left: auto; }
+
+/* ── Voice control bar — replaces the text input row in voice mode. ── */
+.ask-voice-bar {
+  flex: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+}
+.ask-voice-wave {
+  width: 100%; max-width: 320px; height: 28px;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.ask-voice-wave.shown { opacity: 1; }
+.ask-voice-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 18px;
+  font: 600 13px/1 var(--font-ui);
+  color: var(--accent-text);
+  background: var(--accent);
+  border: none; border-radius: var(--r-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.ask-voice-btn:hover { background: var(--accent-hover); }
+.ask-voice-btn:active { transform: translateY(0.5px); }
+.ask-voice-btn.listening,
+.ask-voice-btn.processing,
+.ask-voice-btn.speaking {
+  color: var(--text-1);
+  background: var(--surface-3);
+  box-shadow: var(--ring-strong);
+}
+.ask-voice-btn.error { background: var(--danger); }
+.ask-voice-btn.active { background: var(--surface-3); color: var(--text-1); box-shadow: var(--ring-strong); }
+.ask-voice-btn.end { background: var(--surface-2); color: var(--danger); box-shadow: var(--ring); }
+.ask-voice-status {
+  font: 500 11.5px/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ── Krix floater — the "session is active" indicator that survives page
+   navigation (it's rendered by KrixProvider in the root layout, not by
+   AskAssistant). Collapsed it's a small orb bottom-right; clicking it
+   expands a compact card with status, the last thing Krix said, the
+   pause/end controls, and — when Krix has proposed moving to another
+   page — the same explicit confirm/dismiss pair used inside the panel,
+   so a navigation offer is visible even on a page where the assistant
+   panel itself was never opened. */
+.krix-floater {
+  position: fixed;
+  right: 20px; bottom: 20px;
+  z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.krix-floater-orb {
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--ring-strong), 0 8px 24px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transform: scale(1);
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.krix-floater-orb:hover { transform: scale(1.05); }
+.krix-floater-orb:active { transform: scale(0.97); }
+.krix-floater-orb.listening { background: var(--accent); }
+.krix-floater-orb.processing,
+.krix-floater-orb.speaking { background: var(--surface-3); color: var(--text-1); }
+.krix-floater-orb.paused { background: var(--surface-2); color: var(--text-3); }
+.krix-floater-orb.listening::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  opacity: 0.55;
+  animation: krix-pulse 1.8s var(--ease-out) infinite;
+}
+.krix-floater-orb { position: relative; }
+@keyframes krix-pulse {
+  from { transform: scale(0.92); opacity: 0.5; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+
+.krix-floater-card {
+  width: 280px;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring-strong), 0 12px 32px rgba(0, 0, 0, 0.32);
+  transform-origin: bottom right;
+  animation: krix-card-in var(--dur-2) var(--ease-out);
+}
+@keyframes krix-card-in {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.krix-floater-head { display: flex; align-items: center; gap: 8px; }
+.krix-floater-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-4); flex: none;
+}
+.krix-floater-dot.listening { background: var(--accent); }
+.krix-floater-dot.processing,
+.krix-floater-dot.speaking { background: var(--warn, #e0a72e); }
+.krix-floater-dot.paused { background: var(--text-4); }
+.krix-floater-status {
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.krix-floater-collapse {
+  margin-left: auto;
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  border: none; border-radius: var(--r-ctl);
+  background: transparent; color: var(--text-3);
+  cursor: pointer;
+}
+.krix-floater-collapse:hover { background: var(--surface-3); }
+.krix-floater-line {
+  margin: 0;
+  font: 400 12.5px/1.45 var(--font-ui);
+  color: var(--text-2);
+  max-height: 4.4em; overflow: hidden;
+}
+.krix-floater-actions { display: flex; gap: 8px; }
+.krix-floater-btn {
+  flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px;
+  font: 600 12px/1 var(--font-ui);
+  color: var(--text-1);
+  background: var(--surface-3);
+  border: none; border-radius: var(--r-ctl);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.krix-floater-btn:hover { background: var(--surface-4, var(--surface-3)); }
+.krix-floater-btn.danger { color: var(--danger); }
+.krix-floater-nav {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px;
+  border-radius: var(--r-ctl);
+  background: var(--surface-3);
+  font-size: 12.5px; color: var(--text-2);
+}
+.krix-floater-nav strong { color: var(--text-1); }
+.krix-floater-nav-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.krix-floater-nav.standalone {
+  width: 240px;
+  box-shadow: var(--ring-strong), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ask-bar, .ask-panel, body { transition: none; }
   .ask-dot, .ask-caret { animation: none; opacity: 0.7; }
+  .krix-floater-orb.listening::after { animation: none; opacity: 0; }
+  .krix-floater-card { animation: none; }
 }
 
 @media (max-width: 640px) {
@@ -1925,6 +2104,11 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
   .ask-panel { width: 100vw; }
   /* No room to resize on a phone screen — the panel is already full-width. */
   .ask-resize-handle { display: none; }
+
+  .krix-floater { right: 14px; bottom: 14px; }
+  .krix-floater-orb { width: 46px; height: 46px; }
+  .krix-floater-card,
+  .krix-floater-nav.standalone { width: min(78vw, 280px); }
 }
 
 /* ═══ System architecture — real content from product doc §5, motion

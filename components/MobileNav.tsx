@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { useReducedMotion } from "./useReveal";
 
@@ -54,14 +55,14 @@ export default function MobileNav({ open, onClose, links }: { open: boolean; onC
                 <em className="nav-soon-tag">Soon</em>
               </span>
             ) : (
-              <a key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
+              <Link key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
                 {l.label}
-              </a>
+              </Link>
             ),
           )}
         </nav>
         <div className="mobile-nav-actions mobile-nav-item">
-          <a className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</a>
+          <Link className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</Link>
         </div>
       </div>
     </div>

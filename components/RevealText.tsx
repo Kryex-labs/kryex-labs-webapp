@@ -49,13 +49,24 @@ export default function RevealText({ lines, as = "h2", className }: Props) {
 
     const ctx = gsap.context(() => {
       gsap.set(inner, { yPercent: 110 });
-      gsap.to(inner, {
-        yPercent: 0,
-        duration: 0.85,
-        ease: "power4.out",
-        stagger: 0.09,
-        scrollTrigger: { trigger: ref.current, start: "top 82%" },
-      });
+
+      /* A heading that's already on screen the moment it mounts (true on
+         a fresh load, and now also true after a client-side route change
+         that lands the visitor straight on a page whose hero is already
+         above the fold) needs to just play — waiting on ScrollTrigger to
+         notice "we're already past the start line" depends on it having
+         re-measured the CURRENT page's layout, and across a route change
+         that recalculation is one more thing that can race with mount
+         instead of a plain, unconditional check done here against the
+         DOM that's actually on screen right now. Anything genuinely
+         below the fold still gets the real scroll-triggered version. */
+      const alreadyInView = ref.current!.getBoundingClientRect().top < window.innerHeight * 0.82;
+      const tweenVars: gsap.TweenVars = { yPercent: 0, duration: 0.85, ease: "power4.out", stagger: 0.09 };
+      if (alreadyInView) {
+        gsap.to(inner, tweenVars);
+      } else {
+        gsap.to(inner, { ...tweenVars, scrollTrigger: { trigger: ref.current, start: "top 82%" } });
+      }
     }, ref);
 
     return () => ctx.revert();

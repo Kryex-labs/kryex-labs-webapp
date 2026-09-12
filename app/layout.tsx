@@ -4,6 +4,8 @@ import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./window.css";
 import "./site.css";
+import KrixProvider from "@/components/Krix";
+import RouteScrollRefresh from "@/components/RouteScrollRefresh";
 
 /* Marketing voice — precise, engineered, deliberately not the product's UI
    face. Instrument Sans carries the headlines only. */
@@ -170,7 +172,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {children}
+        <RouteScrollRefresh />
+        <KrixProvider>{children}</KrixProvider>
         <script
           id="schema-organization"
           type="application/ld+json"
