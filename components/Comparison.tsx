@@ -36,10 +36,10 @@ import RevealText from "./RevealText";
    every one of the above is a SEPARATE, vendor-owned system. A company
    using more than one of these ends up with N policy engines and N
    audit trails that don't talk to each other. Kryex is the one
-   self-hosted layer that sits underneath all of them (via the Native /
-   Gateway / MCP modes already on the page), with a single grant model
-   and a single customer-owned audit trail regardless of which editor or
-   agent a developer picks.
+   self-hosted layer with a single grant model and a single
+   customer-owned audit trail — not bolted onto whichever editor or
+   agent a developer already picks, but built as its own agent from the
+   ground up.
 
    SECOND ROUND (same day): the above framing still missed the actual
    architectural claim — Deepak's exact words: most of what looks like
@@ -188,8 +188,8 @@ export default function Comparison() {
             <div className="cmp-unify-head">
               <I.KryexMark className="cmp-unify-mark" />
               <div>
-                <h3>Kryex sits underneath all of it</h3>
-                <p>Self-hosted, one policy — regardless of which editor or agent a developer picks.</p>
+                <h3>One agent, not bolted onto another</h3>
+                <p>Self-hosted, one policy, built as its own coding agent from the ground up.</p>
               </div>
             </div>
             <ul className="cmp-unify-list">
@@ -201,10 +201,15 @@ export default function Comparison() {
               ))}
             </ul>
             <a className="cmp-unify-link" href="#deployment">
-              Via Native, Gateway, or MCP — see how it deploys
+              See how it deploys
               <I.ArrowRight className="ico" />
             </a>
           </div>
+
+          <p className="cmp-why">
+            Every other gateway governs the model call. Kryex owns the agent that makes it — so
+            the check happens where the action actually happens, not one layer removed from it.
+          </p>
 
           <p className="cmp-footnote">
             Reflects each vendor&apos;s own public docs and 2026 product announcements as of this

@@ -176,10 +176,10 @@ export default function Enforcement() {
             ]}
           />
           <p className="enf-sub">
-            Every tool call — SQL, shell, infrastructure, deploy — resolves through <strong>one
-            policy engine</strong> before it runs. Not application logic to trust. Not a wrapper
-            an agent can talk its way around. The same server-side boundary, on every system
-            you connect.
+            Every tool call Kryex Code makes — SQL, shell, infrastructure, deploy — resolves
+            through <strong>one policy engine</strong> before it runs. Not application logic to
+            trust. Not a wrapper the agent can talk its way around. The same server-side
+            boundary, on every system you connect.
           </p>
         </div>
 

@@ -62,14 +62,13 @@ export default function GettingStarted() {
         <div className="docs-step">
           <span className="docs-step-n">1</span>
           <div className="docs-step-body">
-            <h3>Pick a deployment mode</h3>
+            <h3>Install Kryex Code</h3>
             <p>
-              <strong>Native</strong> if you&apos;re adopting Kryex as the coding agent itself —
-              full execution-boundary enforcement, the strongest mode. <strong>Gateway</strong> if
-              you want to keep your current editor and just govern the model traffic. <strong>MCP</strong> if
-              your agent can&apos;t point at a custom endpoint at all. See{" "}
-              <Link href="/docs/en/deployment-modes">the full deployment modes guide</Link> for the exact
-              mechanics and the honest trade-off of each.
+              Kryex is the coding agent — not a policy layer you bolt onto one you already run.
+              There&apos;s no separate client to configure and no other path in: every read,
+              write, and execute already passes through Kryex&apos;s own Tool Proxy →&nbsp;PDP
+              before it happens. See{" "}
+              <Link href="/docs/en/deployment-modes">how it deploys</Link> for the exact mechanics.
             </p>
           </div>
         </div>

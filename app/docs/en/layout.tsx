@@ -11,7 +11,7 @@ import { ALL_DOC_PAGES } from "@/lib/docs-nav";
 export const metadata: Metadata = {
   title: "Docs — Kryex",
   description:
-    "How Kryex governs autonomous AI engineering: architecture, deployment modes, grants, and identity — sourced from the real product spec, not the pitch.",
+    "How Kryex governs autonomous AI engineering: architecture, how it deploys, grants, and identity — sourced from the real product spec, not the pitch.",
 };
 
 export default function DocsEnLayout({ children }: { children: React.ReactNode }) {

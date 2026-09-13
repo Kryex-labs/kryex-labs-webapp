@@ -44,6 +44,9 @@ export const MicOff = (p: P) => (
   </S>
 );
 export const Square = (p: P) => <S {...p}><rect x="5" y="5" width="14" height="14" rx="1.5" /></S>;
+export const Clock = (p: P) => (
+  <S {...p}><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 16 14" /></S>
+);
 export const Pause = (p: P) => (
   <S {...p}><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></S>
 );

@@ -51,37 +51,34 @@ export default function ApiManagement() {
 
       <h2 id="where-kryex-sits">Where Kryex actually sits in your stack</h2>
       <p>
-        In Gateway deployment mode, Kryex exposes a standard OpenAI-compatible HTTP endpoint (see{" "}
-        <Link href="/docs/en/deployment-modes">Deployment Modes</Link>). Architecturally, that
-        endpoint is just an HTTP service — it can sit behind whatever APIM layer your organization
-        already runs for network-level concerns (WAF, mTLS, multi-region routing, edge rate
-        limiting), the same way any other internal service does. Your APIM layer keeps doing what
-        it&apos;s good at: network-edge policy across your whole API estate. Kryex handles what sits
+        Kryex Code&apos;s own Model Gateway is the chokepoint every model call it makes runs
+        through — authentication, live quota, model access, and wire-format translation (see the{" "}
+        <Link href="/docs/en/model-gateway">Model Gateway</Link> guide). It runs inside your own
+        infrastructure, the same footprint your APIM layer already occupies, not a separate
+        perimeter you have to reconcile against it. Your APIM layer keeps doing what it&apos;s
+        good at: network-edge policy across your whole API estate. Kryex handles what sits
         underneath, specifically for AI: per-user model access, live quota, and — the part no APIM
         product covers — authorizing the tool call itself.
       </p>
       <div className="docs-callout">
         <I.Alert className="ico" />
         <p>
-          <strong>Stated precisely, not oversold:</strong> this describes how Kryex&apos;s Gateway
-          mode is architected — a standard HTTP endpoint that&apos;s compatible with sitting behind
-          an existing APIM layer — not a certified or pre-built plugin for a specific vendor. Talk
-          to the team about your exact topology before assuming a specific APIM product&apos;s
-          policies compose cleanly with Kryex&apos;s.
+          <strong>Stated precisely, not oversold:</strong> this describes how Kryex Code&apos;s own
+          Model Gateway is architected, not a certified or pre-built plugin for a specific APIM
+          vendor. Talk to the team about your exact topology before assuming a specific APIM
+          product&apos;s policies compose cleanly with Kryex&apos;s.
         </p>
       </div>
 
-      <h2 id="mcp-gateways">MCP mode and the &ldquo;MCP gateway&rdquo; category</h2>
+      <h2 id="mcp-gateways">MCP servers and the &ldquo;MCP gateway&rdquo; category</h2>
       <p>
-        The API Management industry is independently converging on the same problem Kryex&apos;s
-        MCP deployment mode addresses: a growing share of API gateway vendors are shipping
-        MCP-specific features, and dedicated &ldquo;MCP gateway&rdquo; products already exist,
-        precisely because without one, organizations get unaudited tool access, credential
-        sprawl, and zero visibility into agent-to-server traffic. Kryex&apos;s{" "}
-        <Link href="/docs/en/deployment-modes">MCP mode</Link> and{" "}
-        <Link href="/docs/en/tool-calling">Tool Calling &amp; Governed Actions</Link> are Kryex&apos;s
-        answer to exactly that category — with the same grant model and audit trail as Native and
-        Gateway mode, not a separate system.
+        The API Management industry is independently converging on the same problem Kryex already
+        solves for MCP: a growing share of API gateway vendors are shipping MCP-specific features,
+        and dedicated &ldquo;MCP gateway&rdquo; products already exist, precisely because without
+        one, organizations get unaudited tool access, credential sprawl, and zero visibility into
+        agent-to-server traffic. Kryex governs every MCP server it connects to the same way — see{" "}
+        <Link href="/docs/en/tool-calling">Tool Calling &amp; Governed Actions</Link> — with the
+        same grant model and audit trail as every other connection type, not a separate system.
       </p>
     </>
   );

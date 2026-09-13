@@ -34,6 +34,37 @@ const THINKING = [
   "Composing an answer…",
 ];
 
+/* ── Auto mode ─────────────────────────────────────────────────────────
+   The window starts playing a random workflow on its own the moment the
+   page loads — it never sits there as a static screenshot waiting for a
+   click — and keeps cycling forever until a visitor actually does
+   something.
+
+   Three delays, each answering a different question:
+   AUTO_INITIAL_MS is "how long to wait before the very first auto-play
+   ever" — effectively immediate, just enough for the mount to settle,
+   because the demo should already feel alive from the first frame.
+   AUTO_RESUME_MS is "how long to wait, after a visitor picks something
+   themselves, before handing control back to auto mode" — 30s of no
+   further activity after either (a) picking a workflow from the Recent
+   tab and letting it finish, or (b) opening a New session and not typing
+   anything. AUTO_CYCLE_MS is "how long to sit on a just-finished demo
+   before showing the next one" once auto mode is already running
+   uninterrupted — much shorter, since the point there is just to keep
+   feeling alive between one demo and the next.
+
+   The one rule that overrides all three: a visitor's own typed, unsent
+   text in the composer, or a real submitted /api/chat conversation, is
+   never touched by any of this. `live` (chat.length > 0 || pending)
+   covers a genuine LLM reply in progress or already sitting there, and
+   the effect below bails before scheduling anything the instant either
+   that or a non-empty composer is true — so real content can never be
+   timed out or overwritten by auto mode, regardless of how long it sits
+   idle. */
+const AUTO_INITIAL_MS = 800;
+const AUTO_RESUME_MS = 30_000;
+const AUTO_CYCLE_MS = 6_000;
+
 export default function AgentWindow() {
   /* demo */
   const [wf, setWf] = useState<Workflow | null>(null);
@@ -96,9 +127,25 @@ export default function AgentWindow() {
   const [showSuggest, setShowSuggest] = useState(false);
   const [idleGen, setIdleGen] = useState(0);
 
+  /* True until the first real interaction of any kind — a click, a
+     keystroke, a submitted message. Auto mode only ever runs while this
+     is true, and once it flips false, only a return to a genuinely
+     empty, idle window can flip it back. */
+  const [autoMode, setAutoMode] = useState(true);
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasAutoStartedRef = useRef(false);
+
   const streamRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
+
+  const markInteraction = useCallback(() => {
+    if (autoTimerRef.current) {
+      clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    setAutoMode(false);
+  }, []);
 
   const live = chat.length > 0 || pending;
   const hasStreamingAssistant = chat.length > 0 && chat[chat.length - 1].role === "assistant" && !!chat[chat.length - 1].streaming;
@@ -108,8 +155,12 @@ export default function AgentWindow() {
   const showStream = live || (!!wf && phase !== "typing");
   const idle = !showStream;
 
+  /* `isAuto` distinguishes auto mode picking a workflow for itself from a
+     visitor actually clicking one — same underlying playback either way,
+     but only the latter counts as "the visitor took over." */
   const start = useCallback(
-    (w: Workflow) => {
+    (w: Workflow, isAuto = false) => {
+      if (!isAuto) markInteraction();
       setChat([]);
       setInput("");
       setPending(false);
@@ -123,10 +174,11 @@ export default function AgentWindow() {
         setPhase("typing");
       }
     },
-    [reduced],
+    [reduced, markInteraction],
   );
 
   const reset = useCallback(() => {
+    markInteraction();
     setWf(null);
     setPhase("idle");
     setStep(-1);
@@ -136,7 +188,43 @@ export default function AgentWindow() {
     setPending(false);
     setIdleGen((n) => n + 1);
     requestAnimationFrame(() => taRef.current?.focus());
-  }, []);
+  }, [markInteraction]);
+
+  /* ── auto mode: schedules its own next move, never fires blind ──
+     Re-evaluated on every change to the handful of things that decide
+     whether it's safe to act: never while the composer has a draft in
+     it, never while a live conversation or demo is actually in flight.
+     Effect cleanup (React re-running this on any dependency change)
+     is what cancels a scheduled auto-play the instant any of those
+     stop being true — there's no separate cancellation path to keep in
+     sync by hand. */
+  useEffect(() => {
+    if (reduced) return;
+    if (input.trim() || pending || live) return;
+
+    if (autoMode) {
+      if (wf && phase !== "done") return; // a demo is actively typing/running
+      const delay = hasAutoStartedRef.current ? AUTO_CYCLE_MS : AUTO_INITIAL_MS;
+      const lastId = wf?.id;
+      const t = setTimeout(() => {
+        hasAutoStartedRef.current = true;
+        const pool = WORKFLOWS.filter((w) => w.id !== lastId);
+        start(pool[Math.floor(Math.random() * pool.length)], true);
+      }, delay);
+      autoTimerRef.current = t;
+      return () => clearTimeout(t);
+    }
+
+    // Paused by a real interaction — resume once the window has been
+    // sitting idle for 30s with nothing actively playing: either a
+    // picked Recent-tab workflow that already finished (wf set, phase
+    // "done"), or a New session nobody typed into (wf null). A demo
+    // still typing/running is left alone, same guard as the branch above.
+    if (wf && phase !== "done") return;
+    const t = setTimeout(() => setAutoMode(true), AUTO_RESUME_MS);
+    autoTimerRef.current = t;
+    return () => clearTimeout(t);
+  }, [reduced, autoMode, input, pending, live, wf, phase, start]);
 
   /* ── demo: typewriter, then send ── */
   useEffect(() => {
@@ -257,6 +345,7 @@ export default function AgentWindow() {
     const text = input.trim();
     if (!text || pending) return;
 
+    markInteraction();
     /* Typing your own message ends the scripted demo — one session at a time. */
     setWf(null);
     setPhase("idle");
@@ -364,7 +453,7 @@ export default function AgentWindow() {
     } finally {
       setPending(false);
     }
-  }, [input, pending, chat]);
+  }, [input, pending, chat, markInteraction]);
 
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -633,7 +722,7 @@ export default function AgentWindow() {
                 </div>
                 <div className="kx-cell-assistant">
                   {cells.map((c, n) => (
-                    <Fragment key={n}>{renderCell(c, openFileViewer)}</Fragment>
+                    <Fragment key={n}>{renderCell(c, openFileViewer, reduced)}</Fragment>
                   ))}
                   {demoRunning && (
                     <div className="kx-turn-meta thinking">
@@ -674,7 +763,10 @@ export default function AgentWindow() {
                     rows={1}
                     value={input}
                     placeholder="Ask anything, or describe a task…"
-                    onChange={(e) => setInput(e.target.value)}
+                    onChange={(e) => {
+                      if (e.target.value.trim()) markInteraction();
+                      setInput(e.target.value);
+                    }}
                     onKeyDown={onKey}
                     disabled={pending}
                     aria-label="Message Kryex"
@@ -939,7 +1031,7 @@ export default function AgentWindow() {
    Cell renderers
    ═══════════════════════════════════════════════════════════════════════ */
 
-function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[]) => void) {
+export function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[]) => void, reduced: boolean) {
   switch (c.k) {
     case "tools": {
       const diffTarget = c.diff && (c.rows.find(([v]) => v === "Edit")?.[1] ?? c.rows[0]?.[1]);
@@ -965,9 +1057,16 @@ function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[]) => voi
               ))}
               {c.diff && (
                 <>
+                  {/* Staggered per-line so a patch reads as being written,
+                      not pasted in whole — the "the agent is actually
+                      writing this" beat the demo was missing. */}
                   <div className="kx-tdiff">
                     {c.diff.map((d, n) => (
-                      <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
+                      <div
+                        className={`kx-tdiff-line ${d.k ?? ""} ${reduced ? "" : "kx-enter"}`}
+                        key={n}
+                        style={reduced ? undefined : { animationDelay: `${n * 55}ms` }}
+                      >
                         <span className="kx-tdiff-num">{d.o ?? ""}</span>
                         <span className="kx-tdiff-num">{d.n ?? ""}</span>
                         <span className="kx-tdiff-content">{d.t}</span>
@@ -1004,10 +1103,17 @@ function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[]) => voi
           <div className="kx-todo-head">
             <I.List className="ico ico-sm" /> Plan · {Math.max(0, c.done)}/{c.items.length}
           </div>
+          {/* Staggered so the plan reads as being drafted item by item —
+              the "the agent is actually planning" beat the demo was
+              missing, not a fully-formed list appearing all at once. */}
           {c.items.map((t, n) => {
             const state = n < c.done ? "done" : n === c.done ? "now" : "";
             return (
-              <div className={`kx-todo-item ${state}`} key={t}>
+              <div
+                className={`kx-todo-item ${state} ${reduced ? "" : "kx-enter"}`}
+                key={t}
+                style={reduced ? undefined : { animationDelay: `${n * 90}ms` }}
+              >
                 <span className="kx-box">
                   {state === "done" && <I.Check className="ico" style={{ width: 9, height: 9, strokeWidth: 3 }} />}
                 </span>

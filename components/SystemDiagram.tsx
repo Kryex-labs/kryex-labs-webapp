@@ -138,7 +138,9 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
               <p className="arch-sub">
                 Kryex Cloud is the fulcrum — the only component with a database, the only one that
                 makes an authorization decision, the only one that writes the audit log. Desktop
-                and Admin are both thin by design: neither enforces anything on its own.
+                never holds the credential or the decision, by design — it only ever finds out
+                what Cloud decided. That&apos;s what makes the boundary structural, not a setting
+                the agent could be talked past.
               </p>
             </>
           )}

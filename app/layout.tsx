@@ -33,9 +33,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 const BASE_URL = "https://www.kryexlabs.com";
-const TITLE = "Kryex — the self-hosted execution engine for enterprise AI engineering";
+const TITLE = "Kryex — the coding agent structurally incapable of going around you";
 const DESCRIPTION =
-  "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.";
+  "Kryex Code plans, writes, and runs real work inside your own infrastructure. Every action is authorized against a live grant before it runs, not after.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -139,7 +139,7 @@ const softwareSchema = {
   name: "Kryex",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Linux, Windows, macOS",
-  description: "Self-hosted execution engine for enterprise AI engineering. Policy-checked governance, BYOM, air-gap-capable deployment.",
+  description: "The coding agent for regulated enterprises — plans, writes, and runs real work self-hosted in your own infrastructure, with every action authorized against a live grant before it executes.",
   provider: {
     "@type": "Organization",
     name: "Kryex Labs",

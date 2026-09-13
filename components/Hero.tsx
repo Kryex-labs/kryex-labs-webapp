@@ -101,20 +101,18 @@ export default function Hero() {
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>
-                Every gateway governs the model.
+                The most capable coding agent.
               </span>
             </span>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line2Ref}>
-                Kryex governs the <span className="accent">execution</span>.
+                Structurally <span className="accent">incapable</span> of going around you.
               </span>
             </span>
           </h1>
 
           <p className="hero-sub" ref={subRef}>
-            Autonomous AI developers, running inside your own infrastructure. Kryex decides —
-            before a command, an edit, or a query ever runs — whether this user, on this
-            project, under this policy, is allowed to do it.
+            Kryex Code plans, delegates, and remembers — and still can&apos;t go around you.
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
@@ -134,8 +132,9 @@ export default function Hero() {
           </div>
           <p className="stage-caption">
             <I.Shield className="ico" />
-            Pick a task to watch it run. Every call is authorized against your live grant —
-            anything beyond it is denied with a stated reason, never run silently.
+            Pick a task to watch it plan, write, and run the fix. Every call is authorized
+            against your live grant — anything beyond it is denied with a stated reason, never
+            run silently.
           </p>
         </div>
       </div>

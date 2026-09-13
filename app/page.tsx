@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: { absolute: "Kryex — Self-Hosted Execution Engine for Enterprise AI" },
-  description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
+  title: { absolute: "Kryex — The Coding Agent Structurally Incapable of Going Around You" },
+  description: "Kryex Code plans, writes, and runs real work inside your own infrastructure — subagents, background tasks, memory, all of it. Every action is authorized against a live grant before it runs, not after.",
   alternates: { canonical: "https://www.kryexlabs.com" },
   openGraph: {
     type: "website",
-    title: "Kryex — Self-Hosted Execution Engine for Enterprise AI",
-    description: "Run autonomous AI developers inside your infrastructure. Every action policy-checked before it runs, every prompt logged to storage only you control.",
+    title: "Kryex — The Coding Agent Structurally Incapable of Going Around You",
+    description: "Kryex Code plans, writes, and runs real work inside your own infrastructure — subagents, background tasks, memory, all of it. Every action is authorized against a live grant before it runs, not after.",
     url: "https://www.kryexlabs.com",
   },
 };
 import Hero from "@/components/Hero";
+import CapabilityReveal from "@/components/CapabilityReveal";
+import Capabilities from "@/components/Capabilities";
 import SystemDiagram from "@/components/SystemDiagram";
+import AgentAtWork from "@/components/AgentAtWork";
 import Enforcement from "@/components/Enforcement";
 import CoreClaims from "@/components/CoreClaims";
 import Deployment from "@/components/Deployment";
@@ -26,6 +29,7 @@ export default function Home() {
     <>
       <Nav />
       <Hero />
+      <CapabilityReveal />
 
       <section className="proof" id="product">
         <div className="wrap">
@@ -34,7 +38,7 @@ export default function Home() {
               <I.Shield className="ico" />
               <span className="proof-k">Blocked before it runs</span>
               <span className="proof-v">
-                Policy is enforced at the moment of action, not after the fact. The
+                The agent's own process never holds the decision. The
                 <span className="mono"> ALTER TABLE</span> never reaches your database.
               </span>
             </div>
@@ -58,7 +62,9 @@ export default function Home() {
         </div>
       </section>
 
+      <Capabilities />
       <SystemDiagram />
+      <AgentAtWork />
       <Enforcement />
       <CoreClaims />
       <Deployment />

@@ -52,7 +52,7 @@ export const DOC_CATEGORIES: DocCategory[] = [
     id: "deployment-modes",
     label: "Deployment",
     icon: I.Cpu,
-    pages: [{ slug: "deployment-modes", title: "Deployment Modes", short: "Deployment Modes" }],
+    pages: [{ slug: "deployment-modes", title: "How It Deploys", short: "How It Deploys" }],
   },
   {
     id: "grants-identity",
