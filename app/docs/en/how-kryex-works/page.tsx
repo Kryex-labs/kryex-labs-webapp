@@ -110,6 +110,11 @@ export default function HowKryexWorks() {
           <strong>Browser actions</strong> — classified read or write exactly like SQL, plus an
           independent domain policy (blocked, allowlisted, or open) checked on every navigation.
         </li>
+        <li>
+          <strong>Shell and file-system calls</strong> — resolved against the active project&apos;s
+          sandbox root on every call, a boundary that holds even in Bypass mode (see{" "}
+          <Link href="/docs/en/tool-calling#sandbox-boundary">Tool Calling</Link>).
+        </li>
       </ul>
 
       <DocsCaseStudy

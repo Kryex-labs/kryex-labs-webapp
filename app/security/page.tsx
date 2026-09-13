@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import "../security.css";
 import Nav from "@/components/Nav";
 import SecurityHero from "@/components/SecurityHero";
+import SecurityArchitecture from "@/components/SecurityArchitecture";
+import SecurityAuthorization from "@/components/SecurityAuthorization";
 import AuditChain from "@/components/AuditChain";
 import LiveEnforcement from "@/components/LiveEnforcement";
+import SecuritySandbox from "@/components/SecuritySandbox";
+import SecurityNetwork from "@/components/SecurityNetwork";
+import SecurityAnomaly from "@/components/SecurityAnomaly";
 import SecurityIdentity from "@/components/SecurityIdentity";
 import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
@@ -25,8 +30,13 @@ export default function SecurityPage() {
          own chrome or navigation links repeated. */}
       <main id="page-content">
         <SecurityHero />
+        <SecurityArchitecture />
+        <SecurityAuthorization />
         <AuditChain />
         <LiveEnforcement />
+        <SecuritySandbox />
+        <SecurityNetwork />
+        <SecurityAnomaly />
         <SecurityIdentity />
       </main>
       <Footer />

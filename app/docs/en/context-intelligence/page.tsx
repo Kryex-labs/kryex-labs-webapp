@@ -15,7 +15,7 @@ export default function ContextIntelligence() {
         icon={I.Bell}
         kicker="What's New"
         title="A session that survives running out of room."
-        lede="Long agentic sessions accumulate tool calls, file contents, and command output until the model's context window fills. Kryex's context engine is built to make that failure structurally rare, and — when it does happen — transparent and correctable rather than invisible. Four real capabilities, each a case study below: not an eight-line paragraph, the actual problem, how Kryex solves it, and what it means in practice."
+        lede="Long agentic sessions accumulate tool calls, file contents, and command output until the model's context window fills. Kryex's context engine is built to make that failure structurally rare, and — when it does happen — transparent and correctable rather than invisible. Five real capabilities, each a case study below: not an eight-line paragraph, the actual problem, how Kryex solves it, and what it means in practice."
       />
 
       <h2 id="the-problem">The problem in practice</h2>
@@ -96,6 +96,20 @@ export default function ContextIntelligence() {
         snaps to a clean conversational boundary so a tool call is never separated from its result
         — and it auto-pins the developer&apos;s most recent instruction before compressing, so the
         agent never loses sight of what it&apos;s currently doing.
+      </p>
+
+      <h2 id="adaptive-tools">Tool definitions scale to the model too</h2>
+      <p>
+        The conversation isn&apos;t the only thing competing for context — every tool&apos;s full
+        schema does too, and a large tool surface can burn a meaningful slice of a small model&apos;s
+        window before a single real token of conversation exists. Kryex loads tool definitions
+        adaptively rather than dumping the whole catalog in up front: <code>always</code> keeps a
+        tool&apos;s schema loaded, <code>on_demand</code> loads it only when the agent actually
+        reaches for it, and <code>auto</code> decides per tool based on the model&apos;s own real
+        calibrated window (see Context Finder above). A local semantic search (
+        <code>search_tools</code>) means a paraphrased request still finds the right tool even when
+        its full definition isn&apos;t currently loaded — nothing is lost by not loading everything
+        by default.
       </p>
 
       <h2 id="editable-memory">Editable working memory</h2>

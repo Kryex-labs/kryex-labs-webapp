@@ -19,6 +19,9 @@ const CAPABILITIES = [
   { title: "Drive a browser", body: "Navigate, click, type, read the page, inspect console and network activity — governed exactly like a database call." },
   { title: "Query governed databases", body: "Subject to the same live authorization check on every single call." },
   { title: "Manage the full PR lifecycle", body: "Stage and commit, create branches, generate PR descriptions, search and assign reviewers, and push — integrated with Git, and for enterprise customers, Azure DevOps and Jira." },
+  { title: "Research the web", body: "A dedicated web_research tool searches, fetches, and extracts across multiple pages in parallel — governed through the same connection, grant, and audit path as a database or browser, with its own domain policy and SSRF guard." },
+  { title: "Save and reuse skills", body: "Turn a proven approach into a named, reusable skill — global or scoped to one repo — that later sessions can find and load on their own via search, not by re-explaining it every time." },
+  { title: "Follow standing project instructions", body: "Reads a project's KRYEX.md / AGENTS.md automatically every turn — nested per-directory, with the closest one taking precedence — and any edit to it goes through the same approval gate as any other file write." },
 ];
 
 export default function ToolCalling() {
@@ -76,6 +79,25 @@ export default function ToolCalling() {
         restricting exactly which domains that browser can reach.
       </p>
 
+      <h2 id="background-jobs">Background jobs report back on their own</h2>
+      <p>
+        Starting a long-running command — a build, a test suite, a dev server — doesn&apos;t mean
+        babysitting it. The job runs detached and survives an app restart; when it finishes or is
+        stopped, the agent is woken automatically, reads the result with a read-only tool set, and
+        reports back inline in the same conversation thread that started it — even if nobody has
+        been watching since.
+      </p>
+
+      <h2 id="sandbox-boundary">The sandbox boundary never turns off</h2>
+      <p>
+        Every file and shell action is sandboxed to the active project&apos;s root, and that check
+        is independent of the policy engine above it — it still runs in{" "}
+        <strong>Bypass mode</strong>, the setting that otherwise skips approval prompts for a fast,
+        trusted local loop. Bypass mode can turn off asking; it cannot turn off containment. And
+        with no real project attached, the agent has nothing to explore at all — there&apos;s no
+        implicit &ldquo;wherever the terminal happens to be&rdquo; fallback.
+      </p>
+
       <h2 id="drift-quarantine">Drift quarantine</h2>
       <p>
         If the tools a registered connection exposes change unexpectedly — a schema drift, an
@@ -103,6 +125,26 @@ export default function ToolCalling() {
           <Link href="/docs/en/how-kryex-works">How Kryex Works</Link>, entirely inside your own
           infrastructure in a self-hosted deployment.
         </p>
+      </div>
+
+      <h2 id="go-deeper">Go deeper</h2>
+      <div className="docs-role-grid">
+        <Link className="docs-role" href="/docs/en/skills">
+          <h3>Skills</h3>
+          <p>Every field, every tool, every way a skill gets created and attached.</p>
+        </Link>
+        <Link className="docs-role" href="/docs/en/memory">
+          <h3>Memory &amp; Project Instructions</h3>
+          <p>Standing rules, remembered corrections, and cross-session failed-attempt memory.</p>
+        </Link>
+        <Link className="docs-role" href="/docs/en/governed-web-research">
+          <h3>Governed Web Research</h3>
+          <p>Search backends, SSRF protection, per-URL re-gating, and prompt-injection defense.</p>
+        </Link>
+        <Link className="docs-role" href="/docs/en/subagents">
+          <h3>Subagents &amp; Parallel Delegation</h3>
+          <p>Genuinely concurrent delegate_task calls, the explorer/planner roles, and the locking that makes it safe.</p>
+        </Link>
       </div>
     </>
   );

@@ -39,6 +39,17 @@ export const DOC_CATEGORIES: DocCategory[] = [
     ],
   },
   {
+    id: "agent-intelligence",
+    label: "Agent Intelligence",
+    icon: I.Brain,
+    pages: [
+      { slug: "skills", title: "Skills", short: "Skills" },
+      { slug: "memory", title: "Memory & Project Instructions", short: "Memory" },
+      { slug: "governed-web-research", title: "Governed Web Research", short: "Web Research" },
+      { slug: "subagents", title: "Subagents & Parallel Delegation", short: "Subagents" },
+    ],
+  },
+  {
     id: "models",
     label: "Models",
     icon: I.Brain,

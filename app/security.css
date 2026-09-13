@@ -115,7 +115,8 @@
   color: var(--text-2);
   text-align: center;
 }
-.sec-audit h2, .sec-live h2, .sec-identity h2 {
+.sec-audit h2, .sec-live h2, .sec-identity h2,
+.sec-arch h2, .sec-authz h2, .sec-sandbox h2, .sec-net h2, .sec-anomaly h2 {
   font-family: var(--font-display);
   font-size: clamp(28px, 3.6vw, 42px);
   font-weight: 600; letter-spacing: -0.026em; line-height: 1.16;
@@ -359,9 +360,193 @@
 .sec-closing p { margin-top: 8px; font-size: 14.5px; color: var(--text-2); }
 .sec-closing .btn { margin-top: 20px; }
 
+/* ── Shared generic card/chip primitives — used across the new
+   Architecture / Authorization / Sandbox / Network / Anomaly / Limitations
+   sections below, instead of each section re-inventing its own reveal
+   rule. Matching descendant-of-`.shown` pattern the rest of this file
+   already uses (each section's own wrapper toggles the literal "shown"
+   class, so `.shown .sec-card` only ever matches within that section's
+   own subtree). ── */
+.sec-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; }
+.sec-card {
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  text-align: left;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.shown .sec-card { opacity: 1; transform: none; }
+.sec-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sec-card h4 { font: 600 14px/1.3 var(--font-ui); color: var(--text-1); }
+.sec-card p { font-size: 12.5px; line-height: 1.55; color: var(--text-3); }
+.sec-card-severity {
+  flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-4);
+}
+.sec-card-severity.high { background: var(--danger); }
+.sec-card-severity.mid { background: var(--warn); }
+
+/* Honest-limitation aside, reused inline wherever a section needs to name
+   a real gap without it reading as a hidden footnote. */
+.sec-note {
+  display: flex; gap: 10px;
+  max-width: 640px; margin: 28px auto 0;
+  padding: 14px 18px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  font-size: 12.5px; line-height: 1.6;
+  color: var(--text-2);
+  text-align: left;
+}
+.sec-note .ico { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--warn); }
+.sec-note strong { color: var(--text-1); }
+
+/* ── Architecture — the two-halves split + how you sign in ── */
+.sec-arch { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-arch-inner {
+  max-width: 720px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-arch-inner.shown { opacity: 1; transform: translateY(0); }
+
+.sec-arch-diagram { display: flex; align-items: center; justify-content: center; margin: 48px auto 0; max-width: 560px; }
+.sec-arch-box {
+  flex: 1; padding: 22px 18px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+  text-align: center;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.shown .sec-arch-box.a { transition-delay: 0ms; }
+.shown .sec-arch-box.b { transition-delay: 260ms; }
+.shown .sec-arch-box { opacity: 1; transform: none; }
+.sec-arch-box .ico { width: 18px; height: 18px; color: var(--accent); margin-bottom: 8px; }
+.sec-arch-box h4 { font: 600 13.5px/1.3 var(--font-ui); color: var(--text-1); }
+.sec-arch-box p { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+
+.sec-arch-connector { flex: none; width: 84px; position: relative; height: 2px; margin: 0 -1px; background: var(--line); }
+.sec-arch-connector::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--accent);
+  transform-origin: left; transform: scaleX(0);
+  transition: transform 650ms var(--ease-out) 420ms;
+}
+.shown .sec-arch-connector::before { transform: scaleX(1); }
+.sec-arch-connector-label {
+  position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+  font: 600 8.5px/1 var(--font-mono); color: var(--text-4); white-space: nowrap;
+}
+
+/* Generic centered sub-note — reused verbatim by Authorization and
+   Sandbox below; not nested under .sec-arch, despite the name. */
+.sec-arch-note, .sec-note-text { max-width: 58ch; margin: 20px auto 0; font-size: 12.5px; line-height: 1.6; color: var(--text-3); text-align: center; }
+.sec-arch-note strong, .sec-note-text strong { color: var(--text-1); }
+
+/* ── Authorization — the capability ladder + the permission-mode matrix ── */
+.sec-authz { padding: 100px 0 120px; }
+.sec-authz-inner {
+  max-width: 760px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-authz-inner.shown { opacity: 1; transform: translateY(0); }
+
+.sec-ladder { display: flex; align-items: center; justify-content: center; gap: 0; margin: 44px auto 0; }
+.sec-ladder-step {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+  transition-delay: calc(var(--i) * 100ms);
+}
+.shown .sec-ladder-step { opacity: 1; transform: none; }
+.sec-ladder-dot {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 700 10.5px/1 var(--font-ui);
+  background: var(--surface-2); color: var(--text-3);
+  box-shadow: var(--ring);
+}
+.sec-ladder-step.admin .sec-ladder-dot { color: var(--danger); background: var(--danger-soft); }
+.sec-ladder-label { font: 600 11px/1 var(--font-ui); color: var(--text-2); }
+.sec-ladder-arrow { flex: none; width: 15px; height: 15px; color: var(--text-4); margin: 0 6px; }
+
+.sec-matrix-wrap { margin: 56px auto 0; max-width: 680px; border-radius: var(--r-card); background: var(--surface-1); box-shadow: var(--ring); overflow: hidden; overflow-x: auto; }
+.sec-matrix { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; min-width: 480px; }
+.sec-matrix-head, .sec-matrix-mode, .sec-matrix-cell { padding: 13px 14px; font-size: 12px; border-top: 1px solid var(--line); }
+.sec-matrix-head {
+  font: 600 10px/1.3 var(--font-ui);
+  letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--text-4); background: var(--surface-2);
+  border-top: none;
+}
+.sec-matrix-mode { font: 600 12.5px/1.3 var(--font-ui); color: var(--text-1); display: flex; align-items: center; }
+.sec-matrix-cell {
+  color: var(--text-3);
+  opacity: 0; transform: scale(0.85);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+  transition-delay: calc(var(--row) * 110ms + var(--col) * 70ms);
+}
+.shown .sec-matrix-cell { opacity: 1; transform: none; }
+.sec-matrix-cell.auto { color: var(--ok); font-weight: 600; }
+.sec-matrix-cell.warn { color: var(--warn); font-weight: 600; }
+
+/* ── Sandbox — the boundary that draws itself, and holds even in bypass ── */
+.sec-sandbox { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-sandbox-inner {
+  max-width: 640px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-sandbox-inner.shown { opacity: 1; transform: translateY(0); }
+.sec-sandbox-visual { margin: 40px auto 0; max-width: 320px; }
+.sec-sandbox-rect {
+  fill: none; stroke: var(--accent); stroke-width: 2.5;
+  stroke-dasharray: 900; stroke-dashoffset: 900;
+  transition: stroke-dashoffset 1300ms var(--ease-out);
+}
+.shown .sec-sandbox-rect { stroke-dashoffset: 0; }
+.sec-sandbox-dot { fill: var(--text-3); }
+.sec-sandbox-escape { stroke: var(--danger); stroke-width: 2; stroke-dasharray: 4 4; opacity: 0.6; }
+.sec-sandbox-block {
+  opacity: 0; transform: scale(0.6);
+  transition: opacity 300ms var(--ease-out) 1250ms, transform 300ms var(--ease-out) 1250ms;
+}
+.shown .sec-sandbox-block { opacity: 1; transform: none; }
+.sec-sandbox-caption { display: block; text-align: center; margin-top: 10px; font: 500 11px/1.4 var(--font-ui); color: var(--text-4); }
+
+/* ── Network — transport posture + browser isolation ── */
+.sec-net { padding: 100px 0 120px; }
+.sec-net-inner {
+  max-width: 760px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-net-inner.shown { opacity: 1; transform: translateY(0); }
+
+/* ── Anomaly detection ── */
+.sec-anomaly { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-anomaly-inner {
+  max-width: 780px; margin: 0 auto;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+.sec-anomaly-inner.shown { opacity: 1; transform: translateY(0); }
+
 @media (prefers-reduced-motion: reduce) {
   .sec-hero-inner, .sec-pillars, .sec-audit-inner, .sec-chain-item,
-  .sec-live-inner, .sec-identity-inner { transition: none; }
+  .sec-live-inner, .sec-identity-inner,
+  .sec-arch-inner, .sec-arch-box, .sec-arch-connector::before,
+  .sec-authz-inner, .sec-ladder-step, .sec-matrix-cell,
+  .sec-sandbox-inner, .sec-sandbox-rect, .sec-sandbox-block,
+  .sec-net-inner, .sec-card,
+  .sec-anomaly-inner { transition: none; }
   .sec-live-fill-normal, .sec-live-exposure { transition: none; }
   .sec-live-inner.shown .sec-live-fill-normal { width: 35%; }
   .sec-live-inner.shown .sec-live-exposure { width: var(--exposure); }
@@ -370,6 +555,7 @@
 @media (max-width: 900px) {
   .sec-pillars { grid-template-columns: repeat(2, 1fr); }
   .sec-idp-row { grid-template-columns: 1fr; }
+  .sec-cards { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -377,4 +563,9 @@
   .sec-pillars { grid-template-columns: 1fr; }
   .sec-compliance-track { flex-direction: column; gap: 20px; }
   .sec-compliance-step { border-left: none; padding: 0; }
+  .sec-cards { grid-template-columns: 1fr; }
+  .sec-arch-diagram { max-width: 100%; }
+  .sec-arch-box { padding: 16px 10px; }
+  .sec-arch-connector { width: 40px; }
+  .sec-ladder-label { display: none; }
 }
