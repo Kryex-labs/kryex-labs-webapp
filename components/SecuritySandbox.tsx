@@ -1,6 +1,5 @@
 "use client";
 
-import * as I from "./Icons";
 import { useReducedMotion, useReveal } from "./useReveal";
 import RevealText from "./RevealText";
 
@@ -66,19 +65,6 @@ export default function SecuritySandbox() {
             closed; a dedicated, off-by-default toggle is now the only way to disable this check at
             all.
           </p>
-
-          <div className="sec-note">
-            <I.Alert className="ico" />
-            <p>
-              <strong>Stated honestly:</strong> for shell commands specifically, path-containment
-              checking today is text-pattern scanning of the command string — it doesn&apos;t yet
-              catch relative-path traversal, environment-variable expansion, symlink indirection,
-              or a deliberately obfuscated command. True OS-level process containment, independent
-              of what the command text says, is a known, tracked gap — being built deliberately
-              rather than rushed, since a fast version would break legitimate broad-access commands
-              like package installs.
-            </p>
-          </div>
         </div>
       </div>
     </section>

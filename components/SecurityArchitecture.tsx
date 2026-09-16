@@ -55,17 +55,6 @@ export default function SecurityArchitecture() {
               <p>The single, authoritative decision-maker for every governed action.</p>
             </div>
           </div>
-
-          <div className="sec-note">
-            <I.Alert className="ico" />
-            <p>
-              <strong>Stated honestly:</strong> multi-factor authentication is not currently
-              implemented. Device binding exists — an admin can revoke any device from the console
-              and its token is rejected on its next use — but it&apos;s identifier-based, not
-              cryptographic proof-of-possession. Bearer tokens are valid for 24 hours. See{" "}
-              Enterprise identity below for the SSO and directory-sync roadmap.
-            </p>
-          </div>
         </div>
       </div>
     </section>
