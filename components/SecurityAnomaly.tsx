@@ -14,7 +14,6 @@ import RevealText from "./RevealText";
 const SIGNALS = [
   { title: "Multiple devices, one account", body: "Several devices active on the same account within a short window.", sev: "mid" },
   { title: "IP changing too fast", body: "The same device's IP address shifting in a way that isn't physically plausible.", sev: "mid" },
-  { title: "A burst of new devices", body: "Several brand-new devices appearing for one account within a single day.", sev: "mid" },
   { title: "A revoked device, trying anyway", body: "A device that was explicitly revoked attempting to re-authenticate — the one zero-ambiguity signal, always flagged at the highest severity.", sev: "high" },
   { title: "A burst of policy denials", body: "An unusually high rate of blocked calls in a short window.", sev: "mid" },
 ];
@@ -36,7 +35,7 @@ export default function SecurityAnomaly() {
             fails to evaluate, it reports its own error rather than silently suppressing the rest.
           </p>
 
-          <div className="sec-cards" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+          <div className="sec-cards" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
             {SIGNALS.map((s, i) => (
               <div className="sec-card" style={{ ["--i" as string]: i }} key={s.title}>
                 <div className="sec-card-top">
