@@ -55,17 +55,22 @@ const SIGNALS = [
    query's simple ":nth-child(n+3)" cutoff keeps one strut per side
    instead of two from the same one — see the responsive rule in
    site.css for why the ORDER here matters, not just the values. */
+/* `sig` is the signal point's position as a % down its OWN strut (not
+   the page) — deliberately irregular per strut (top/mid/low, never the
+   same value twice) so the glows read as scattered telemetry rather
+   than a repeating pattern. `false` means that strut stays just the
+   faint bare line, no glow at all. */
 const STRUTS = [
-  { x: 5, y: 10, h: 130, o: 0.16, tick: "top" as const, signal: false, blur: 0 },
-  { x: 95, y: 14, h: 100, o: 0.12, tick: false, signal: false, blur: 0.5 },
-  { x: 9.5, y: 34, h: 80, o: 0.1, tick: false, signal: false, blur: 0.6 },
-  { x: 90.5, y: 32, h: 150, o: 0.15, tick: "bottom" as const, signal: false, blur: 0 },
-  { x: 3, y: 50, h: 170, o: 0.13, tick: "bottom" as const, signal: true, blur: 0 },
-  { x: 97, y: 58, h: 75, o: 0.09, tick: false, signal: true, blur: 0.7 },
-  { x: 12, y: 78, h: 95, o: 0.09, tick: false, signal: false, blur: 0.8 },
-  { x: 88, y: 72, h: 120, o: 0.13, tick: "top" as const, signal: false, blur: 0 },
-  { x: 6.5, y: 92, h: 60, o: 0.11, tick: "top" as const, signal: false, blur: 0.4 },
-  { x: 93.5, y: 90, h: 85, o: 0.1, tick: false, signal: false, blur: 0.5 },
+  { x: 5, y: 10, h: 130, o: 0.16, tick: "top" as const, sig: 22 as number | false, blur: 0 },
+  { x: 95, y: 14, h: 100, o: 0.12, tick: false, sig: false as number | false, blur: 0.5 },
+  { x: 9.5, y: 34, h: 80, o: 0.1, tick: false, sig: 62 as number | false, blur: 0.6 },
+  { x: 90.5, y: 32, h: 150, o: 0.15, tick: "bottom" as const, sig: false as number | false, blur: 0 },
+  { x: 3, y: 50, h: 170, o: 0.13, tick: "bottom" as const, sig: 48 as number | false, blur: 0 },
+  { x: 97, y: 58, h: 75, o: 0.09, tick: false, sig: 30 as number | false, blur: 0.7 },
+  { x: 12, y: 78, h: 95, o: 0.09, tick: false, sig: 74 as number | false, blur: 0.8 },
+  { x: 88, y: 72, h: 120, o: 0.13, tick: "top" as const, sig: false as number | false, blur: 0 },
+  { x: 6.5, y: 92, h: 60, o: 0.11, tick: "top" as const, sig: 40 as number | false, blur: 0.4 },
+  { x: 93.5, y: 90, h: 85, o: 0.1, tick: false, sig: false as number | false, blur: 0.5 },
 ];
 
 export default function HeroBackground() {
@@ -107,10 +112,10 @@ export default function HeroBackground() {
             <span className="hero-strut-line" />
             {s.tick === "top" && <span className="hero-strut-tick" style={{ top: 0 }} />}
             {s.tick === "bottom" && <span className="hero-strut-tick" style={{ bottom: 0 }} />}
-            {s.signal && (
+            {s.sig !== false && (
               <>
-                <span className="hero-strut-glow" style={{ top: "38%" }} />
-                <span className="hero-strut-signal" style={{ top: "38%" }} />
+                <span className="hero-strut-glow" style={{ top: `${s.sig}%` }} />
+                <span className="hero-strut-signal" style={{ top: `${s.sig}%` }} />
               </>
             )}
           </div>

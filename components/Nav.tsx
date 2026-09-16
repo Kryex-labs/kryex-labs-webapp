@@ -36,17 +36,6 @@ export default function Nav() {
     setMobileOpen(false);
   }, []);
 
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("kryex-theme", next);
-    } catch {
-      /* private mode — the choice just won't persist */
-    }
-  };
-
   return (
     <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap nav-inner">
@@ -69,9 +58,6 @@ export default function Nav() {
         </div>
 
         <div className="nav-right">
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle color theme">
-            <I.Contrast className="ico" />
-          </button>
           <Link className="btn btn-primary" href="/demo">Request a demo</Link>
           <button
             className="nav-hamburger"

@@ -221,8 +221,8 @@
   transform: translateX(-50%);
   background: radial-gradient(
     ellipse 50% 55% at 50% 40%,
-    color-mix(in srgb, var(--accent) 10%, transparent),
-    color-mix(in srgb, var(--accent) 4%, transparent) 45%,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    color-mix(in srgb, var(--accent) 3%, transparent) 45%,
     transparent 75%
   );
 }
@@ -306,8 +306,8 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--accent) 30%, var(--text-3)) 18%,
-    color-mix(in srgb, var(--accent) 30%, var(--text-3)) 82%,
+    color-mix(in srgb, var(--accent) 18%, var(--text-3)) 18%,
+    color-mix(in srgb, var(--accent) 18%, var(--text-3)) 82%,
     transparent
   );
 }
@@ -320,8 +320,8 @@
    the ONLY brighter region on its strut. Sized well past the dot itself
    so it fades smoothly rather than reading as a hard-edged circle. */
 .hero-strut-glow {
-  position: absolute; left: 50%; top: 38%;
-  width: 34px; height: 34px;
+  position: absolute; left: 50%;
+  width: 30px; height: 30px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -354,57 +354,62 @@
   --hz: clamp(1200px, 190vw, 2600px);
   position: absolute;
   left: 50%;
-  top: 24%;
+  top: 34%;
   width: var(--hz); height: var(--hz);
   transform: translateX(-50%);
 }
+/* Backlit silhouette, not an illuminated sphere: the side of the planet
+   facing us gets no DIRECT light — this is a black moon with a blue sun
+   rising behind it, not a blue-lit dome. The one exception, physically
+   honest rather than a mistake: a corona this bright would genuinely
+   scatter a whisper of light onto the ground immediately at the seam,
+   the way a real eclipse limb never reads as a perfectly hard cutoff
+   either. That hint is the tiny inset below — a few px, gone almost
+   immediately — never the broad wash earlier passes had. Everything
+   else stays geometrically THE SAME CIRCLE as this body (inset:0,
+   border-radius:50%, identical size), never a flat rectangle laid on
+   top, so the glow can only ever show up within/around this exact
+   curve, at every point along it. */
 .hero-horizon-body {
   position: absolute; inset: 0;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 6%,
-    #0c1626 0%,
-    #070a12 26%,
-    #030407 55%,
-    #020203 100%
-  );
+  background: #000000;
   box-shadow:
-    inset 0 60px 140px -40px color-mix(in srgb, var(--accent) 27%, transparent),
-    inset 0 14px 46px -8px color-mix(in srgb, var(--accent) 21%, transparent),
-    0 -60px 160px -30px color-mix(in srgb, var(--accent) 11%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 11%, transparent);
+    inset 0 6px 14px -4px color-mix(in srgb, var(--accent) 32%, transparent),
+    inset 0 2px 4px -1px color-mix(in srgb, var(--accent) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
 }
+/* The corona — a soft OUTER shadow on the circle's own boundary. A
+   box-shadow on a rounded edge only ever bleeds outward/upward from
+   that curve; it structurally cannot appear inside the shape, so this
+   is glow in the sky next to a black silhouette, never light on it. */
 .hero-horizon-ambient {
-  position: absolute;
-  left: 0; right: 0;
-  top: -110px;
-  height: 260px;
-  background: radial-gradient(
-    ellipse 60% 100% at 50% 100%,
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    transparent 72%
-  );
-  filter: blur(6px);
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 -40px 120px -30px color-mix(in srgb, var(--accent) 30%, transparent);
   animation: hero-ambient-breathe 14s ease-in-out infinite;
 }
-/* Center-weighted limb accent — layered ON TOP of the otherwise-uniform
-   horizon-body glow, narrower and brighter only in the middle third,
-   fading to nothing by the time it reaches the outer edges of the
-   circle's own visible top arc. This is what gives the limb a "brightest
-   at the center, softer toward the sides" falloff instead of one flat
-   band of light running its whole visible width. */
+/* The center-weighted sunrise glow — positioned via `bottom: 100%`,
+   which anchors this element's own BOTTOM edge exactly to the circle's
+   top edge and lets it extend only upward from there (height is small
+   and fixed, never a % of --hz). Every pixel of it sits in the sky;
+   none of it can ever land inside the silhouette. The gradient's own
+   focal point (its bottom-center) sits right on that boundary line and
+   fades upward, so the brightest point reads as "emerging from the
+   edge," with the width containing the falloff toward both sides. */
 .hero-horizon-center {
   position: absolute;
-  left: 50%; top: 0;
-  width: 46%; height: 30%;
+  left: 50%;
+  bottom: 100%;
+  width: min(1100px, 78vw);
+  height: 100px;
   transform: translateX(-50%);
-  border-radius: 50%;
   background: radial-gradient(
-    ellipse 50% 60% at 50% 0%,
-    color-mix(in srgb, var(--accent) 26%, transparent),
-    transparent 75%
+    ellipse 50% 100% at 50% 100%,
+    color-mix(in srgb, var(--accent) 60%, transparent),
+    transparent 78%
   );
-  filter: blur(10px);
+  filter: blur(15px);
 }
 @keyframes hero-ambient-breathe {
   0%, 100% { opacity: 0.6; }
@@ -2155,11 +2160,11 @@ a.foot-social-icon:hover { color: var(--text-1); background: var(--surface-3); }
   .hero-orbit.b { display: none; }
   .hero-orbit.a { top: 24%; }
   .hero-orbit.c { top: 16%; }
-  .hero-horizon { top: 26%; }
+  .hero-horizon { top: 37%; }
   .hero-center-glow { top: 6%; height: 46%; }
   .hero-point:nth-child(n + 5) { display: none; }
   .hero-signal:nth-child(n + 4) { display: none; }
-  .hero-horizon-ambient { top: -80px; height: 190px; }
+  .hero-horizon-center { width: min(680px, 84vw); height: 70px; }
   /* Central content is the whole viewport at this width — struts keep
      to just one quiet marker per side rather than disappearing outright. */
   .hero-strut:nth-child(n + 3) { display: none; }
