@@ -14,7 +14,7 @@
 /* ── Hero ── */
 .sec-hero {
   position: relative;
-  padding: 140px 0 40px;
+  padding: 104px 0 40px;
   overflow: hidden;
 }
 .sec-hero::before {
@@ -53,7 +53,7 @@
 .sec-hero .hero-ctas { margin-top: 32px; justify-content: center; }
 
 /* ── Four pillars ── */
-.sec-pillars-section { padding: 60px 0 120px; }
+.sec-pillars-section { padding: 56px 0 84px; }
 .sec-pillars {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
   opacity: 0; transform: translateY(16px);
@@ -126,7 +126,7 @@
 }
 
 /* ── Audit chain ── */
-.sec-audit { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-audit { padding: 80px 0 88px; background: var(--surface-1); }
 .sec-audit-inner {
   max-width: 680px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -220,7 +220,7 @@
 .sec-audit-footer .ico { flex: none; margin-top: 3px; color: var(--accent); }
 
 /* ── Live enforcement ── */
-.sec-live { padding: 120px 0; }
+.sec-live { padding: 88px 0; }
 .sec-live-inner {
   max-width: 760px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -285,7 +285,7 @@
 .sec-live-end.good strong { color: var(--accent); }
 
 /* ── Identity + compliance ── */
-.sec-identity { padding: 100px 0 140px; background: var(--surface-1); }
+.sec-identity { padding: 80px 0 100px; background: var(--surface-1); }
 .sec-identity-inner {
   max-width: 780px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -406,7 +406,7 @@
 .sec-note strong { color: var(--text-1); }
 
 /* ── Architecture — the two-halves split + how you sign in ── */
-.sec-arch { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-arch { padding: 80px 0 88px; background: var(--surface-1); }
 .sec-arch-inner {
   max-width: 720px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -450,7 +450,7 @@
 .sec-arch-note strong, .sec-note-text strong { color: var(--text-1); }
 
 /* ── Authorization — the capability ladder + the permission-mode matrix ── */
-.sec-authz { padding: 100px 0 120px; }
+.sec-authz { padding: 80px 0 88px; }
 .sec-authz-inner {
   max-width: 760px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -498,7 +498,7 @@
 .sec-matrix-cell.warn { color: var(--warn); font-weight: 600; }
 
 /* ── Sandbox — the boundary that draws itself, and holds even in bypass ── */
-.sec-sandbox { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-sandbox { padding: 80px 0 88px; background: var(--surface-1); }
 .sec-sandbox-inner {
   max-width: 640px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -522,7 +522,7 @@
 .sec-sandbox-caption { display: block; text-align: center; margin-top: 10px; font: 500 11px/1.4 var(--font-ui); color: var(--text-4); }
 
 /* ── Network — transport posture + browser isolation ── */
-.sec-net { padding: 100px 0 120px; }
+.sec-net { padding: 80px 0 88px; }
 .sec-net-inner {
   max-width: 760px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -531,7 +531,7 @@
 .sec-net-inner.shown { opacity: 1; transform: translateY(0); }
 
 /* ── Anomaly detection ── */
-.sec-anomaly { padding: 100px 0 120px; background: var(--surface-1); }
+.sec-anomaly { padding: 80px 0 88px; background: var(--surface-1); }
 .sec-anomaly-inner {
   max-width: 780px; margin: 0 auto;
   opacity: 0; transform: translateY(20px);
@@ -559,7 +559,7 @@
 }
 
 @media (max-width: 640px) {
-  .sec-hero { padding: 110px 0 30px; }
+  .sec-hero { padding: 88px 0 30px; }
   .sec-pillars { grid-template-columns: 1fr; }
   .sec-compliance-track { flex-direction: column; gap: 20px; }
   .sec-compliance-step { border-left: none; padding: 0; }

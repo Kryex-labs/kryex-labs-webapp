@@ -191,6 +191,227 @@
   pointer-events: none;
 }
 
+/* ── Atmospheric / planetary environment (HeroBackground.tsx) ──────────
+   Layered, not one gradient: orbit rings, a sparse point field, and a
+   planetary horizon low in the section. Everything here is either a
+   border/box-shadow on a plain div or a small absolutely-positioned dot
+   — no SVG, no canvas, no particle library, so it costs nothing beyond
+   paint. Motion is opacity/transform only, gated below by
+   prefers-reduced-motion, and the whole layer is dimmed under the
+   light theme rather than given a second design — a deep-space field
+   is inherently a dark-mode concept. ── */
+.hero-bg {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-theme="light"] .hero-bg { opacity: 0.22; filter: saturate(0.7); }
+
+/* Center-weighted atmospheric wash — the environment reads brighter
+   toward the middle of the viewport and fades laterally, rather than
+   sitting at one flat brightness edge-to-edge. Wide ellipse, heavily
+   feathered (the 45% stop is most of the visible falloff) so there's no
+   perceptible boundary, only a gradient. Sits low enough that its
+   brightest point is around the CTA/horizon transition, not directly
+   behind the headline glyphs. */
+.hero-center-glow {
+  position: absolute;
+  left: 50%; top: 8%;
+  width: min(1400px, 92vw); height: 60%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 50% 55% at 50% 40%,
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    color-mix(in srgb, var(--accent) 4%, transparent) 45%,
+    transparent 75%
+  );
+}
+
+/* Large, mostly off-screen rings — sized well past the hero's own height
+   so only their upper arc ever reads (the bottom edge is always clipped
+   by .hero's overflow:hidden, never both edges at once). Positioned by
+   PERCENTAGE of the hero's own total height, not a fixed pixel/bottom
+   offset — the hero's real height varies a lot (the tall interactive
+   demo beneath the headline vs. a short reduced-motion/no-JS render), so
+   a percentage is what keeps these anchored to "just under the copy"
+   instead of drifting down behind the demo on a taller render. */
+.hero-orbit {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transform: translateX(-50%);
+}
+.hero-orbit.a {
+  top: 11%;
+  width: 1700px; height: 1700px; margin-left: -30px;
+  border-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  animation: hero-orbit-drift 22s var(--ease-io) infinite alternate;
+}
+.hero-orbit.b {
+  top: 15%;
+  width: 2300px; height: 2300px; margin-left: 60px;
+  border-color: color-mix(in srgb, var(--accent) 9%, transparent);
+  animation: hero-orbit-drift 28s var(--ease-io) infinite alternate-reverse;
+}
+.hero-orbit.c {
+  top: 7%;
+  width: 1100px; height: 1100px; margin-left: -360px;
+  border-color: color-mix(in srgb, var(--accent) 11%, transparent);
+  animation: hero-orbit-drift 18s var(--ease-io) infinite alternate;
+}
+@keyframes hero-orbit-drift {
+  from { transform: translateX(-50%) translateY(0); }
+  to   { transform: translateX(-50%) translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-orbit { animation: none; } }
+
+.hero-points { position: absolute; inset: 0; }
+.hero-point {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+.hero-signal {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px 1.5px color-mix(in srgb, var(--accent) 65%, transparent);
+  animation: hero-signal-pulse 5s ease-in-out infinite;
+}
+.hero-signal:nth-child(3n) { animation-delay: -1.6s; }
+.hero-signal:nth-child(3n + 1) { animation-delay: -3.2s; }
+@keyframes hero-signal-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-signal { animation: none; opacity: 0.6; } }
+
+/* Peripheral "infrastructure" struts — thin vertical lines suggesting
+   distant technical structure, confined to the far left/right margins
+   so they never run through the centered headline column. Each strut is
+   its own small stacking box (line + optional tick + optional signal)
+   rather than one shared line-drawing primitive, since lengths/opacity/
+   blur all vary per strut by design (see HeroBackground.tsx's own
+   comment on why these are hand-varied, not a generated grid). */
+.hero-struts { position: absolute; inset: 0; }
+.hero-strut { position: absolute; width: 1px; }
+/* Deliberately faint and near-uniform now — the brightness a strut has
+   lives in .hero-strut-glow around its signal point, not in the line
+   itself. A strut with no signal is just this faint thread, nothing
+   more. */
+.hero-strut-line {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--accent) 30%, var(--text-3)) 18%,
+    color-mix(in srgb, var(--accent) 30%, var(--text-3)) 82%,
+    transparent
+  );
+}
+.hero-strut-tick {
+  position: absolute; left: -3px;
+  width: 7px; height: 1px;
+  background: color-mix(in srgb, var(--accent) 45%, var(--text-3));
+}
+/* The localized halo — soft, blurred, centered on the signal point, and
+   the ONLY brighter region on its strut. Sized well past the dot itself
+   so it fades smoothly rather than reading as a hard-edged circle. */
+.hero-strut-glow {
+  position: absolute; left: 50%; top: 38%;
+  width: 34px; height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 26%, transparent),
+    transparent 72%
+  );
+  filter: blur(2px);
+}
+.hero-strut-signal {
+  position: absolute; left: -1.5px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: hero-signal-pulse 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .hero-strut-signal { animation: none; opacity: 0.6; } }
+
+/* The horizon: one big circle, mostly clipped below the hero, plus an
+   ambient bloom straddling its top edge. --hz drives both dimensions so
+   the curvature ratio never changes across breakpoints — a smaller
+   viewport gets a smaller circle, never a flatter one. Anchored by `top`
+   as a percentage of the hero's own height (same reasoning as the orbit
+   rings above) so the visible arc sits just under the headline/CTA copy
+   regardless of how tall the demo beneath it makes the section overall —
+   the circle's own height already guarantees its bottom edge clips well
+   past the hero's actual bottom. */
+.hero-horizon {
+  --hz: clamp(1200px, 190vw, 2600px);
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: var(--hz); height: var(--hz);
+  transform: translateX(-50%);
+}
+.hero-horizon-body {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 6%,
+    #0c1626 0%,
+    #070a12 26%,
+    #030407 55%,
+    #020203 100%
+  );
+  box-shadow:
+    inset 0 60px 140px -40px color-mix(in srgb, var(--accent) 27%, transparent),
+    inset 0 14px 46px -8px color-mix(in srgb, var(--accent) 21%, transparent),
+    0 -60px 160px -30px color-mix(in srgb, var(--accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.hero-horizon-ambient {
+  position: absolute;
+  left: 0; right: 0;
+  top: -110px;
+  height: 260px;
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 100%,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 72%
+  );
+  filter: blur(6px);
+  animation: hero-ambient-breathe 14s ease-in-out infinite;
+}
+/* Center-weighted limb accent — layered ON TOP of the otherwise-uniform
+   horizon-body glow, narrower and brighter only in the middle third,
+   fading to nothing by the time it reaches the outer edges of the
+   circle's own visible top arc. This is what gives the limb a "brightest
+   at the center, softer toward the sides" falloff instead of one flat
+   band of light running its whole visible width. */
+.hero-horizon-center {
+  position: absolute;
+  left: 50%; top: 0;
+  width: 46%; height: 30%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 60% at 50% 0%,
+    color-mix(in srgb, var(--accent) 26%, transparent),
+    transparent 75%
+  );
+  filter: blur(10px);
+}
+@keyframes hero-ambient-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-horizon-ambient { animation: none; } }
+
 .hero-head {
   position: relative;
   max-width: 880px; margin: 0 auto;
@@ -337,7 +558,7 @@ h1 .accent { color: var(--accent); }
 /* Reduced motion, and narrow viewports where scroll-jacking is bad UX
    independent of the motion preference — same content, no pin, no
    depth, no scroll-linking at all. */
-.cr-static { padding: 100px 0; }
+.cr-static { padding: 80px 0; }
 .cr-static-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -391,7 +612,7 @@ h1 .accent { color: var(--accent); }
    mechanics as the architecture section (.arch-inner) for the head,
    the same staggered-card pattern as Enforcement's governed-surfaces
    strip (.enf-surfaces) for the grid. ═══ */
-.cap { padding: 120px 0; }
+.cap { padding: 88px 0; }
 .cap-inner {
   max-width: 800px; margin: 0 auto; text-align: center;
   opacity: 0; transform: translateY(24px);
@@ -465,7 +686,7 @@ h1 .accent { color: var(--accent); }
    the product's actual dark chrome) but caps its own height and scrolls
    internally, since two live-playing sessions side by side must not let
    the page section balloon to fit whichever one runs longer. ═══ */
-.agentwork { padding: 120px 0; }
+.agentwork { padding: 88px 0; }
 .agentwork-inner {
   max-width: 1080px; margin: 0 auto; text-align: center;
   opacity: 0; transform: translateY(24px);
@@ -550,7 +771,7 @@ h1 .accent { color: var(--accent); }
    background (fails WCAG AA's 4.5:1 for normal text) and --text-4 is
    1.98:1 (barely legible). Both read fine on the dark theme, which is why
    this went unnoticed until someone actually toggled to light. ═════════ */
-.enf { padding: 120px 0 40px; }
+.enf { padding: 88px 0 40px; }
 
 .enf-head { max-width: 760px; margin: 0 auto; text-align: center; }
 .enf-head h2 {
@@ -887,7 +1108,7 @@ h1 .accent { color: var(--accent); }
    difference. ═══════════════════════════════════════════════════════ */
 .moment {
   position: relative;
-  padding: 150px 0;
+  padding: 96px 0;
   overflow: hidden;
   text-align: center;
 }
@@ -1059,7 +1280,7 @@ h1 .accent { color: var(--accent); }
    mode switch + animated diagram, not a scroll reveal) and than the
    BYOM orbit (a straight trace, not a ring) — variety per section, not
    the same visual language reused. ═══════════════════════════════════ */
-.dep2 { padding: 140px 0; }
+.dep2 { padding: 92px 0; }
 /* Docs-embed variant — same interactive diagram, none of the full
    marketing section's vertical weight or duplicate headline (the docs
    page's own h1/prose already carries that). */
@@ -1301,7 +1522,7 @@ h1 .accent { color: var(--accent); }
    cards above, one continuous band below, three short connector ticks
    physically drawing the "underneath all of it" claim instead of just
    asserting it in a headline. ═══════════════════════════════════════ */
-.cmp { position: relative; padding: 140px 0; overflow: hidden; }
+.cmp { position: relative; padding: 92px 0; overflow: hidden; }
 
 /* Atmospheric wash behind the scene specifically — same technique as
    .moment-glow (radial gradient, blurred, low opacity), sized and
@@ -1925,6 +2146,29 @@ a.foot-social-icon:hover { color: var(--text-1); background: var(--surface-3); }
   .hero-ctas { flex-direction: column; align-items: stretch; }
   .hero-ctas .btn { width: 100%; }
   .stage { margin-top: 44px; }
+  /* Simplify the atmosphere, not the horizon itself — fewer rings and
+     points, the planetary curve stays large (--hz is vw-driven already).
+     The headline wraps to 3-4 lines at this width, taking up a much
+     bigger share of the hero's total height, so the same top-% that
+     clears the copy on desktop lands mid-headline here — pushed further
+     down to compensate. */
+  .hero-orbit.b { display: none; }
+  .hero-orbit.a { top: 24%; }
+  .hero-orbit.c { top: 16%; }
+  .hero-horizon { top: 26%; }
+  .hero-center-glow { top: 6%; height: 46%; }
+  .hero-point:nth-child(n + 5) { display: none; }
+  .hero-signal:nth-child(n + 4) { display: none; }
+  .hero-horizon-ambient { top: -80px; height: 190px; }
+  /* Central content is the whole viewport at this width — struts keep
+     to just one quiet marker per side rather than disappearing outright. */
+  .hero-strut:nth-child(n + 3) { display: none; }
+}
+
+@media (max-width: 900px) and (min-width: 721px) {
+  /* Tablet: thin the peripheral structures without losing them —
+     the major horizon/orbit geometry is untouched here. */
+  .hero-strut:nth-child(4n) { display: none; }
 }
 
 /* ═══ Ask Assistant — global, shared by every non-home page. Modeled on
@@ -2340,7 +2584,7 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
    language studied live from konghq.com's node-graph diagram (an
    original equivalent, not their implementation — see SystemDiagram.tsx
    for what was actually found there vs. what was built instead). ═══ */
-.arch { padding: 140px 0; }
+.arch { padding: 92px 0; }
 /* Docs-embed variant — see the matching .dep2.compact rule above. */
 .arch.compact { padding: 0; }
 .arch.compact .arch-inner { max-width: 100%; opacity: 1; transform: none; transition: none; }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AgentWindow from "./AgentWindow";
+import HeroBackground from "./HeroBackground";
 import * as I from "./Icons";
 import { useReducedMotion } from "./useReveal";
 
@@ -90,6 +91,7 @@ export default function Hero() {
 
   return (
     <header className="hero" ref={rootRef}>
+      <HeroBackground />
       <div className="wrap">
         <div className="hero-head">
           <span className="eyebrow" ref={eyebrowRef}>
