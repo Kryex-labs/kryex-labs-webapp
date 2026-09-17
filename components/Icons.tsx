@@ -197,6 +197,24 @@ export const Cpu = (p: P) => (
   </S>
 );
 
+export const Info = (p: P) => (
+  <S {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <line x1="12" y1="11" x2="12" y2="16.5" />
+    <line x1="12" y1="7.5" x2="12" y2="7.51" />
+  </S>
+);
+
+export const Building = (p: P) => (
+  <S {...p}>
+    <rect x="5" y="3" width="10" height="18" rx="1" />
+    <line x1="8" y1="7" x2="8" y2="7.01" /><line x1="12" y1="7" x2="12" y2="7.01" />
+    <line x1="8" y1="11" x2="8" y2="11.01" /><line x1="12" y1="11" x2="12" y2="11.01" />
+    <line x1="8" y1="15" x2="8" y2="15.01" /><line x1="12" y1="15" x2="12" y2="15.01" />
+    <path d="M15 9h4v12h-4" />
+  </S>
+);
+
 /* The Kryex mark — the real logo asset (public/kryex-mark.png), not an
    approximation. This used to be a hand-drawn inline SVG standing in
    for it; replaced everywhere it was used (Nav brand mark, the BYOM

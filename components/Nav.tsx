@@ -5,16 +5,11 @@ import Link from "next/link";
 import * as I from "./Icons";
 import MobileNav from "./MobileNav";
 
-/* Pricing had no destination — `/#pricing` pointed at a section that
-   doesn't exist anywhere on the site, so the link was live-looking but
-   dead on every page. `soon` renders it with the same disabled/"Soon"
-   treatment docs.css already uses for not-yet-built pages, instead of
-   a link that silently does nothing. */
 const NAV_LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#deployment", label: "Deployment" },
   { href: "/security", label: "Security" },
-  { href: "/#pricing", label: "Pricing", soon: true },
+  { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
   { href: "/about", label: "About" },
 ];
@@ -45,16 +40,9 @@ export default function Nav() {
         </Link>
 
         <div className="nav-links">
-          {NAV_LINKS.map((l) =>
-            l.soon ? (
-              <span key={l.href} className="nav-link-soon">
-                {l.label}
-                <em className="nav-soon-tag">Soon</em>
-              </span>
-            ) : (
-              <Link key={l.href} href={l.href}>{l.label}</Link>
-            ),
-          )}
+          {NAV_LINKS.map((l) => (
+            <Link key={l.href} href={l.href}>{l.label}</Link>
+          ))}
         </div>
 
         <div className="nav-right">

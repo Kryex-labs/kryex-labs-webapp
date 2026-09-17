@@ -146,7 +146,7 @@ export default function Footer() {
             <ul>
               <li><Link href="/about">About</Link></li>
               <li><Link href="/demo">Contact</Link></li>
-              <li className="foot-soon"><span>Pricing<em className="foot-soon-tag">Soon</em></span></li>
+              <li><Link href="/pricing">Pricing</Link></li>
               <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
               <li className="foot-soon"><span>Blog<em className="foot-soon-tag">Soon</em></span></li>
             </ul>
