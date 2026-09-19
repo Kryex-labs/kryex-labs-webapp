@@ -43,7 +43,9 @@ const STATIC_PAGES: { path: string; label: string }[] = [
   { path: "/#product", label: "Product" },
   { path: "/#deployment", label: "Deployment" },
   { path: "/security", label: "Security" },
+  { path: "/pricing", label: "Pricing" },
   { path: "/about", label: "About" },
+  { path: "/download", label: "Download for Windows" },
   { path: "/demo", label: "Request a Demo" },
 ];
 

@@ -466,10 +466,11 @@ h1 .accent { color: var(--accent); }
 }
 
 .hero-ctas {
-  display: flex; align-items: center; justify-content: center; gap: 12px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px;
   margin-top: 34px;
 }
 .hero-ctas .btn { height: 44px; padding: 0 22px; font-size: 14.5px; }
+.hero-win-ico { width: 16px; height: 16px; flex: none; }
 
 .hero-note {
   margin-top: 18px;
@@ -2156,12 +2157,16 @@ a.foot-social-icon:hover { color: var(--text-1); background: var(--surface-3); }
      The headline wraps to 3-4 lines at this width, taking up a much
      bigger share of the hero's total height, so the same top-% that
      clears the copy on desktop lands mid-headline here — pushed further
-     down to compensate. */
+     down to compensate. The stacked Download button added a row (+56px)
+     to the hero here, so each percentage below is the previously tuned
+     value (24 / 16 / 37 / 6 / 46) scaled by old÷new hero height
+     (1177÷1233) — it keeps every layer at the same pixel position as
+     before instead of letting it slide down with the taller hero. */
   .hero-orbit.b { display: none; }
-  .hero-orbit.a { top: 24%; }
-  .hero-orbit.c { top: 16%; }
-  .hero-horizon { top: 37%; }
-  .hero-center-glow { top: 6%; height: 46%; }
+  .hero-orbit.a { top: 22.9%; }
+  .hero-orbit.c { top: 15.3%; }
+  .hero-horizon { top: 35.3%; }
+  .hero-center-glow { top: 5.7%; height: 43.9%; }
   .hero-point:nth-child(n + 5) { display: none; }
   .hero-signal:nth-child(n + 4) { display: none; }
   .hero-horizon-center { width: min(680px, 84vw); height: 70px; }

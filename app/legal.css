@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX LABS — Legal documents (/legal/eula).
+   Long-form reading layout: one narrow column, generous line height.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.eula { padding: 104px 0 120px; }
+.eula-inner { max-width: 720px; margin: 0 auto; }
+
+.eula-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+}
+.eula-title {
+  margin: 0;
+  font: 600 clamp(24px, 3.4vw, 34px)/1.25 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.eula-inner p.eula-meta {
+  display: flex; flex-direction: column; gap: 4px;
+  margin: 18px 0 0;
+  font-size: 13.5px; color: var(--text-3);
+}
+
+.eula-draft {
+  display: flex; gap: 10px;
+  margin: 24px 0 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--warn-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent);
+}
+.eula-draft .ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--warn); }
+.eula-inner .eula-draft p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-1); }
+
+.eula-inner h2 {
+  margin: 44px 0 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font: 600 14px/1.4 var(--font-ui);
+  letter-spacing: 0.06em;
+  color: var(--text-1);
+}
+.eula-inner p { margin: 0 0 16px; font-size: 15px; line-height: 1.8; color: var(--text-2); }
+
+.eula-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.eula-list li { display: flex; gap: 12px; font-size: 15px; line-height: 1.75; color: var(--text-2); }
+.eula-list-label { flex: none; min-width: 26px; font-family: var(--font-mono); font-size: 13.5px; color: var(--text-3); }
+
+.eula-inner p.eula-back { margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.eula-back a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--accent); }
+.eula-back a:hover { color: var(--accent-hover); }
+.eula-back .ico { width: 14px; height: 14px; }
+
+@media (max-width: 900px) {
+  .eula { padding: 88px 0 96px; }
+}

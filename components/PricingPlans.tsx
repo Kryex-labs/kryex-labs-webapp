@@ -11,7 +11,7 @@ import { useReducedMotion, useReveal } from "./useReveal";
    establishes (RBAC + grants ladder, append-only audit trail, self-hosted/
    air-gapped) — nothing invented here that isn't already true elsewhere
    on the site. "Talk to enterprise" and "Get started" both route to real
-   destinations: the demo/contact form and the getting-started doc,
+   destinations: the demo/contact form and the Windows download page,
    never a dead link. ═══════════════════════════════════════════════════ */
 
 const FREE_FEATURES = [
@@ -59,7 +59,7 @@ export default function PricingPlans() {
               <span className="pricing-price-period">forever</span>
             </div>
 
-            <Link className="btn btn-primary pricing-cta" href="/docs/en/getting-started">
+            <Link className="btn btn-primary pricing-cta" href="/download">
               Get started
             </Link>
 

@@ -197,6 +197,14 @@ export const Cpu = (p: P) => (
   </S>
 );
 
+export const Download = (p: P) => (
+  <S {...p}>
+    <line x1="12" y1="4" x2="12" y2="15" />
+    <polyline points="7.5 10.5 12 15 16.5 10.5" />
+    <line x1="5" y1="19.5" x2="19" y2="19.5" />
+  </S>
+);
+
 export const Info = (p: P) => (
   <S {...p}>
     <circle cx="12" cy="12" r="9" />

@@ -126,6 +126,7 @@ export default function Footer() {
               <li><Link href="/#architecture">Architecture</Link></li>
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
+              <li><Link href="/download">Download for Windows</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>
             </ul>
           </div>
@@ -157,6 +158,7 @@ export default function Footer() {
             <ul>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Service</Link></li>
+              <li><Link href="/legal/eula">License Agreement</Link></li>
               <li className="foot-soon"><span>Security Disclosure<em className="foot-soon-tag">Soon</em></span></li>
             </ul>
           </div>

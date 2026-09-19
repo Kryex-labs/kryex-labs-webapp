@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AgentWindow from "./AgentWindow";
 import HeroBackground from "./HeroBackground";
 import * as I from "./Icons";
+import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
 
 if (typeof window !== "undefined") {
@@ -120,6 +121,10 @@ export default function Hero() {
           <div className="hero-ctas" ref={ctaRef}>
             <Link className="btn btn-primary" href="/demo">Request a demo</Link>
             <a className="btn btn-outline" href="#architecture">Read the architecture</a>
+            <Link className="btn btn-outline" href="/download">
+              <BI.WindowsColor className="hero-win-ico" />
+              Download for Windows
+            </Link>
           </div>
 
           <p className="hero-note" ref={noteRef}>

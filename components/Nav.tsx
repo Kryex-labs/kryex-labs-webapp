@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
   { href: "/about", label: "About" },
+  { href: "/download", label: "Download" },
 ];
 
 export default function Nav() {

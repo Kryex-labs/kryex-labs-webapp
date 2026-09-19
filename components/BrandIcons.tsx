@@ -138,3 +138,16 @@ export const XTwitter = (p: P) => (
 export const YouTube = (p: P) => (
   <B {...p}><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" /></B>
 );
+
+/* The one deliberately multi-colour mark in this file: the four-square
+   Windows logo in its own colours, used on the "Download for Windows"
+   button so it reads as the real platform badge at a glance. Everything
+   above stays monochrome currentColor. */
+export const WindowsColor = ({ className }: P) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" />
+    <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" />
+    <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" />
+    <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" />
+  </svg>
+);

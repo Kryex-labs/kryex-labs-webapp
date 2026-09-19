@@ -58,6 +58,9 @@ function pageMetaForPath(pathname: string): { pageLabel: string; docsPages: Docs
   if (pathname.startsWith("/security")) return { pageLabel: "Security", docsPages: [] };
   if (pathname.startsWith("/about")) return { pageLabel: "About", docsPages: [] };
   if (pathname.startsWith("/demo")) return { pageLabel: "Demo", docsPages: [] };
+  if (pathname.startsWith("/pricing")) return { pageLabel: "Pricing", docsPages: [] };
+  if (pathname.startsWith("/download")) return { pageLabel: "Download", docsPages: [] };
+  if (pathname.startsWith("/legal")) return { pageLabel: "License Agreement", docsPages: [] };
   if (pathname.startsWith("/privacy")) return { pageLabel: "Privacy", docsPages: [] };
   if (pathname.startsWith("/terms")) return { pageLabel: "Terms", docsPages: [] };
   return { pageLabel: "Home", docsPages: [] };
