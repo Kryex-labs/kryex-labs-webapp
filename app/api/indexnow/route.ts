@@ -3,6 +3,15 @@
 //  GET or POST /api/indexnow  (call after every deployment)
 // ─────────────────────────────────────────────────────────────
 
+import { NextRequest } from "next/server";
+import { checkRateLimit, tooManyRequests, windows } from "@/lib/rate-limit";
+
+/* The IndexNow key is public by design — it has to be served at
+   /<key>.txt for Bing to verify ownership — so it is not a secret. What
+   needs protecting is this endpoint: it is unauthenticated and makes the
+   server call IndexNow, so it's limited to a few calls an hour. */
+const RATE_POLICY = { perIp: [windows.perHour(3)], global: windows.perHour(6) };
+
 const KEY      = "5c57f1f525744ec98602400b716dc5bb";
 const HOST     = "www.kryexlabs.com";
 const BASE_URL = "https://www.kryexlabs.com";
@@ -12,6 +21,8 @@ const ALL_URLS = [
   `${BASE_URL}/security`,
   `${BASE_URL}/about`,
   `${BASE_URL}/demo`,
+  `${BASE_URL}/pricing`,
+  `${BASE_URL}/download`,
   `${BASE_URL}/docs/en/getting-started`,
   `${BASE_URL}/docs/en/how-kryex-works`,
   `${BASE_URL}/docs/en/tool-calling`,
@@ -41,8 +52,14 @@ async function submitToIndexNow() {
   }
 
   const text = await res.text();
-  return Response.json({ success: false, status: res.status, error: text }, { status: 500 });
+  return Response.json({ success: false, status: res.status, error: text.slice(0, 200) }, { status: 500 });
 }
 
-export async function GET()  { return submitToIndexNow(); }
-export async function POST() { return submitToIndexNow(); }
+function guarded(req: NextRequest) {
+  const limited = checkRateLimit("indexnow", req, RATE_POLICY);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { success: false, error: "Too many requests" });
+  return submitToIndexNow();
+}
+
+export async function GET(req: NextRequest)  { return guarded(req); }
+export async function POST(req: NextRequest) { return guarded(req); }

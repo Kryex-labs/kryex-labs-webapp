@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError } from "@/lib/safe-log";
 
 /* Demo-request / contact endpoint — real SMTP, not a stub. Ported from
    the Hostinger mailbox already set up for deepak@kryexlabs.com. Fresh
@@ -99,40 +101,72 @@ function buildNotificationHTML(name: string, email: string, company: string, mes
       simple flood, not a guarantee against a determined attacker. Good
       enough for "bot hitting the endpoint in a loop"; a persistent
       attacker needs a real store, which isn't set up on this deploy. */
-const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
-const RATE_LIMIT_MAX = 5;
 const MIN_FILL_TIME_MS = 2500;
-const submissionsByIp = new Map<string, number[]>();
+const RATE_POLICY = { perIp: [{ max: 5, windowMs: 10 * 60_000 }], global: windows.perHour(40) };
+const MAX_BODY_BYTES = 32 * 1024;
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (submissionsByIp.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  recent.push(now);
-  submissionsByIp.set(ip, recent);
-  return recent.length > RATE_LIMIT_MAX;
+/* Every value below ends up inside an HTML email, and the confirmation is
+   sent to whatever address the visitor typed — so unescaped input would
+   let anyone put their own markup and links into a message that arrives
+   from deepak@kryexlabs.com. Everything is escaped before it is placed in
+   a template, and lengths/format are checked first. */
+const LIMITS = { name: 120, email: 254, company: 160, message: 5000 };
+const EMAIL_RE = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") || "unknown";
+function oneLine(value: string): string {
+  let out = "";
+  for (const ch of value) out += ch.charCodeAt(0) < 32 ? " " : ch;
+  return out.replace(/ +/g, " ").trim();
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = clientIp(req);
-    if (isRateLimited(ip)) {
+    const limited = checkRateLimit("contact", req, RATE_POLICY);
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfterSec, { error: "Too many requests. Try again in a few minutes." });
+    }
+
+    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+    if (!parsed.ok) {
       return NextResponse.json(
-        { error: "Too many requests. Try again in a few minutes." },
-        { status: 429 },
+        { error: parsed.status === 413 ? "That message is too large." : "Malformed request." },
+        { status: parsed.status },
       );
     }
+    const { website, loadedAt } = parsed.body;
+    const rawName = typeof parsed.body.name === "string" ? parsed.body.name.trim() : "";
+    const rawEmail = typeof parsed.body.email === "string" ? parsed.body.email.trim() : "";
+    const rawCompany = typeof parsed.body.company === "string" ? parsed.body.company.trim() : "";
+    const rawMessage = typeof parsed.body.message === "string" ? parsed.body.message.trim() : "";
 
-    const { name, email, company, message, website, loadedAt } = await req.json();
-
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+    if (!rawName || !rawEmail || !rawMessage) {
       return NextResponse.json({ error: "Name, email, and message are required." }, { status: 400 });
     }
+    if (
+      rawName.length > LIMITS.name ||
+      rawEmail.length > LIMITS.email ||
+      rawCompany.length > LIMITS.company ||
+      rawMessage.length > LIMITS.message
+    ) {
+      return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
+    }
+    if (!EMAIL_RE.test(rawEmail)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+
+    const name = oneLine(rawName);
+    const email = rawEmail;
+    const company = oneLine(rawCompany);
+    const message = rawMessage;
 
     /* Bot signals — accept the request (so the client's already-shown
        "sent" confirmation stays honest-looking) but never touch SMTP. */
@@ -149,25 +183,25 @@ export async function POST(req: NextRequest) {
         from: '"Kryex Labs" <deepak@kryexlabs.com>',
         to: email,
         subject: "We received your request — Kryex Labs",
-        html: buildConfirmationHTML(name),
+        html: buildConfirmationHTML(escapeHtml(name)),
       }),
       transport.sendMail({
         from: '"Kryex Labs" <deepak@kryexlabs.com>',
         to: "deepak@kryexlabs.com",
         subject: `New demo request from ${name}`,
-        html: buildNotificationHTML(name, email, company || "", message),
+        html: buildNotificationHTML(escapeHtml(name), escapeHtml(email), escapeHtml(company), escapeHtml(message)),
         replyTo: email,
       }),
     ]);
 
     results.forEach((r, i) => {
-      if (r.status === "rejected") console.error(`Email ${i === 0 ? "confirmation" : "notification"} failed:`, r.reason);
+      if (r.status === "rejected") logError(`Email ${i === 0 ? "confirmation" : "notification"} failed:`, r.reason);
     });
 
     transport.close();
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Contact API error:", err);
+    logError("Contact API error:", err);
     return NextResponse.json({ error: "Something went wrong. Email deepak@kryexlabs.com directly." }, { status: 500 });
   }
 }

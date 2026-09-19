@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError } from "@/lib/safe-log";
 
 /* ═══════════════════════════════════════════════════════════════════════
    The site's chat endpoint — streams.
@@ -65,7 +67,15 @@ function ndjson(obj: unknown) {
   return new TextEncoder().encode(JSON.stringify(obj) + "\n");
 }
 
+const RATE_POLICY = { perIp: [windows.perMinute(8), windows.perHour(60)], global: windows.perHour(600) };
+const MAX_BODY_BYTES = 128 * 1024;
+
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit("chat", req, RATE_POLICY);
+  if (!limited.ok) {
+    return tooManyRequests(limited.retryAfterSec, { error: "That's a lot of questions at once — give it a few seconds and try again." });
+  }
+
   const key = process.env.MISTRAL_API_KEY;
   if (!key) {
     return NextResponse.json(
@@ -74,13 +84,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let messages: Msg[];
-  try {
-    const body = await req.json();
-    messages = Array.isArray(body?.messages) ? body.messages : [];
-  } catch {
-    return NextResponse.json({ error: "Malformed request." }, { status: 400 });
+  const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.status === 413 ? "That request is too large." : "Malformed request." }, { status: parsed.status });
   }
+  const messages: Msg[] = Array.isArray(parsed.body.messages) ? (parsed.body.messages as Msg[]) : [];
 
   /* Bound what a public endpoint will forward: last 12 turns, 4k chars each.
      Without this, anyone could push an arbitrarily large body through our key. */
@@ -118,7 +126,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     clearTimeout(timer);
     const aborted = e instanceof Error && e.name === "AbortError";
-    console.error("chat route failed to reach mistral", e);
+    logError("chat route failed to reach mistral", e);
     return NextResponse.json(
       { error: aborted ? "That took too long. Try a shorter question." : "Something went wrong reaching the model." },
       { status: 502 },
@@ -128,7 +136,7 @@ export async function POST(req: NextRequest) {
   if (!upstream.ok || !upstream.body) {
     clearTimeout(timer);
     const detail = await upstream.text().catch(() => "");
-    console.error("mistral error", upstream.status, detail.slice(0, 400));
+    logError("mistral error", `${upstream.status} ${detail}`);
     /* Never surface the provider's raw body — it can echo request details. */
     const msg =
       upstream.status === 429
@@ -176,7 +184,7 @@ export async function POST(req: NextRequest) {
           controller.enqueue(ndjson({ done: true }));
         }
       } catch (e) {
-        console.error("chat stream interrupted", e);
+        logError("chat stream interrupted", e);
         /* Some content already reached the client — finish cleanly with
            what arrived rather than replacing a partial answer with an error. */
         controller.enqueue(

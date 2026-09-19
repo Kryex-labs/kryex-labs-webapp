@@ -116,19 +116,26 @@ export default function DownloadPanel({ release }: { release: ReleaseInfo }) {
               </p>
             </div>
 
-            <div className="dl-card">
-              <h3 className="dl-h3">Verify your download</h3>
-              <p className="dl-card-copy">
-                Compare the installer&apos;s SHA-256 checksum with the value below before you run
-                it. Run the command from the folder you saved the file to, in Command Prompt or
-                PowerShell.
-              </p>
-              <CopyField label="SHA-256" value={release.sha256} />
-              <CopyField
-                label="Windows command"
-                value={`certutil -hashfile ${release.fileName} SHA256`}
-              />
-            </div>
+            <details className="dl-card dl-verify">
+              <summary className="dl-verify-summary">
+                <span className="dl-verify-title">
+                  Verify your download <span className="dl-verify-opt">Optional</span>
+                </span>
+                <I.ChevronDown className="ico dl-verify-chev" />
+              </summary>
+              <div className="dl-verify-body">
+                <p className="dl-card-copy">
+                  Compare the installer&apos;s SHA-256 checksum with the value below before you run
+                  it. Run the command from the folder you saved the file to, in Command Prompt or
+                  PowerShell.
+                </p>
+                <CopyField label="SHA-256" value={release.sha256} />
+                <CopyField
+                  label="Windows command"
+                  value={`certutil -hashfile ${release.fileName} SHA256`}
+                />
+              </div>
+            </details>
 
             <div className="dl-steps">
               {STEPS.map((s, i) => (

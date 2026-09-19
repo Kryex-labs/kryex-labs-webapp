@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findDocPage } from "@/lib/docs-registry";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError } from "@/lib/safe-log";
 
 /* ═══════════════════════════════════════════════════════════════════════
    The per-page "Ask Assistant" endpoint — every non-home route gets one.
@@ -198,7 +200,17 @@ async function streamMistralTurn(
   return toolCallId ? { toolCallId, toolName: toolName ?? CURRENT_PAGE_TOOL, argsJson } : null;
 }
 
+/* Public endpoint that spends the Mistral key: cap each visitor's burst
+   and hourly volume, cap the route as a whole, and bound the body. */
+const RATE_POLICY = { perIp: [windows.perMinute(6), windows.perHour(40)], global: windows.perHour(600) };
+const MAX_BODY_BYTES = 128 * 1024;
+
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit("assistant", req, RATE_POLICY);
+  if (!limited.ok) {
+    return tooManyRequests(limited.retryAfterSec, { error: "You're asking quickly — give it a moment and try again." });
+  }
+
   const key = process.env.MISTRAL_API_KEY;
   if (!key) {
     return NextResponse.json({ error: "The assistant isn't configured on this deployment yet." }, { status: 503 });
@@ -210,7 +222,11 @@ export async function POST(req: NextRequest) {
   let history: Msg[];
   let docsPages: DocsPageRef[];
   try {
-    const body = await req.json();
+    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.status === 413 ? "That request is too large." : "Malformed request." }, { status: parsed.status });
+    }
+    const body = parsed.body as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     question = typeof body?.question === "string" ? body.question.slice(0, 2000) : "";
     pageContent = typeof body?.pageContent === "string" ? body.pageContent.slice(0, 8000) : "";
     pageLabel = typeof body?.pageLabel === "string" ? body.pageLabel.slice(0, 80) : "this page";
@@ -283,7 +299,7 @@ export async function POST(req: NextRequest) {
 
         if (!first.ok || !first.body) {
           const detail = await first.text().catch(() => "");
-          console.error("assistant route: mistral error", first.status, detail.slice(0, 400));
+          logError("assistant route: mistral error", `${first.status} ${detail}`);
           controller.enqueue(ndjson({ error: "The assistant is unreachable right now. Try again in a moment." }));
           return;
         }
@@ -323,7 +339,7 @@ export async function POST(req: NextRequest) {
 
           if (!second.ok || !second.body) {
             const detail = await second.text().catch(() => "");
-            console.error("assistant route: mistral follow-up error", second.status, detail.slice(0, 400));
+            logError("assistant route: mistral follow-up error", `${second.status} ${detail}`);
             controller.enqueue(ndjson({ error: "The assistant is unreachable right now. Try again in a moment." }));
             return;
           }
@@ -341,7 +357,7 @@ export async function POST(req: NextRequest) {
         }
       } catch (e) {
         const aborted = e instanceof Error && e.name === "AbortError";
-        console.error("assistant route failed", e);
+        logError("assistant route failed", e);
         controller.enqueue(
           ndjson({ error: aborted ? "That took too long. Try a shorter question." : "Something went wrong reaching the assistant." }),
         );

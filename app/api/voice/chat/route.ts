@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findDocPage } from "@/lib/docs-registry";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError } from "@/lib/safe-log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -183,7 +185,20 @@ async function callGroqWithRetry(model: string, messages: Record<string, unknown
   }
 }
 
+const RATE_POLICY = { perIp: [windows.perMinute(8), windows.perHour(60)], global: windows.perHour(400) };
+const MAX_BODY_BYTES = 128 * 1024;
+
 export async function POST(req: NextRequest) {
+  /* The voice client speaks whatever `response` comes back, so a limit hit
+     is phrased as something Krix can say aloud. */
+  const limited = checkRateLimit("voice-chat", req, RATE_POLICY);
+  if (!limited.ok) {
+    return tooManyRequests(limited.retryAfterSec, {
+      response: "I'm getting a lot of requests right now — give me a moment and ask again.",
+      navigate: null,
+    });
+  }
+
   const key = process.env.GROQ_API_KEY;
   if (!key) {
     return NextResponse.json({ error: "Voice isn't configured on this deployment yet." }, { status: 503 });
@@ -195,7 +210,11 @@ export async function POST(req: NextRequest) {
   let history: Msg[];
   let docsPages: DocsPageRef[];
   try {
-    const body = await req.json();
+    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.status === 413 ? "That request is too large." : "Malformed request." }, { status: parsed.status });
+    }
+    const body = parsed.body as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     question = typeof body?.question === "string" ? body.question.slice(0, 1000) : "";
     pageContent = typeof body?.pageContent === "string" ? body.pageContent.slice(0, 8000) : "";
     pageLabel = typeof body?.pageLabel === "string" ? body.pageLabel.slice(0, 80) : "this page";
@@ -266,7 +285,7 @@ export async function POST(req: NextRequest) {
     const { speech, navigate } = extractNavigation(rawResponse, docsPages);
     return NextResponse.json({ response: speech, navigate, readPage, readLabel });
   } catch (err) {
-    console.error("voice/chat route failed", err);
+    logError("voice/chat route failed", err);
     return NextResponse.json({ response: "Something went wrong on my end — give it another try.", navigate: null }, { status: 500 });
   }
 }

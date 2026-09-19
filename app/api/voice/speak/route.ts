@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError, logWarn } from "@/lib/safe-log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,17 +52,30 @@ async function elevenLabsTTS(text: string): Promise<ArrayBuffer> {
   return res.arrayBuffer();
 }
 
+/* Krix speaks one sentence per request, so a single voice reply is several
+   calls — the limits are generous per visitor but still bounded. */
+const RATE_POLICY = { perIp: [windows.perMinute(40), windows.perHour(400)], global: windows.perHour(3000) };
+const MAX_BODY_BYTES = 32 * 1024;
+const MAX_TEXT_CHARS = 800;
+
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit("voice-speak", req, RATE_POLICY);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { error: "Too many requests" });
+
   const groqKey = process.env.GROQ_API_KEY;
   if (!groqKey && !process.env.ELEVENLABS_API_KEY) {
     return NextResponse.json({ error: "Voice isn't configured on this deployment yet." }, { status: 503 });
   }
 
   try {
-    const { text } = await req.json();
-    if (!text?.trim()) return NextResponse.json({ error: "No text" }, { status: 400 });
+    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.status === 413 ? "Too large" : "Malformed request" }, { status: parsed.status });
+    }
+    const text = parsed.body.text;
+    if (typeof text !== "string" || !text.trim()) return NextResponse.json({ error: "No text" }, { status: 400 });
 
-    const clean = sanitize(text);
+    const clean = sanitize(text.slice(0, MAX_TEXT_CHARS));
     let audioBuffer: ArrayBuffer | null = null;
     let contentType = "audio/mpeg";
 
@@ -69,7 +84,7 @@ export async function POST(req: NextRequest) {
         audioBuffer = await groqOrpheusTTS(clean);
         contentType = "audio/wav";
       } catch (err) {
-        console.warn("voice/speak: groq TTS failed, trying ElevenLabs", err);
+        logWarn("voice/speak: groq TTS failed, trying ElevenLabs", err);
       }
     }
 
@@ -78,7 +93,7 @@ export async function POST(req: NextRequest) {
         audioBuffer = await elevenLabsTTS(clean);
         contentType = "audio/mpeg";
       } catch (err) {
-        console.error("voice/speak: ElevenLabs also failed", err);
+        logError("voice/speak: ElevenLabs also failed", err);
       }
     }
 
@@ -94,7 +109,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    console.error("voice/speak route failed", err);
+    logError("voice/speak route failed", err);
     return NextResponse.json({ error: "TTS failed" }, { status: 500 });
   }
 }
