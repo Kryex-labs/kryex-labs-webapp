@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import * as I from "./Icons";
 import CopyField from "./CopyField";
 import RevealText from "./RevealText";
@@ -24,6 +25,30 @@ function formatDate(iso: string | null) {
     day: "numeric",
     timeZone: "UTC",
   });
+}
+
+/* Fire-and-forget: tells the server a download was clicked so it can email
+   a notification (see app/api/download-notify). keepalive lets it finish
+   even as the browser starts the download; a failure is silently ignored
+   and can never affect the download itself. Only the version, whether it
+   came from the live API, and where the visitor arrived from are sent —
+   location and browser details are read server-side from request headers. */
+function onDownloadClick(release: ReleaseInfo) {
+  track("download_click", { version: release.version });
+  try {
+    fetch("/api/download-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        version: release.version,
+        source: release.live ? "live" : "fallback",
+        referrer: document.referrer,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* never block the download */
+  }
 }
 
 const STEPS = [
@@ -95,7 +120,12 @@ export default function DownloadPanel({ release }: { release: ReleaseInfo }) {
                 </div>
               </dl>
 
-              <a className="btn btn-primary dl-cta" href={release.downloadUrl} rel="noopener">
+              <a
+                className="btn btn-primary dl-cta"
+                href={release.downloadUrl}
+                rel="noopener"
+                onClick={() => onDownloadClick(release)}
+              >
                 <I.Download className="ico" />
                 Download for Windows
               </a>

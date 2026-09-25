@@ -27,12 +27,16 @@ export type ReleaseInfo = {
   live: boolean;
 };
 
+/* Used only when the GitHub API can't be reached or returns something that
+   fails validation. Keep in sync with the newest release when publishing
+   one (version, date, size, SHA-256 from the release's .sha256.txt) —
+   otherwise this shows an old hash next to a link to the newest file. */
 const FALLBACK: ReleaseInfo = {
-  version: "0.2.1",
-  publishedAt: "2026-09-19T17:23:36Z",
+  version: "0.2.4",
+  publishedAt: "2026-09-25T05:26:29Z",
   sizeMb: 140,
-  sha256: "c1cab4b3156c1dae73a065029070d6593ff06ff65c2f06b5f6ad84deeafebf75",
-  fileName: "Kryex-Code-Setup-0.2.1.exe",
+  sha256: "2086d8633742d1b4c02ba328f55285fde872a26e97fc3fd3e5dd68d25b52dc8c",
+  fileName: "Kryex-Code-Setup-0.2.4.exe",
   downloadUrl: RELEASES_LATEST_URL,
   live: false,
 };

@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             </p>
 
             <h2 id="what-we-collect">2. What we collect</h2>
-            <p>We collect exactly four things, and nothing beyond them:</p>
+            <p>We collect exactly five things, and nothing beyond them:</p>
             <ul>
               <li>
                 <strong>Demo requests.</strong> When you submit the form on the{" "}
@@ -63,9 +63,17 @@ export default function PrivacyPage() {
                 of you as an individual visitor.
               </li>
               <li>
-                <strong>Abuse-prevention data.</strong> When you submit the demo form, your IP
-                address is held in server memory briefly to rate-limit spam, then discarded. It is
-                never written to disk.
+                <strong>Download notifications.</strong> When you click Download on the{" "}
+                <Link href="/download">Download</Link> page, we receive an email notification
+                containing the installer version, the time, your approximate location (country,
+                region and city, derived from your connection by our hosting provider), your
+                browser and operating system, your language, and the page you came from. It does
+                not include your IP address, your name, or your email.
+              </li>
+              <li>
+                <strong>Abuse-prevention data.</strong> When you submit the demo form, use the
+                assistant, or click Download, your IP address is held in server memory briefly to
+                rate-limit abuse, then discarded. It is never written to disk.
               </li>
             </ul>
             <p>
@@ -88,7 +96,8 @@ export default function PrivacyPage() {
               <li>Demo request details are used to respond to you and follow up about Kryex.</li>
               <li>Assistant conversations are used only to generate the answer you asked for.</li>
               <li>Analytics are used in aggregate, to understand which pages are actually useful.</li>
-              <li>Abuse-prevention data is used only to stop automated spam through the demo form.</li>
+              <li>Download notifications are used only to see how many people download Kryex Code, and roughly from where.</li>
+              <li>Abuse-prevention data is used only to stop automated abuse of the demo form, the assistant, and the download button.</li>
             </ul>
 
             <h2 id="who-we-share-with">5. Who we share it with</h2>
@@ -108,7 +117,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Hostinger</strong> — delivers the confirmation and notification emails sent
-                after a demo request.
+                after a demo request, and the download notifications described above.
               </li>
             </ul>
             <p>
@@ -118,8 +127,8 @@ export default function PrivacyPage() {
 
             <h2 id="retention">6. How long we keep it</h2>
             <p>
-              Demo request details live in email, not a database — retained per our normal mailbox
-              practice, not indefinitely by design. AI assistant conversations are not persisted on
+              Demo request details and download notifications live in email, not a database —
+              retained per our normal mailbox practice, not indefinitely by design. AI assistant conversations are not persisted on
               our servers beyond the single request/response that answers your question. Analytics
               are retained in aggregate, per Vercel&apos;s standard window, and were never tied to
               your identity in the first place.

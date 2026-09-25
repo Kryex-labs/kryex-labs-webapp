@@ -1,23 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
 import { logError } from "@/lib/safe-log";
+import { escapeHtml, makeTransporter } from "@/lib/mailer";
 
-/* Demo-request / contact endpoint — real SMTP, not a stub. Ported from
-   the Hostinger mailbox already set up for deepak@kryexlabs.com. Fresh
-   transporter per request (pool:true caused silent failures under
-   Next.js's request model in practice). */
-function makeTransporter() {
-  return nodemailer.createTransport({
-    host: "smtp.hostinger.com",
-    port: 465,
-    secure: true,
-    auth: {
-      user: "deepak@kryexlabs.com",
-      pass: process.env.SMTP_PASSWORD,
-    },
-  });
-}
+/* Demo-request / contact endpoint — real SMTP, not a stub, through the
+   shared mailer in lib/mailer.ts (the Hostinger mailbox for
+   deepak@kryexlabs.com). */
 
 function buildConfirmationHTML(name: string): string {
   return `<!DOCTYPE html>
@@ -112,15 +100,6 @@ const MAX_BODY_BYTES = 32 * 1024;
    a template, and lengths/format are checked first. */
 const LIMITS = { name: 120, email: 254, company: 160, message: 5000 };
 const EMAIL_RE = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function oneLine(value: string): string {
   let out = "";
