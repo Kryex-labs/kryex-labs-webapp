@@ -6,7 +6,7 @@ import DownloadPanel from "@/components/DownloadPanel";
 import AskAssistant from "@/components/AskAssistant";
 import { getLatestRelease } from "@/lib/release";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Download Kryex Code for Windows — Kryex Labs",

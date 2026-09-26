@@ -146,6 +146,21 @@ export default function DownloadPanel({ release }: { release: ReleaseInfo }) {
               </p>
             </div>
 
+            {release.notes && (
+              <div className="dl-card dl-notes">
+                <h3 className="dl-h3">What&apos;s new in v{release.version}</h3>
+                <ul className="dl-notes-list">
+                  {release.notes.bullets.map((b) => (
+                    <li key={b}>
+                      <span className="dl-notes-dot" aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                {release.notes.note && <p className="dl-notes-foot">{release.notes.note}</p>}
+              </div>
+            )}
+
             <details className="dl-card dl-verify">
               <summary className="dl-verify-summary">
                 <span className="dl-verify-title">
