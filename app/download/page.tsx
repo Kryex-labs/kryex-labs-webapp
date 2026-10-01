@@ -28,8 +28,21 @@ async function detectPlatform(): Promise<Platform> {
   return isMac ? "mac" : "windows";
 }
 
-export default async function DownloadPage() {
-  const [releases, initialPlatform] = await Promise.all([getLatestReleases(), detectPlatform()]);
+function isPlatform(value: string | undefined): value is Platform {
+  return value === "windows" || value === "mac";
+}
+
+export default async function DownloadPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ platform?: string }>;
+}) {
+  const [releases, detected, params] = await Promise.all([getLatestReleases(), detectPlatform(), searchParams]);
+  /* An explicit ?platform=mac|windows (from the hero's split-button menu,
+     or any other link elsewhere) wins over the User-Agent guess — a
+     visitor who deliberately picked a platform shouldn't land back on
+     the one their browser happens to imply. */
+  const initialPlatform = isPlatform(params.platform) ? params.platform : detected;
 
   return (
     <>

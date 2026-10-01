@@ -9,6 +9,7 @@ import HeroBackground from "./HeroBackground";
 import * as I from "./Icons";
 import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
+import { useDismiss } from "./useDismiss";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -57,6 +58,18 @@ export default function Hero() {
     const ua = navigator.userAgent;
     if (/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad|iPod/.test(ua)) setHeroPlatform("mac");
   }, []);
+  /* The hero's sole CTA now that Request a demo (always on screen in the
+     sticky nav) and Read the architecture (still reachable from the
+     footer's Architecture link) are gone — download is the real
+     self-serve path for a dev tool, so it gets the primary spot instead
+     of living third in a row. It's a split button, not a plain link: the
+     main half still goes straight to the OS-detected platform in one
+     click, and the chevron opens a tiny menu for the other one (same
+     pattern Linear/Raycast/Zoom use for exactly this problem) —
+     nobody on the "wrong" OS has to notice a mismatched label and go
+     hunting on /download for the real option. */
+  const [platformMenuOpen, setPlatformMenuOpen] = useState(false);
+  const platformMenuRef = useDismiss(platformMenuOpen, () => setPlatformMenuOpen(false));
   const rootRef = useRef<HTMLElement>(null);
   const eyebrowRef = useRef<HTMLSpanElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
@@ -131,16 +144,52 @@ export default function Hero() {
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
-            <Link className="btn btn-primary" href="/demo">Request a demo</Link>
-            <a className="btn btn-outline" href="#architecture">Read the architecture</a>
-            <Link className="btn btn-outline" href="/download">
-              {heroPlatform === "mac" ? (
-                <BI.Apple className="hero-platform-ico" />
-              ) : (
-                <BI.WindowsColor className="hero-platform-ico" />
+            <div className="hero-dl-split hero-dl-split-primary" ref={platformMenuRef}>
+              <Link className="hero-dl-main" href={`/download?platform=${heroPlatform}`}>
+                {heroPlatform === "mac" ? (
+                  <BI.Apple className="hero-platform-ico" />
+                ) : (
+                  <BI.WindowsColor className="hero-platform-ico" />
+                )}
+                Download for {heroPlatform === "mac" ? "Mac" : "Windows"}
+              </Link>
+              <button
+                type="button"
+                className="hero-dl-caret"
+                aria-haspopup="menu"
+                aria-expanded={platformMenuOpen}
+                aria-label="Choose a different platform"
+                onClick={() => setPlatformMenuOpen((v) => !v)}
+              >
+                <I.ChevronDown className="ico" />
+              </button>
+              {platformMenuOpen && (
+                <div className="hero-dl-menu" role="menu">
+                  {(["windows", "mac"] as const).map((p) => (
+                    <Link
+                      key={p}
+                      role="menuitem"
+                      href={`/download?platform=${p}`}
+                      className="hero-dl-menu-item"
+                      onClick={() => setPlatformMenuOpen(false)}
+                    >
+                      {p === "mac" ? <BI.Apple className="hero-platform-ico" /> : <BI.WindowsColor className="hero-platform-ico" />}
+                      {p === "mac" ? "Mac" : "Windows"}
+                      {p === heroPlatform && <span className="hero-dl-menu-tag">Detected</span>}
+                    </Link>
+                  ))}
+                  <Link
+                    role="menuitem"
+                    href="/download"
+                    className="hero-dl-menu-item hero-dl-menu-all"
+                    onClick={() => setPlatformMenuOpen(false)}
+                  >
+                    All downloads &amp; checksums
+                    <I.ArrowRight className="ico" />
+                  </Link>
+                </div>
               )}
-              Download for {heroPlatform === "mac" ? "Mac" : "Windows"}
-            </Link>
+            </div>
           </div>
 
           <p className="hero-note" ref={noteRef}>
