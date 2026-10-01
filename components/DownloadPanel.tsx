@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import * as I from "./Icons";
@@ -11,19 +10,22 @@ import { useReducedMotion, useReveal } from "./useReveal";
 import { RELEASES_REPO_URL, type Platform, type ReleaseInfo } from "@/lib/release";
 
 /* ═══════════════════════════════════════════════════════════════════════
-   The download page body — Windows and Mac side by side as two chips,
-   switching which ReleaseInfo (and which platform-specific copy) the
-   rest of the card shows. Every fact on it comes from the `releases` prop
-   (live from the GitHub API per platform, or that platform's own static
-   fallback in lib/release.ts) — nothing about either installer is
-   hard-coded here beyond the copy that's true regardless of version
-   (not signed/notarized yet, where the file comes from, how to verify it).
+   The download page body — Windows and Mac as two full, self-contained
+   cards side by side, both always visible (same shape as the Pricing
+   page's Free/Enterprise cards: no toggle, no menu, nothing hidden behind
+   a click). Every fact comes from the `releases` prop (live from the
+   GitHub API per platform, or that platform's own static fallback in
+   lib/release.ts) — nothing about either installer is hard-coded here
+   beyond copy that's true regardless of version.
 
-   Deliberately says only what's verifiably true for each platform: no
-   claims about certifications, encryption, or resistance to reverse
-   engineering, and the two platforms never borrow each other's install
-   instructions — Gatekeeper's "unidentified developer" flow is not the
-   same as SmartScreen's "unknown publisher" one. ═══════════════════════ */
+   `detected` (the server's own User-Agent guess, see lib/platform.ts)
+   only decides which card is marked "Recommended for your device" and
+   comes first — it never hides the other one. Deliberately says only
+   what's verifiably true for each platform: no claims about
+   certifications, encryption, or resistance to reverse engineering, and
+   the two platforms never borrow each other's install instructions —
+   Gatekeeper's "unidentified developer" flow is not the same as
+   SmartScreen's "unknown publisher" one. ═══════════════════════════════ */
 
 type PlatformCopy = {
   label: string;
@@ -81,8 +83,6 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
   },
 };
 
-const PLATFORMS: Platform[] = ["windows", "mac"];
-
 function formatDate(iso: string | null) {
   if (!iso) return null;
   return new Date(iso).toLocaleDateString("en-US", {
@@ -119,21 +119,120 @@ function onDownloadClick(release: ReleaseInfo) {
   }
 }
 
+function PlatformCard({
+  release,
+  recommended,
+  index,
+}: {
+  release: ReleaseInfo;
+  recommended: boolean;
+  index: number;
+}) {
+  const copy = PLATFORM_COPY[release.platform];
+  const released = formatDate(release.publishedAt);
+
+  return (
+    <div
+      id={release.platform}
+      className={`dl-card${recommended ? " recommended" : ""}`}
+      style={{ ["--i" as string]: index }}
+    >
+      {recommended && <span className="dl-recommended">Recommended for your device</span>}
+
+      <div className="dl-card-head">
+        <span className="dl-app-ico">
+          <copy.icon className="dl-platform-badge-ico" />
+        </span>
+        <div>
+          <h2>{copy.label}</h2>
+          <span className="dl-card-sub">Kryex Code · Desktop app</span>
+        </div>
+        <span className="dl-version">v{release.version}</span>
+      </div>
+
+      <dl className="dl-meta">
+        <div>
+          <dt>Version</dt>
+          <dd>{release.version}</dd>
+        </div>
+        {released && (
+          <div>
+            <dt>Released</dt>
+            <dd>{released}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Platform</dt>
+          <dd>{copy.metaValue}</dd>
+        </div>
+        <div>
+          <dt>File size</dt>
+          <dd>{release.sizeMb} MB</dd>
+        </div>
+      </dl>
+
+      <a
+        className={`btn dl-cta ${recommended ? "btn-primary" : "btn-outline"}`}
+        href={release.downloadUrl}
+        rel="noopener"
+        onClick={() => onDownloadClick(release)}
+      >
+        <I.Download className="ico" />
+        {copy.ctaLabel}
+      </a>
+      <span className="dl-cta-file">{release.fileName}</span>
+
+      <div className="dl-warn">
+        <I.Alert className="ico" />
+        <p>
+          <strong>{copy.warnTitle}</strong> {copy.warnBody}
+        </p>
+      </div>
+
+      <p className="dl-foot">
+        {copy.metaValue} only — there is no {copy.footOther} build. By installing Kryex Code you
+        agree to the <Link href="/legal/eula">End User License Agreement</Link>.
+      </p>
+
+      <details className="dl-verify">
+        <summary className="dl-verify-summary">
+          <span className="dl-verify-title">
+            Verify your download <span className="dl-verify-opt">Optional</span>
+          </span>
+          <I.ChevronDown className="ico dl-verify-chev" />
+        </summary>
+        <div className="dl-verify-body">
+          <CopyField label="SHA-256" value={release.sha256} />
+          <CopyField label={copy.verifyLabel} value={copy.verifyCommand(release.fileName)} />
+        </div>
+      </details>
+
+      <ol className="dl-steps">
+        {copy.steps.map((s, i) => (
+          <li className="dl-step" key={s.title}>
+            <span className="dl-step-n">{i + 1}</span>
+            <div>
+              <h4>{s.title}</h4>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export default function DownloadPanel({
   releases,
-  initialPlatform,
+  detected,
 }: {
   releases: Record<Platform, ReleaseInfo>;
-  initialPlatform: Platform;
+  detected: Platform;
 }) {
-  const [platform, setPlatform] = useState<Platform>(initialPlatform);
+  const other: Platform = detected === "mac" ? "windows" : "mac";
   const reduced = useReducedMotion();
   const heroReveal = useReveal<HTMLDivElement>(reduced);
   const bodyReveal = useReveal<HTMLDivElement>(reduced, 0.1);
-
-  const release = releases[platform];
-  const copy = PLATFORM_COPY[platform];
-  const released = formatDate(release.publishedAt);
 
   return (
     <>
@@ -141,7 +240,7 @@ export default function DownloadPanel({
         <div className="wrap">
           <div className={`dl-hero-inner ${heroReveal.shown ? "shown" : ""}`} ref={heroReveal.ref}>
             <span className="dl-eyebrow">Download</span>
-            <RevealText as="h1" lines={[`Kryex Code for ${copy.label}.`]} />
+            <RevealText as="h1" lines={["Kryex Code for Windows or Mac."]} />
             <p className="dl-hero-sub">
               Install the desktop app on your own machine. Bring your own model — Kryex doesn&apos;t
               charge for model usage.
@@ -153,125 +252,25 @@ export default function DownloadPanel({
       <section className="dl-body">
         <div className="wrap">
           <div className={`dl-stack ${bodyReveal.shown ? "shown" : ""}`} ref={bodyReveal.ref}>
-            <div className="dl-platform-switch" role="tablist" aria-label="Choose your platform">
-              {PLATFORMS.map((p) => {
-                const c = PLATFORM_COPY[p];
-                const PlatformIcon = c.icon;
-                const active = p === platform;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`dl-platform-chip${active ? " active" : ""}`}
-                    onClick={() => setPlatform(p)}
-                  >
-                    <PlatformIcon className="dl-platform-chip-ico" />
-                    {c.label}
-                  </button>
-                );
-              })}
+            <div className="dl-cards">
+              <PlatformCard release={releases[detected]} recommended index={0} />
+              <PlatformCard release={releases[other]} recommended={false} index={1} />
             </div>
 
-            <div className="dl-card">
-              <div className="dl-card-head">
-                <span className="dl-app-ico">
-                  <I.KryexMark className="dl-app-mark" />
-                </span>
-                <div>
-                  <h2>Kryex Code</h2>
-                  <span className="dl-card-sub">Desktop app · {copy.label} installer</span>
-                </div>
-                <span className="dl-version">v{release.version}</span>
-              </div>
-
-              <dl className="dl-meta">
-                <div>
-                  <dt>Version</dt>
-                  <dd>{release.version}</dd>
-                </div>
-                {released && (
-                  <div>
-                    <dt>Released</dt>
-                    <dd>{released}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>Platform</dt>
-                  <dd>{copy.metaValue}</dd>
-                </div>
-                <div>
-                  <dt>File size</dt>
-                  <dd>{release.sizeMb} MB</dd>
-                </div>
-              </dl>
-
-              <a
-                className="btn btn-primary dl-cta"
-                href={release.downloadUrl}
-                rel="noopener"
-                onClick={() => onDownloadClick(release)}
-              >
-                <I.Download className="ico" />
-                {copy.ctaLabel}
-              </a>
-              <span className="dl-cta-file">{release.fileName}</span>
-
-              <div className="dl-warn">
-                <I.Alert className="ico" />
-                <p>
-                  <strong>{copy.warnTitle}</strong> {copy.warnBody}
-                </p>
-              </div>
-
-              <p className="dl-foot">
-                {copy.metaValue} only — there is no {copy.footOther} build. By installing Kryex Code
-                you agree to the <Link href="/legal/eula">End User License Agreement</Link>.
-              </p>
-            </div>
-
-            {release.notes && (
-              <div className="dl-card dl-notes">
-                <h3 className="dl-h3">What&apos;s new in v{release.version}</h3>
+            {releases[detected].notes && (
+              <div className="dl-notes">
+                <h3 className="dl-h3">What&apos;s new in v{releases[detected].version}</h3>
                 <ul className="dl-notes-list">
-                  {release.notes.bullets.map((b) => (
+                  {releases[detected].notes!.bullets.map((b) => (
                     <li key={b}>
                       <span className="dl-notes-dot" aria-hidden="true" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
-                {release.notes.note && <p className="dl-notes-foot">{release.notes.note}</p>}
+                {releases[detected].notes!.note && <p className="dl-notes-foot">{releases[detected].notes!.note}</p>}
               </div>
             )}
-
-            <details className="dl-card dl-verify" key={platform}>
-              <summary className="dl-verify-summary">
-                <span className="dl-verify-title">
-                  Verify your download <span className="dl-verify-opt">Optional</span>
-                </span>
-                <I.ChevronDown className="ico dl-verify-chev" />
-              </summary>
-              <div className="dl-verify-body">
-                <p className="dl-card-copy">
-                  Compare the installer&apos;s SHA-256 checksum with the value below before you run
-                  it. Run the command from the folder you saved the file to.
-                </p>
-                <CopyField label="SHA-256" value={release.sha256} />
-                <CopyField label={copy.verifyLabel} value={copy.verifyCommand(release.fileName)} />
-              </div>
-            </details>
-
-            <div className="dl-steps">
-              {copy.steps.map((s, i) => (
-                <div className="dl-step" key={s.title}>
-                  <span className="dl-step-n">{i + 1}</span>
-                  <h4>{s.title}</h4>
-                  <p>{s.body}</p>
-                </div>
-              ))}
-            </div>
 
             <p className="dl-help">
               Need help? Email{" "}

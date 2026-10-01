@@ -2,7 +2,11 @@
    KRYEX LABS — Download page (/download).
 
    Own stylesheet, same per-route convention as pricing.css/security.css.
-   Reuses site.css's design tokens — no new visual language.
+   Reuses site.css's design tokens — no new visual language. The two
+   platform cards deliberately mirror pricing.css's Free/Enterprise
+   layout (same grid, same "recommended" badge language) — this page is
+   a choice between two options the same shape as that one, not a
+   different visual system.
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── Hero ── */
@@ -36,53 +40,46 @@
 /* ── Body ── */
 .dl-body { padding: 8px 0 120px; }
 .dl-stack {
-  max-width: 760px; margin: 0 auto;
-  display: flex; flex-direction: column; gap: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 28px;
   opacity: 0; transform: translateY(20px);
   transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
 }
 .dl-stack.shown { opacity: 1; transform: translateY(0); }
 
-/* ── Platform chips (Windows / Mac, side by side) ── */
-.dl-platform-switch {
-  display: flex; gap: 8px;
-  align-self: center;
-  padding: 4px;
-  border-radius: var(--r-pill);
+/* ── Two platform cards, always both visible — no toggle, no menu ── */
+.dl-cards {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  width: 100%; max-width: 1000px;
+}
+.dl-card {
+  position: relative;
+  padding: 28px;
+  border-radius: var(--r-ovl);
   background: var(--surface-1);
   box-shadow: var(--ring);
+  display: flex; flex-direction: column;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  transition-delay: calc(var(--i) * 90ms);
 }
-.dl-platform-chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 38px; padding: 0 18px;
-  border: none; border-radius: var(--r-pill);
-  background: transparent;
-  font: 500 14px/1 var(--font-ui);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
-}
-.dl-platform-chip:hover { color: var(--text-1); }
-.dl-platform-chip.active {
-  background: var(--surface-3);
-  color: var(--text-1);
-  box-shadow: var(--ring-strong);
-}
-.dl-platform-chip-ico { width: 17px; height: 17px; flex: none; }
-.dl-platform-chip:not(.active) .dl-platform-chip-ico { opacity: 0.75; }
-
-.dl-card {
-  padding: 32px;
-  border-radius: var(--r-ovl);
+.dl-stack.shown .dl-card { opacity: 1; transform: translateY(0); }
+.dl-card.recommended {
   background: var(--surface-2);
   box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-pop);
 }
-.dl-card + .dl-card {
-  background: var(--surface-1);
-  box-shadow: var(--ring);
+
+.dl-recommended {
+  position: absolute; top: 24px; right: 24px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-line);
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--accent);
 }
 
-.dl-card-head { display: flex; align-items: center; gap: 14px; }
+.dl-card-head { display: flex; align-items: center; gap: 14px; padding-right: 86px; }
 .dl-app-ico {
   flex: none;
   width: 48px; height: 48px;
@@ -91,70 +88,165 @@
   background: var(--surface-4);
   box-shadow: var(--ring-strong);
 }
-.dl-app-mark { width: 26px; height: 26px; }
+.dl-platform-badge-ico { width: 24px; height: 24px; }
 .dl-card-head h2 {
   margin: 0;
-  font: 600 22px/1.2 var(--font-display);
+  font: 600 20px/1.2 var(--font-display);
   letter-spacing: -0.015em;
   color: var(--text-1);
 }
-.dl-card-sub { display: block; margin-top: 3px; font-size: 13px; color: var(--text-3); }
+.dl-card-sub { display: block; margin-top: 3px; font-size: 12.5px; color: var(--text-3); }
 .dl-version {
   margin-left: auto;
   padding: 4px 10px;
   border-radius: var(--r-pill);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1px var(--accent-line);
+  background: var(--surface-3);
   font: 600 12px/1 var(--font-ui);
-  color: var(--accent);
+  color: var(--text-2);
 }
 
 .dl-meta {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-  margin: 26px 0 26px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin: 22px 0 22px;
 }
 .dl-meta > div {
-  padding: 12px 14px;
+  padding: 11px 13px;
   border-radius: var(--r-in);
   background: var(--surface-1);
   box-shadow: var(--ring);
 }
+.dl-card.recommended .dl-meta > div { background: var(--surface-2); }
 .dl-meta dt {
-  font: 600 10px/1 var(--font-ui);
+  font: 600 9.5px/1 var(--font-ui);
   letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--text-4);
 }
-.dl-meta dd { margin: 7px 0 0; font: 500 13.5px/1.35 var(--font-ui); color: var(--text-1); }
+.dl-meta dd { margin: 6px 0 0; font: 500 13px/1.35 var(--font-ui); color: var(--text-1); }
 
 .dl-nowrap { white-space: nowrap; }
 
-.dl-cta { width: 100%; height: 48px; font-size: 15px; gap: 10px; }
-.dl-cta .ico { width: 17px; height: 17px; stroke-width: 2; }
+.dl-cta { width: 100%; height: 46px; font-size: 14.5px; gap: 9px; }
+.dl-cta .ico { width: 16px; height: 16px; stroke-width: 2; }
 .dl-cta-file {
-  display: block; margin-top: 10px;
+  display: block; margin-top: 9px;
   text-align: center;
-  font: 400 12px/1.4 var(--font-mono);
+  font: 400 11.5px/1.4 var(--font-mono);
   color: var(--text-3);
   overflow-wrap: anywhere;
 }
 
 .dl-warn {
   display: flex; gap: 10px;
-  margin-top: 22px;
-  padding: 14px 16px;
+  margin-top: 20px;
+  padding: 13px 14px;
   border-radius: var(--r-card);
   background: var(--warn-soft);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent);
 }
-.dl-warn .ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--warn); }
-.dl-warn p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-1); }
+.dl-warn .ico { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--warn); }
+.dl-warn p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text-1); }
 .dl-warn strong { font-weight: 600; }
 
-.dl-foot { margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-3); }
+.dl-foot { margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
 .dl-foot a { color: var(--accent); }
 .dl-foot a:hover { color: var(--accent-hover); }
 
-/* ── What's new (from the release's own notes) ── */
+/* ── Verify (nested inside each card, collapsed by default — a native
+   <details>, so it works without JS and is keyboard/screen-reader
+   friendly) ── */
+.dl-verify { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.dl-verify-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.dl-verify-summary::-webkit-details-marker { display: none; }
+.dl-verify-summary:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.dl-verify-title {
+  display: inline-flex; align-items: center; gap: 9px;
+  font: 600 13.5px/1.3 var(--font-ui);
+  color: var(--text-1);
+}
+.dl-verify-opt {
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  font: 600 9px/1 var(--font-ui);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.dl-verify-chev {
+  width: 15px; height: 15px; flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+.dl-verify[open] .dl-verify-chev { transform: rotate(180deg); }
+.dl-verify-body { margin-top: 16px; }
+
+.dl-field + .dl-field { margin-top: 12px; }
+.dl-field-label {
+  display: block; margin-bottom: 6px;
+  font: 600 10px/1 var(--font-ui);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-4);
+}
+.dl-field-row { display: flex; align-items: stretch; gap: 7px; }
+.dl-field-value {
+  flex: 1; min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-in);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  font: 400 11.5px/1.5 var(--font-mono);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.dl-copy {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 12px;
+  border: none; border-radius: var(--r-in);
+  background: var(--surface-1);
+  box-shadow: var(--ring-strong);
+  font: 500 11.5px/1 var(--font-ui);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out);
+}
+.dl-copy:hover { background: var(--surface-3); }
+.dl-copy:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.dl-copy .ico { width: 12px; height: 12px; }
+
+/* ── Steps (a compact vertical list inside each card, not a page-wide
+   3-column grid — there's only half the page width to work with now) ── */
+.dl-steps {
+  list-style: none; margin: 20px 0 0; padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.dl-step { display: flex; gap: 12px; }
+.dl-step-n {
+  flex: none;
+  display: grid; place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font: 600 11px/1 var(--font-ui);
+  color: var(--accent);
+}
+.dl-step h4 { margin: 0 0 3px; font: 600 13px/1.4 var(--font-display); color: var(--text-1); }
+.dl-step p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+
+/* ── What's new (from the release's own notes) — its own card, shared
+   across both platforms since it's one release. ── */
+.dl-notes {
+  width: 100%; max-width: 680px;
+  padding: 28px;
+  border-radius: var(--r-ovl);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
 .dl-h3 {
   margin: 0 0 14px;
   font: 600 18px/1.3 var(--font-display);
@@ -175,100 +267,9 @@
   font-size: 13px; line-height: 1.6; color: var(--text-3);
 }
 
-/* ── Verify (collapsed by default — a native <details>, so it works
-   without JS and is keyboard/screen-reader friendly) ── */
-.dl-card.dl-verify { padding: 0; }
-.dl-verify-summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 20px 28px;
-  border-radius: var(--r-ovl);
-  cursor: pointer;
-  list-style: none;
-}
-.dl-verify-summary::-webkit-details-marker { display: none; }
-.dl-verify-summary:focus-visible { outline: none; box-shadow: var(--ring-focus); }
-.dl-verify-title {
-  display: inline-flex; align-items: center; gap: 10px;
-  font: 600 16px/1.3 var(--font-display);
-  letter-spacing: -0.01em;
-  color: var(--text-1);
-}
-.dl-verify-opt {
-  padding: 3px 8px;
-  border-radius: var(--r-pill);
-  background: var(--surface-3);
-  font: 600 10px/1 var(--font-ui);
-  letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--text-3);
-}
-.dl-verify-chev {
-  width: 16px; height: 16px; flex: none;
-  color: var(--text-3);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-.dl-verify[open] .dl-verify-chev { transform: rotate(180deg); }
-.dl-verify-body { padding: 0 28px 28px; }
-.dl-card-copy { margin: 0 0 20px; font-size: 13.5px; line-height: 1.65; color: var(--text-2); }
-
-.dl-field + .dl-field { margin-top: 14px; }
-.dl-field-label {
-  display: block; margin-bottom: 7px;
-  font: 600 10.5px/1 var(--font-ui);
-  letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--text-4);
-}
-.dl-field-row {
-  display: flex; align-items: stretch; gap: 8px;
-}
-.dl-field-value {
-  flex: 1; min-width: 0;
-  padding: 11px 13px;
-  border-radius: var(--r-in);
-  background: var(--surface-2);
-  box-shadow: var(--ring);
-  font: 400 12.5px/1.5 var(--font-mono);
-  color: var(--text-1);
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-.dl-copy {
-  flex: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 0 14px;
-  border: none; border-radius: var(--r-in);
-  background: var(--surface-2);
-  box-shadow: var(--ring-strong);
-  font: 500 12.5px/1 var(--font-ui);
-  color: var(--text-1);
-  cursor: pointer;
-  transition: background var(--dur-2) var(--ease-out);
-}
-.dl-copy:hover { background: var(--surface-3); }
-.dl-copy:focus-visible { outline: none; box-shadow: var(--ring-focus); }
-.dl-copy .ico { width: 13px; height: 13px; }
-
-/* ── Steps ── */
-.dl-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.dl-step {
-  padding: 20px;
-  border-radius: var(--r-card);
-  background: var(--surface-1);
-  box-shadow: var(--ring);
-}
-.dl-step-n {
-  display: grid; place-items: center;
-  width: 26px; height: 26px; margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  font: 600 12px/1 var(--font-ui);
-  color: var(--accent);
-}
-.dl-step h4 { margin: 0 0 6px; font: 600 14px/1.4 var(--font-display); color: var(--text-1); }
-.dl-step p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-2); }
-
 /* ── Help ── */
 .dl-help {
-  margin: 8px 0 0;
+  max-width: 680px; margin: 0 auto;
   text-align: center;
   font-size: 13.5px; line-height: 1.8;
   color: var(--text-3);
@@ -278,23 +279,21 @@
 .dl-help-sep { margin: 0 10px; color: var(--text-4); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dl-hero-inner, .dl-stack { opacity: 1; transform: none; transition: none; }
+  .dl-hero-inner, .dl-stack, .dl-card { opacity: 1; transform: none; transition: none; }
   .dl-verify-chev { transition: none; }
 }
 
 @media (max-width: 900px) {
   .dl-hero { padding: 88px 0 32px; }
-  .dl-meta { grid-template-columns: 1fr 1fr; }
-  .dl-steps { grid-template-columns: 1fr; }
+  .dl-cards { grid-template-columns: 1fr; max-width: 480px; }
 }
 @media (max-width: 560px) {
-  .dl-card { padding: 24px 20px; }
-  .dl-card.dl-verify { padding: 0; }
-  .dl-verify-summary { padding: 18px 20px; }
-  .dl-verify-body { padding: 0 20px 22px; }
-  .dl-card-head { flex-wrap: wrap; }
+  .dl-card { padding: 22px 20px; }
+  .dl-card-head { padding-right: 0; flex-wrap: wrap; }
+  .dl-recommended { position: static; display: inline-block; margin-bottom: 14px; }
   .dl-field-row { flex-direction: column; }
-  .dl-copy { justify-content: center; height: 38px; }
+  .dl-copy { justify-content: center; height: 36px; }
+  .dl-notes { padding: 22px 20px; }
   .dl-help-sep { display: none; }
   .dl-help a { display: block; }
 }
