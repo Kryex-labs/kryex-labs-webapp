@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -45,6 +45,18 @@ if (typeof window !== "undefined") {
 
 export default function Hero() {
   const reduced = useReducedMotion();
+  /* Always renders "Windows" on first paint (server and client must
+     agree, or React throws a hydration mismatch) and swaps to "Mac" right
+     after mount if the visitor's own browser says so — the same
+     per-visitor default the /download page itself picks, just arrived at
+     client-side here since the hero isn't a server component. Either way
+     the link always goes to /download, which offers both as one-click
+     chips regardless of which one is pre-selected. */
+  const [heroPlatform, setHeroPlatform] = useState<"windows" | "mac">("windows");
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    if (/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad|iPod/.test(ua)) setHeroPlatform("mac");
+  }, []);
   const rootRef = useRef<HTMLElement>(null);
   const eyebrowRef = useRef<HTMLSpanElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
@@ -122,8 +134,12 @@ export default function Hero() {
             <Link className="btn btn-primary" href="/demo">Request a demo</Link>
             <a className="btn btn-outline" href="#architecture">Read the architecture</a>
             <Link className="btn btn-outline" href="/download">
-              <BI.WindowsColor className="hero-win-ico" />
-              Download for Windows
+              {heroPlatform === "mac" ? (
+                <BI.Apple className="hero-platform-ico" />
+              ) : (
+                <BI.WindowsColor className="hero-platform-ico" />
+              )}
+              Download for {heroPlatform === "mac" ? "Mac" : "Windows"}
             </Link>
           </div>
 

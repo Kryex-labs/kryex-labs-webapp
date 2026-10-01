@@ -470,7 +470,7 @@ h1 .accent { color: var(--accent); }
   margin-top: 34px;
 }
 .hero-ctas .btn { height: 44px; padding: 0 22px; font-size: 14.5px; }
-.hero-win-ico { width: 16px; height: 16px; flex: none; }
+.hero-platform-ico { width: 16px; height: 16px; flex: none; }
 
 .hero-note {
   margin-top: 18px;

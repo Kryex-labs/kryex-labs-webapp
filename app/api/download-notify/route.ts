@@ -29,6 +29,7 @@ export const dynamic = "force-dynamic";
 const RATE_POLICY = { perIp: [{ max: 3, windowMs: 10 * 60_000 }], global: windows.perHour(60) };
 const MAX_BODY_BYTES = 2 * 1024;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
+const PLATFORM_LABEL: Record<string, string> = { windows: "Windows", mac: "Mac" };
 
 function describeClient(ua: string): string {
   const os = /Windows NT 10\.0/.test(ua)
@@ -105,6 +106,9 @@ export async function POST(req: NextRequest) {
   const version = typeof parsed.body.version === "string" ? parsed.body.version : "";
   if (!VERSION_RE.test(version)) return NextResponse.json({ ok: false }, { status: 400 });
 
+  const platformKey = typeof parsed.body.platform === "string" ? parsed.body.platform : "";
+  const platformLabel = PLATFORM_LABEL[platformKey] ?? "Unknown platform";
+
   if (!isMailConfigured()) return NextResponse.json({ ok: true, sent: false });
 
   const h = req.headers;
@@ -130,10 +134,11 @@ export async function POST(req: NextRequest) {
       <table width="520" cellpadding="0" cellspacing="0" style="background:#0F1116;border-radius:14px;overflow:hidden;">
         <tr><td style="padding:22px 32px;border-bottom:1px solid #1A1D25;">
           <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#2E90FF;">Download</p>
-          <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#F3F5F9;">Someone clicked Download for Windows</h1>
+          <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#F3F5F9;">Someone clicked Download for ${escapeHtml(platformLabel)}</h1>
         </td></tr>
         <tr><td style="padding:20px 32px 8px;">
           <table width="100%" cellpadding="0" cellspacing="0">
+            ${row("Platform", platformLabel)}
             ${row("Version", `v${version}`)}
             ${row("Time", `${ist} IST · ${now.toISOString()}`)}
             ${row("Location (approx.)", location)}
@@ -154,7 +159,8 @@ export async function POST(req: NextRequest) {
 </html>`;
 
   const text = [
-    "Someone clicked Download for Windows",
+    `Someone clicked Download for ${platformLabel}`,
+    `Platform: ${platformLabel}`,
     `Version: v${version}`,
     `Time: ${ist} IST (${now.toISOString()})`,
     `Location (approx.): ${location ?? "not available"}`,
@@ -170,7 +176,7 @@ export async function POST(req: NextRequest) {
     await transport.sendMail({
       from: MAIL_FROM,
       to: MAIL_ADDRESS,
-      subject: `Kryex Code download — v${version}${country ? ` (${country})` : ""}`,
+      subject: `Kryex Code download (${platformLabel}) — v${version}${country ? ` (${country})` : ""}`,
       html,
       text,
     });

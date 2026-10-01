@@ -126,7 +126,7 @@ export default function Footer() {
               <li><Link href="/#architecture">Architecture</Link></li>
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
-              <li><Link href="/download">Download for Windows</Link></li>
+              <li><Link href="/download">Download</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>
             </ul>
           </div>

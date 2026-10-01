@@ -43,6 +43,34 @@
 }
 .dl-stack.shown { opacity: 1; transform: translateY(0); }
 
+/* ── Platform chips (Windows / Mac, side by side) ── */
+.dl-platform-switch {
+  display: flex; gap: 8px;
+  align-self: center;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.dl-platform-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 18px;
+  border: none; border-radius: var(--r-pill);
+  background: transparent;
+  font: 500 14px/1 var(--font-ui);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.dl-platform-chip:hover { color: var(--text-1); }
+.dl-platform-chip.active {
+  background: var(--surface-3);
+  color: var(--text-1);
+  box-shadow: var(--ring-strong);
+}
+.dl-platform-chip-ico { width: 17px; height: 17px; flex: none; }
+.dl-platform-chip:not(.active) .dl-platform-chip-ico { opacity: 0.75; }
+
 .dl-card {
   padding: 32px;
   border-radius: var(--r-ovl);
