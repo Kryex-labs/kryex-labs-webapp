@@ -1,9 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════════════
    The scripted sessions behind the hero.
 
-   Four workflows, chosen so each one lands a different point about what
+   Six workflows, chosen so each one lands a different point about what
    the agent — and the governance layer underneath it — actually does:
 
+     data      approval and authorization are two different things: a
+               local approval still gets refused server-side against the
+               real grant. The sharpest telling of the whole thesis.
      debug     an action beyond the user's grant is BLOCKED, and the agent
                offers to request the access it's missing. The pitch.
      security  a gated action that the reviewer ALLOWS — governance that
@@ -11,6 +14,10 @@
      intel     read-only work: no gate at all. Nothing to approve, nothing
                in the way.
      feature   end-to-end build, verified in the agent's own browser.
+     plan      Plan Mode itself: the agent proposes a structured plan
+               before touching anything, then executes it once approved —
+               and the gateway holds the agent to its own plan's rule on
+               privilege escalation the instant execution reaches it.
 
    Status lines are the product's rotating "thinking phrase", which lives
    inside .turn-meta as one persistent row — never a second line.
@@ -33,6 +40,18 @@ export type Cell =
     }
   | { k: "md"; text: string }
   | { k: "todo"; done: number; items: string[] }
+  /* Plan Mode's own structured plan — distinct from the lightweight
+     inline `todo` checklist above. Carries no stream rendering of its
+     own (renderCell returns null for it); it only feeds the dedicated
+     Plan dock pane (PlanPane.tsx), the same way `wf.url` only feeds the
+     Browser pane. The compact "Used 1 tool · submit_plan" row visitors
+     see in the stream right before it is an ordinary `tools` cell. */
+  | {
+      k: "plan";
+      title: string;
+      context: string;
+      steps: { title: string; desc: string; action: string; file?: string }[];
+    }
   /* `okNote` replaces the default "ran clean" line once approved — an
      approval that is allowed locally and THEN refused by the gateway must
      not claim it ran. */
@@ -424,8 +443,171 @@ const data: Workflow = {
   ],
 };
 
+/* ── 6 · Plan Mode ─────────────────────────────────────────────────────
+   The one that shows Plan Mode itself, not just governance around a
+   normal run: the agent proposes a structured plan (its own dock pane —
+   see PlanPane.tsx) before touching anything, then executes it once
+   approved. The payoff ties back to the same thesis every other workflow
+   makes: step 3 of the agent's OWN plan is "review privilege escalation"
+   — and when execution reaches the step that would self-grant one, the
+   gateway blocks the agent too. Governance isn't a carve-out for whoever
+   is asking. */
+const plan: Workflow = {
+  id: "plan",
+  category: "Enterprise rollout",
+  short: "Roll out tenant RBAC",
+  prompt:
+    "Design a tenant-scoped RBAC model across every module and roll it out, with an approval workflow for privilege escalation.",
+  term: [
+    { at: 0, line: "ledger-api $ kryex plan submit --id RBAC-2201", tone: "prompt" },
+    { at: 3, line: "plan recorded — 5 steps, 1 requires review", tone: "dim" },
+    { at: 9, line: "ledger-api $ dotnet test tests/Authorization", tone: "prompt" },
+    { at: 10, line: "Passed!  41 passed, 0 failed — 6.8s", tone: "ok" },
+    { at: 11, line: "denied  grant.insufficient — self-escalation blocked", tone: "err" },
+  ],
+  steps: [
+    { status: "Reading the service registry…", ms: 1600, op: { t: "add", cell: {
+      k: "tools", isRunning: true,
+      running: "Mapping permission checks",
+      done: "Read 8 files across 5 modules",
+      count: "11 tool calls · 9.4s",
+      rows: [
+        ["Searched", "[Authorize] usage", "23 hits"],
+        ["Read", "Controllers/ReportsController.cs", "108 lines"],
+        ["Read", "Controllers/ExportsController.cs", "92 lines"],
+      ],
+    } } },
+    { status: "Analyzing dependencies…", ms: 1800, op: { t: "done" } },
+    { status: "Understanding project architecture…", ms: 2200, op: { t: "add", cell: {
+      k: "md",
+      text:
+        "Permission checks are ad hoc today — 5 modules, 5 different implementations, no shared policy store. A tenant-scoped RBAC layer needs one source of truth, plus a migration path each module can adopt independently rather than one risky cutover.",
+    } } },
+    /* The compact chat-stream row ("Used 1 tool · submit_plan") — an
+       ordinary tools cell, already collapsed open so the one row is
+       visible without a click. The structured plan itself is the `plan`
+       cell right after it, which carries no stream rendering of its own. */
+    { status: "Creating the plan…", ms: 2000, op: { t: "add", cell: {
+      k: "tools", isRunning: false, open: true,
+      running: "", done: "Used 1 tool",
+      count: "1 tool call",
+      rows: [["Used", "submit_plan", ""]],
+    } } },
+    { status: "Creating the plan…", ms: 10, op: { t: "add", cell: {
+      k: "plan",
+      title: "Roll out tenant-scoped RBAC",
+      context:
+        "Authorization is currently checked separately in each of the 5 modules, with no shared policy store and no review step for privilege changes. This plan introduces one central RBAC policy store, migrates each module to it behind a feature flag, and routes any role change that grants write or admin access through approval — so escalation is reviewed before it takes effect, not logged after.",
+      steps: [
+        {
+          title: "Add the central policy store",
+          desc: "A single source of truth for every role and scope, shared across all 5 modules.",
+          action: "Create RbacPolicyStore with a per-tenant role table and a cached resolver.",
+          file: "Authorization/RbacPolicyStore.cs",
+        },
+        {
+          title: "Migrate Reports and Exports first",
+          desc: "The two modules already flagged for cross-tenant exposure in the last audit.",
+          action: "Replace their [Authorize] attributes with policy-store lookups behind a feature flag.",
+          file: "Controllers/ReportsController.cs",
+        },
+        {
+          title: "Gate privilege escalation behind approval",
+          desc: "A role change that grants write or admin should be reviewed, not self-granted.",
+          action: "Route any write/admin role request through the existing approvals queue.",
+          file: "Authorization/RoleEscalationPolicy.cs",
+        },
+        {
+          title: "Migrate the remaining 3 modules",
+          desc: "Ledger, Payments, and Notifications, one at a time behind the same flag.",
+          action: "Repeat the Reports migration pattern per module, each with its own rollback switch.",
+          file: "Authorization/ModuleMigrationPlan.cs",
+        },
+        {
+          title: "Verify against real tenant grants",
+          desc: "Confirm no tenant gains or loses access it shouldn't, before removing the old checks.",
+          action: "Run the authorization regression suite against a snapshot of production grants.",
+          file: "tests/Authorization/RbacMigrationTests.cs",
+        },
+      ],
+    } } },
+    { status: "Waiting on you…", ms: 2800, op: { t: "add", cell: {
+      k: "md",
+      text:
+        "I've created the plan for rolling out tenant-scoped RBAC — a central policy store, a module-by-module migration starting with the two modules already flagged for cross-tenant exposure, and an approval step for any write or admin escalation. Comment on any step, or approve it and I'll start with the policy store.",
+    } } },
+    { status: "Awaiting approval…", ms: 3000, op: { t: "add", cell: {
+      k: "approval",
+      tool: "apply_plan",
+      cmd: 'apply_plan(id="RBAC-2201", steps=5)',
+      okNote: "approved · starting with the policy store",
+    } } },
+    { status: "Starting execution…", ms: 2200, op: { t: "approve" } },
+    { status: "Editing source files…", ms: 1600, op: { t: "add", cell: {
+      k: "tools", isRunning: true,
+      running: "Creating RbacPolicyStore.cs",
+      done: "Created RbacPolicyStore.cs +86",
+      count: "3 tool calls · 2.4s",
+      rows: [["Create", "Authorization/RbacPolicyStore.cs", "86 lines"]],
+      diff: [
+        { n: 1, t: "+ public sealed class RbacPolicyStore", k: "add" },
+        { n: 2, t: "+ {", k: "add" },
+        { n: 3, t: "+     private readonly ITenantRoleTable _roles;", k: "add" },
+        { n: 4, t: "+     private readonly IMemoryCache _cache;", k: "add" },
+        { n: 5, t: "+", k: "add" },
+        { n: 6, t: "+     public bool HasScope(TenantId t, UserId u, Scope s) =>", k: "add" },
+        { n: 7, t: "+         _cache.GetOrCreate((t, u), _ => _roles.ResolveScopes(t, u)).Contains(s);", k: "add" },
+      ],
+    } } },
+    { status: "Migrating Reports and Exports…", ms: 1200, op: { t: "done" } },
+    { status: "Migrating Reports and Exports…", ms: 1800, op: { t: "add", cell: {
+      k: "tools", isRunning: true,
+      running: "Editing 2 files",
+      done: "Edited 2 files +22 −14",
+      count: "4 tool calls · 3.1s",
+      rows: [
+        ["Edit", "Controllers/ReportsController.cs", "applied"],
+        ["Edit", "Controllers/ExportsController.cs", "applied"],
+      ],
+      diff: [
+        { o: 27, t: "- [Authorize(Policy = \"ReportsRead\")]", k: "del" },
+        { n: 27, t: "+ [RequireScope(Scope.ReportsRead)]", k: "add" },
+        { o: 28, n: 28, t: "  public async Task<IActionResult> Consolidated(" },
+      ],
+    } } },
+    { status: "Running unit tests…", ms: 2000, op: { t: "done" } },
+    { status: "Verifying the fix…", ms: 2200, op: { t: "add", cell: {
+      k: "md",
+      text:
+        "Policy store is in, both flagged modules are migrated, and the authorization suite passes. Running step 3 next — wiring the escalation policy requires granting it `admin` on the policy store itself, so I'll do that under your plan approval and confirm it's actually enforced before moving on.",
+    } } },
+    /* The payoff: step 3 of the agent's OWN plan was "gate escalation
+       behind approval" — and the gateway holds the agent to that exact
+       rule the instant execution reaches it, with no exception for the
+       plan that proposed it. */
+    { status: "Checking your access…", ms: 3400, op: { t: "add", cell: {
+      k: "blocked",
+      tool: "kryex_rbac__grant_role",
+      conn: "rbac-policy-store",
+      have: "WRITE",
+      need: "ADMIN",
+      reason:
+        "Granting a role at the admin scope requires admin — self-escalation is exactly what step 3 of this plan exists to prevent, so the gateway refuses it here too, for the run that proposed the rule.",
+    } } },
+    { status: "Waiting on you…", ms: 3000, op: { t: "add", cell: {
+      k: "md",
+      text:
+        "The policy store and the first two module migrations are done and tested. Wiring the escalation policy itself needs **admin** on `rbac-policy-store`, which this run doesn't hold — approving the plan isn't the same grant. Want me to request it? The remaining two migrations don't need it and can continue in parallel.",
+    } } },
+    { status: "Requesting access…", ms: 3200, op: { t: "request" } },
+    { status: "Ready for review.", ms: 3600, op: { t: "add", cell: {
+      k: "meta", time: "2m 41s", tokens: "54.8k", note: "2 of 5 modules migrated · 1 step held for review",
+    } } },
+  ],
+};
+
 /* `data` leads — it's the clearest telling of the whole thesis. */
-export const WORKFLOWS: Workflow[] = [data, debug, security, intel, feature];
+export const WORKFLOWS: Workflow[] = [data, debug, security, intel, feature, plan];
 
 /* Reduce the step list down to the cells visible at step `i`. One pure
    function, so "what is on screen" can never disagree with "where are we". */

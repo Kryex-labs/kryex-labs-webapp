@@ -8,6 +8,7 @@ import { ALL_MODELS, DEFAULT_MODEL, MODES, ModeMenu, ModelMenu, modelIcon } from
 import Palette from "./Palette";
 import MemoryPane from "./MemoryPane";
 import ContextPopover from "./ContextPopover";
+import PlanPane from "./PlanPane";
 
 /* ═══════════════════════════════════════════════════════════════════════
    The hero's centerpiece — a working Kryex Code window.
@@ -90,6 +91,13 @@ export default function AgentWindow() {
   const [showTerminal, setShowTerminal] = useState(true);
   const [showBrowser, setShowBrowser] = useState(true);
   const [showMemory, setShowMemory] = useState(false);
+  /* Plan pane — opened automatically the moment the run's `plan` cell
+     exists (see `planCell` below), the same trigger the Browser pane
+     already uses for `wf.url`, not a titlebar toggle like Browser/
+     Terminal since there's nothing to show until the agent actually
+     calls submit_plan. Closeable per run; `start`/`reset` below put it
+     back for the next one. */
+  const [planClosed, setPlanClosed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   /* Below 820px the sidebar leaves normal flow and becomes a drawer —
      closed by default so it doesn't cover the chat on first paint. The
@@ -167,6 +175,7 @@ export default function AgentWindow() {
       setWf(w);
       setStep(-1);
       setTyped(0);
+      setPlanClosed(false);
       if (reduced) {
         setPhase("done");
         setStep(w.steps.length - 1);
@@ -186,6 +195,7 @@ export default function AgentWindow() {
     setChat([]);
     setInput("");
     setPending(false);
+    setPlanClosed(false);
     setIdleGen((n) => n + 1);
     requestAnimationFrame(() => taRef.current?.focus());
   }, [markInteraction]);
@@ -466,6 +476,10 @@ export default function AgentWindow() {
   const status = wf && step >= 0 ? wf.steps[step].status : "";
   const demoRunning = phase === "running" && !live;
   const showPage = !!wf?.url && step >= 2 && !live;
+  /* Opens the moment the run's own plan exists — same "the dock reacts to
+     what's actually happening" rule showPage above already follows for
+     the Browser pane, not a titlebar toggle the visitor has to find. */
+  const planCell = !live ? cells.find((c): c is Extract<Cell, { k: "plan" }> => c.k === "plan") : undefined;
 
   const pct = live ? Math.min(46, chat.length * 4) : wf && step >= 0 ? Math.round(((step + 1) / wf.steps.length) * 46) : 0;
   const tokens = Math.round((pct / 100) * 200);
@@ -618,7 +632,7 @@ export default function AgentWindow() {
                 >
                   <span className="kx-dot kx-dot-done" />
                   <span className="kx-sess-title">{w.short}</span>
-                  <span className="kx-sess-meta num">{["24m", "2h", "5h", "1d", "3d"][n]}</span>
+                  <span className="kx-sess-meta num">{["24m", "2h", "5h", "1d", "3d", "4d"][n]}</span>
                 </button>
               ))}
             </div>
@@ -930,6 +944,7 @@ export default function AgentWindow() {
             </div>
           )}
 
+          {planCell && !planClosed && <PlanPane plan={planCell} onClose={() => setPlanClosed(true)} />}
           {showMemory && <MemoryPane active={showStream} />}
           {showBrowser && <div className="kx-pane kx-pane-browser">
             <div className="kx-pane-head">
@@ -1002,7 +1017,7 @@ export default function AgentWindow() {
             </div>
           </div>}
 
-          {!fileViewer && !showBrowser && !showTerminal && !showMemory && (
+          {!fileViewer && !(planCell && !planClosed) && !showBrowser && !showTerminal && !showMemory && (
             <div className="kx-dock-empty">
               <I.Layers className="ico" />
               <span>Nothing docked. Reopen Browser, Terminal, or Agent memory from the titlebar.</span>
@@ -1211,6 +1226,13 @@ export function renderCell(c: Cell, onOpenFile: (path: string, diff: DiffLine[])
           )}
         </div>
       );
+
+    /* No stream rendering of its own — it only feeds the Plan dock pane
+       (see the `planCell` lookup in AgentWindow, and PlanPane.tsx). The
+       compact "Used 1 tool · submit_plan" row visitors see right before
+       it is an ordinary `tools` cell, same as any other tool call. */
+    case "plan":
+      return null;
   }
 }
 
