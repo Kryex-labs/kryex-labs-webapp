@@ -480,6 +480,13 @@ export default function AgentWindow() {
      what's actually happening" rule showPage above already follows for
      the Browser pane, not a titlebar toggle the visitor has to find. */
   const planCell = !live ? cells.find((c): c is Extract<Cell, { k: "plan" }> => c.k === "plan") : undefined;
+  /* The dock itself disappears — not an empty placeholder — the instant
+     nothing is docked, the same as the real app (prototype/js/
+     prototype.js: `app.classList.toggle('dock-hidden', vis.length === 0)`,
+     which simply display:none's the dock and lets the center column's
+     own flex:1 reclaim the width). .kx-center is already flex:1, so
+     removing <aside> from the layout is the whole fix — no CSS needed. */
+  const dockOpen = !!fileViewer || !!(planCell && !planClosed) || showMemory || showBrowser || showTerminal;
 
   const pct = live ? Math.min(46, chat.length * 4) : wf && step >= 0 ? Math.round(((step + 1) / wf.steps.length) * 46) : 0;
   const tokens = Math.round((pct / 100) * 200);
@@ -857,7 +864,9 @@ export default function AgentWindow() {
           </div>
         </section>
 
-        {/* ── Dock ── */}
+        {/* ── Dock — not rendered at all while nothing is docked, so the
+            center column's own flex:1 reclaims the width immediately. ── */}
+        {dockOpen && (
         <aside className="kx-dock">
           {fileViewer && (
             <div className="kx-pane kx-pane-fileviewer">
@@ -1016,14 +1025,8 @@ export default function AgentWindow() {
               </div>
             </div>
           </div>}
-
-          {!fileViewer && !(planCell && !planClosed) && !showBrowser && !showTerminal && !showMemory && (
-            <div className="kx-dock-empty">
-              <I.Layers className="ico" />
-              <span>Nothing docked. Reopen Browser, Terminal, or Agent memory from the titlebar.</span>
-            </div>
-          )}
         </aside>
+        )}
       </div>
 
       <Palette
