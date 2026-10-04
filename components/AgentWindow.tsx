@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import * as I from "./Icons";
 import { WORKFLOWS, cellsAt, type Cell, type DiffLine, type Workflow } from "./workflows";
 import Markdown from "./Markdown";
-import { ALL_MODELS, DEFAULT_MODEL, MODES, ModeMenu, ModelMenu } from "./Menus";
+import { ALL_MODELS, DEFAULT_MODEL, MODES, ModeMenu, ModelMenu, modelIcon } from "./Menus";
 import Palette from "./Palette";
 import MemoryPane from "./MemoryPane";
 import ContextPopover from "./ContextPopover";
@@ -470,7 +470,9 @@ export default function AgentWindow() {
   const pct = live ? Math.min(46, chat.length * 4) : wf && step >= 0 ? Math.round(((step + 1) / wf.steps.length) * 46) : 0;
   const tokens = Math.round((pct / 100) * 200);
 
-  const modelLabel = ALL_MODELS.find((m) => m.id === model)?.label ?? model;
+  const selectedModel = ALL_MODELS.find((m) => m.id === model);
+  const modelLabel = selectedModel?.label ?? model;
+  const ModelIcon = selectedModel ? modelIcon(selectedModel) : undefined;
   const activeMode = MODES.find((m) => m.id === mode) ?? MODES[0];
   const otherWorkflows = WORKFLOWS.filter((w) => w.id !== wf?.id);
 
@@ -566,11 +568,6 @@ export default function AgentWindow() {
         {/* ── Sidebar ── */}
         <nav className="kx-sidebar">
           <div className="kx-sidebar-top">
-            <div className="kx-seg">
-              <span className={`kx-seg-btn ${live ? "active" : ""}`}><I.Chat className="ico ico-sm" /> Chat</span>
-              <span className={`kx-seg-btn ${!live ? "active" : ""}`}><I.Code className="ico ico-sm" /> Code</span>
-              <span className="kx-seg-btn"><I.Pr className="ico ico-sm" /> PR</span>
-            </div>
             <button
               className="kx-new-session"
               onClick={() => {
@@ -793,6 +790,7 @@ export default function AgentWindow() {
                   aria-haspopup="menu"
                   aria-expanded={menu === "model"}
                 >
+                  {ModelIcon && <ModelIcon className="kx-chip-model-ico" />}
                   <span className="kx-chip-text">{modelLabel}</span> <I.ChevronDown className="ico ico-xs" />
                 </button>
                 <ModelMenu
