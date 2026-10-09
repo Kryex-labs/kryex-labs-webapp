@@ -34,7 +34,6 @@ type PlatformCopy = {
   metaValue: React.ReactNode;
   warnTitle: string;
   warnBody: string;
-  footOther: string;
   verifyLabel: string;
   verifyCommand: (fileName: string) => string;
   steps: { title: string; body: string }[];
@@ -52,7 +51,6 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
     ),
     warnTitle: "Not code-signed yet.",
     warnBody: "If Windows says ‘unknown publisher’, click More info, then Run anyway.",
-    footOther: "macOS or Linux",
     verifyLabel: "Windows command",
     verifyCommand: (fileName) => `certutil -hashfile ${fileName} SHA256`,
     steps: [
@@ -72,7 +70,6 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
     ),
     warnTitle: "Not notarized yet.",
     warnBody: "macOS will say Kryex Code is from an unidentified developer — right-click (or Control-click) the app, choose Open, then confirm Open in the dialog.",
-    footOther: "Windows or Linux",
     verifyLabel: "macOS command (Terminal)",
     verifyCommand: (fileName) => `shasum -a 256 "${fileName}"`,
     steps: [
@@ -190,8 +187,8 @@ function PlatformCard({
       </div>
 
       <p className="dl-foot">
-        {copy.metaValue} only — there is no {copy.footOther} build. By installing Kryex Code you
-        agree to the <Link href="/legal/eula">End User License Agreement</Link>.
+        {copy.metaValue} only — there is no Linux build yet. By installing Kryex Code you agree
+        to the <Link href="/legal/eula">End User License Agreement</Link>.
       </p>
 
       <details className="dl-verify">
