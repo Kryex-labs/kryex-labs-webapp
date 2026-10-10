@@ -109,10 +109,10 @@ export default function MobileNav({
                 </div>
                 {isOpen && (
                   <div className="mobile-nav-sub">
-                    {menu.columns.map((col) => (
-                      <div className="mobile-nav-sub-col" key={col.heading}>
-                        <span className="mobile-nav-sub-heading">{col.heading}</span>
-                        {col.items.map((it) => (
+                    {menu.columns.flatMap((col) => col.groups).map((g) => (
+                      <div className="mobile-nav-sub-col" key={g.heading}>
+                        <span className="mobile-nav-sub-heading">{g.heading}</span>
+                        {g.items.map((it) => (
                           <Link key={it.href} href={it.href} className="mobile-nav-sub-link" onClick={onClose}>
                             {it.label}
                           </Link>

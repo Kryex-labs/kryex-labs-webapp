@@ -74,14 +74,15 @@
 .nav-item-wrap.open .nav-trigger-chev { transform: rotate(180deg); color: var(--text-3); }
 
 .nav-mega {
+  --nav-mega-cols: 2; /* set inline per-menu in NavMegaMenu.tsx, read by both sizing and the grid below */
   position: absolute; top: 100%; left: -16px;
   margin-top: 14px;
-  min-width: 420px;
-  max-width: min(680px, calc(100vw - 32px));
+  min-width: calc(var(--nav-mega-cols) * 190px);
+  max-width: min(calc(var(--nav-mega-cols) * 260px), calc(100vw - 32px));
   background: var(--surface-1);
   border-radius: var(--r-ovl);
   box-shadow: var(--shadow-pop);
-  padding: 20px;
+  padding: 22px 0;
   opacity: 0; transform: translateY(-6px) scale(0.98);
   pointer-events: none;
   transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
@@ -91,12 +92,23 @@
   .nav-mega { transform: none; transition: opacity var(--dur-2) var(--ease-out); }
 }
 
+/* Fixed column count straight off the data, each column divided from the
+   next by a hairline — the multi-group mega-menu look (Claude's own nav
+   uses the same divided-column pattern), not just whitespace between
+   columns. */
 .nav-mega-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 20px 28px;
+  grid-template-columns: repeat(var(--nav-mega-cols), 1fr);
 }
-.nav-mega-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nav-mega-col {
+  display: flex; flex-direction: column; gap: 20px; min-width: 0;
+  padding: 0 24px;
+}
+.nav-mega-col:first-child { padding-left: 22px; }
+.nav-mega-col:last-child { padding-right: 22px; }
+.nav-mega-col:not(:last-child) { border-right: 1px solid var(--line); }
+
+.nav-mega-group { display: flex; flex-direction: column; gap: 2px; }
 .nav-mega-heading {
   font: 600 10.5px/1 var(--font-ui);
   letter-spacing: 0.06em; text-transform: uppercase;
@@ -115,7 +127,7 @@
 
 .nav-mega-footer {
   display: flex; flex-wrap: wrap; gap: 8px 20px;
-  margin-top: 16px; padding-top: 16px;
+  margin-top: 20px; padding: 16px 22px 0;
   border-top: 1px solid var(--line);
 }
 .nav-mega-foot-link {
