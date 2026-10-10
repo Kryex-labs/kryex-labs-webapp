@@ -32,20 +32,11 @@ export default function EulaPage() {
                     return <h1 key={i} className="eula-title">{b.text}</h1>;
                   case "meta":
                     return (
-                      <div key={i}>
-                        <p className="eula-meta">
-                          {b.lines.map((l) => (
-                            <span key={l}>{l}</span>
-                          ))}
-                        </p>
-                        <div className="eula-draft">
-                          <I.Alert className="ico" />
-                          <p>
-                            <strong>Draft.</strong> This agreement has not yet been reviewed by
-                            legal counsel and may change.
-                          </p>
-                        </div>
-                      </div>
+                      <p key={i} className="eula-meta">
+                        {b.lines.map((l) => (
+                          <span key={l}>{l}</span>
+                        ))}
+                      </p>
                     );
                   case "heading":
                     return <h2 key={i}>{b.text}</h2>;

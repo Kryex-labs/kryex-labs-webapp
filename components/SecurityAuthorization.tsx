@@ -38,7 +38,7 @@ export default function SecurityAuthorization() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-authz">
+    <section className="sec-authz" id="authorization">
       <div className="wrap">
         <div className={`sec-authz-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Authorization</span>
@@ -67,6 +67,10 @@ export default function SecurityAuthorization() {
             purely a UX convenience for how much confirmation you want before the agent acts.
             It never affects what the server-side grant allows; the governed-access column below
             is asked every time in every mode, because that check cannot be turned off locally.
+            An admin can also lock which mode a user is allowed to run in, and block specific
+            destructive shell commands outright regardless of mode — including in{" "}
+            <code>bypass</code>, where auto-approval below is subject to that admin policy, not a
+            way around it.
           </p>
 
           <div className="sec-matrix-wrap">
@@ -84,6 +88,17 @@ export default function SecurityAuthorization() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="sec-note">
+            <I.Lock className="ico" style={{ color: "var(--ok, var(--accent))" }} />
+            <p>
+              Shell and destructive-command policy is set by your admin, pushed from the server,
+              signed, and stored at the OS level — default-deny unless explicitly allowed. It
+              applies to Kryex Code&apos;s own terminal, not the user&apos;s machine as a whole: it
+              governs what the agent can run inside the app, not what the user can run themselves
+              outside it.
+            </p>
           </div>
 
           <div className="sec-note">

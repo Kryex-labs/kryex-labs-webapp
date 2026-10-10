@@ -94,7 +94,7 @@ export default function Comparison() {
       <div className="wrap">
         <div className={`cmp-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="cmp-eyebrow">Comparison</span>
-          <RevealText as="h2" lines={["Everyone controls the brain. Nobody but us controls the hand."]} />
+          <RevealText as="h2" lines={["Most tools govern the model call or ask the user to approve. Kryex also checks the grant at execution."]} />
           <p className="cmp-sub">
             Most of what the market calls &ldquo;governance&rdquo; is a tool asking its own user for
             approval. The user is still the one deciding. Kryex checks the grant, not the consent
@@ -212,9 +212,10 @@ export default function Comparison() {
           </p>
 
           <p className="cmp-footnote">
-            Reflects each vendor&apos;s own public docs and 2026 product announcements as of this
-            writing, not aspirational roadmaps on either side. Governance is improving everywhere
-            — the gap is that it stops at each vendor&apos;s own boundary.
+            Reviewed October 2026, based on vendors&apos; public docs. Reflects each vendor&apos;s own
+            public docs and product announcements as of this writing, not aspirational roadmaps on
+            either side. Governance is improving everywhere — the gap is that it stops at each
+            vendor&apos;s own boundary.
           </p>
         </div>
       </div>

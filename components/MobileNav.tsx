@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { useReducedMotion } from "./useReveal";
+import * as I from "./Icons";
+import type { NavMegaMenu as NavMegaMenuT } from "@/lib/nav-data";
 
 type NavLink = { href: string; label: string; soon?: boolean };
 
@@ -13,10 +15,27 @@ type NavLink = { href: string; label: string; soon?: boolean };
    Inert-safe by construction: no CSS rule hides `.mobile-nav-item` by
    default, only the GSAP tween (skipped entirely under reduced motion)
    ever sets opacity — so a reduced-motion visitor sees the full menu
-   immediately, never a stuck-invisible one. */
-export default function MobileNav({ open, onClose, links }: { open: boolean; onClose: () => void; links: NavLink[] }) {
+   immediately, never a stuck-invisible one.
+
+   `menus` (keyed by link label) turns the matching row into an accordion:
+   the label itself still navigates straight to `href`, a separate chevron
+   button expands the real sub-content in place — same underlying content
+   as the desktop mega-menu (lib/nav-data.ts), just stacked for touch
+   instead of laid out in hover columns. */
+export default function MobileNav({
+  open,
+  onClose,
+  links,
+  menus,
+}: {
+  open: boolean;
+  onClose: () => void;
+  links: NavLink[];
+  menus?: Record<string, NavMegaMenuT>;
+}) {
   const panelRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     if (!open || !panelRef.current || reduced) return;
@@ -42,24 +61,77 @@ export default function MobileNav({ open, onClose, links }: { open: boolean; onC
     };
   }, [open, onClose]);
 
+  /* A freshly reopened panel should never remember a previous session's
+     expanded section. */
+  useEffect(() => {
+    if (open) setExpanded(null);
+  }, [open]);
+
   if (!open) return null;
 
   return (
     <div className="mobile-nav-overlay" onClick={onClose}>
       <div className="mobile-nav-panel" ref={panelRef} onClick={(e) => e.stopPropagation()}>
         <nav className="mobile-nav-links">
-          {links.map((l) =>
-            l.soon ? (
-              <span key={l.href} className="mobile-nav-item disabled">
-                {l.label}
-                <em className="nav-soon-tag">Soon</em>
-              </span>
-            ) : (
-              <Link key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
-                {l.label}
-              </Link>
-            ),
-          )}
+          {links.map((l) => {
+            const menu = menus?.[l.label];
+            if (l.soon) {
+              return (
+                <span key={l.href} className="mobile-nav-item disabled">
+                  {l.label}
+                  <em className="nav-soon-tag">Soon</em>
+                </span>
+              );
+            }
+            if (!menu) {
+              return (
+                <Link key={l.href} href={l.href} className="mobile-nav-item" onClick={onClose}>
+                  {l.label}
+                </Link>
+              );
+            }
+            const isOpen = expanded === l.label;
+            return (
+              <div key={l.href} className="mobile-nav-group mobile-nav-item">
+                <div className="mobile-nav-row">
+                  <Link href={l.href} className="mobile-nav-row-label" onClick={onClose}>
+                    {l.label}
+                  </Link>
+                  <button
+                    type="button"
+                    className="mobile-nav-row-toggle"
+                    aria-expanded={isOpen}
+                    aria-label={isOpen ? `Collapse ${l.label}` : `Expand ${l.label}`}
+                    onClick={() => setExpanded(isOpen ? null : l.label)}
+                  >
+                    <I.ChevronDown className={`ico ico-sm ${isOpen ? "flipped" : ""}`} />
+                  </button>
+                </div>
+                {isOpen && (
+                  <div className="mobile-nav-sub">
+                    {menu.columns.map((col) => (
+                      <div className="mobile-nav-sub-col" key={col.heading}>
+                        <span className="mobile-nav-sub-heading">{col.heading}</span>
+                        {col.items.map((it) => (
+                          <Link key={it.href} href={it.href} className="mobile-nav-sub-link" onClick={onClose}>
+                            {it.label}
+                          </Link>
+                        ))}
+                      </div>
+                    ))}
+                    <div className="mobile-nav-sub-footer">
+                      {menu.footer.map((it) => (
+                        <Link key={it.href} href={it.href} className="mobile-nav-sub-link foot" onClick={onClose}>
+                          {it.label}
+                          <I.ArrowRight className="ico ico-xs" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
         <div className="mobile-nav-actions mobile-nav-item">
           <Link className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</Link>

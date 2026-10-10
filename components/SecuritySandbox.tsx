@@ -21,7 +21,7 @@ export default function SecuritySandbox() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-sandbox">
+    <section className="sec-sandbox" id="sandbox">
       <div className="wrap">
         <div className={`sec-sandbox-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Filesystem sandboxing</span>

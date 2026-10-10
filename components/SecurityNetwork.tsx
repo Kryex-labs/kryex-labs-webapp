@@ -25,13 +25,13 @@ export default function SecurityNetwork() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-net">
+    <section className="sec-net" id="network">
       <div className="wrap">
         <div className={`sec-net-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Network &amp; transport</span>
-          <RevealText as="h2" lines={["Every connection to Kryex Cloud is encrypted, and can't be silently redirected."]} />
+          <RevealText as="h2" lines={["Every connection to Kryex Server is encrypted, and can't be silently redirected."]} />
           <p className="sec-sub">
-            All communication with Kryex Cloud goes over HTTPS. The Gateway URL a desktop app is
+            All communication with Kryex Server goes over HTTPS. The Gateway URL a desktop app is
             configured to use explicitly refuses a plaintext <code>http://</code> target for any
             non-loopback host, and an organization can centrally lock that URL via policy so an end
             user can&apos;t silently point their own app at a different server.

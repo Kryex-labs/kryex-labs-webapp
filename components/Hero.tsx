@@ -13,7 +13,7 @@ import type { Platform } from "@/lib/release";
 
 const PLATFORMS: { id: Platform; label: string; icon: (p: { className?: string }) => React.ReactElement }[] = [
   { id: "windows", label: "Windows", icon: BI.WindowsColor },
-  { id: "mac", label: "Mac", icon: BI.Apple },
+  { id: "mac", label: "Mac (early build)", icon: BI.Apple },
 ];
 
 if (typeof window !== "undefined") {
@@ -49,7 +49,7 @@ if (typeof window !== "undefined") {
    fully-visible state — motion is never required to see or understand
    the page (§74). ═══════════════════════════════════════════════════ */
 
-/* Both "Download for Windows" and "Download for Mac" are always visible,
+/* Both "Download for Windows" and "Download for Mac (early build)" are always visible,
    in this fixed order, with their full real labels — a visitor never has
    to click anything to discover the other option exists, on any browser,
    before any JS has run. `detected` only ever adds .btn-primary to

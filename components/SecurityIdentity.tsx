@@ -25,8 +25,8 @@ const IDENTITY = [
   { label: "Okta", Logo: B.Okta, note: "SAML / OIDC" },
 ];
 
-const COMPLIANCE: { label: string; status: "progress" | "planned" }[] = [
-  { label: "SOC 2 Type I", status: "progress" },
+const COMPLIANCE: { label: string; status: "planned" }[] = [
+  { label: "SOC 2 Type I", status: "planned" },
   { label: "ISO 27001", status: "planned" },
   { label: "HIPAA path", status: "planned" },
   { label: "FedRAMP path", status: "planned" },
@@ -37,7 +37,7 @@ export default function SecurityIdentity() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-identity">
+    <section className="sec-identity" id="identity">
       <div className="wrap">
         <div className={`sec-identity-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Enterprise identity</span>
@@ -80,9 +80,7 @@ export default function SecurityIdentity() {
             <div className="sec-compliance-track">
               {COMPLIANCE.map((c, i) => (
                 <div className="sec-compliance-step" key={c.label} style={{ ["--i" as string]: i }}>
-                  <span className={`sec-status ${c.status}`}>
-                    {c.status === "progress" ? "In progress" : "Planned"}
-                  </span>
+                  <span className={`sec-status ${c.status}`}>Planned</span>
                   <span className="sec-compliance-name">{c.label}</span>
                 </div>
               ))}

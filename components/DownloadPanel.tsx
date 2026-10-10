@@ -62,7 +62,7 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
   mac: {
     label: "Mac",
     icon: BI.Apple,
-    ctaLabel: "Download for Mac",
+    ctaLabel: "Download for Mac (early build)",
     metaValue: (
       <>
         <span className="dl-nowrap">Apple Silicon &amp; Intel</span> <span className="dl-nowrap">(universal)</span>

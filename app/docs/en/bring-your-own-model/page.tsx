@@ -96,7 +96,7 @@ export default function BringYourOwnModel() {
         <I.Check className="ico" />
         <p>
           A fully self-hosted, BYOM-only deployment is a first-class, fully supported
-          configuration, not a degraded fallback. Kryex Cloud&apos;s own hosted{" "}
+          configuration, not a degraded fallback. Kryex Server&apos;s own hosted{" "}
           <Link href="/docs/en/model-gateway">Model Gateway</Link> (a curated model pool) is
           additive for teams that want a managed, no-setup option — never mandatory.
         </p>

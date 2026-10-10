@@ -19,7 +19,7 @@ import RevealText from "./RevealText";
    The diagram is deliberately two boxes and one connector, not a bigger
    system map — SystemDiagram.tsx already owns the full three-component
    picture elsewhere on the site; this one exists only to carry the single
-   security-relevant fact: Code asks, Cloud decides, nothing in between.
+   security-relevant fact: Code asks, Server decides, nothing in between.
    ═══════════════════════════════════════════════════════════════════════ */
 
 export default function SecurityArchitecture() {
@@ -27,14 +27,14 @@ export default function SecurityArchitecture() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-arch">
+    <section className="sec-arch" id="architecture">
       <div className="wrap">
         <div className={`sec-arch-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">How it's put together</span>
           <RevealText as="h2" lines={["The desktop app never enforces policy on itself."]} />
           <p className="sec-sub">
             Kryex Code renders what the server already decided — it never makes that decision on
-            its own. Every governed tool call round-trips to Kryex Cloud and is authorized there,
+            its own. Every governed tool call round-trips to Kryex Server and is authorized there,
             against your real, current grants, every single time. Editing the local cache, running
             in the app&apos;s most permissive mode, or calling the API directly with curl doesn&apos;t
             change what the server will allow.
@@ -51,7 +51,7 @@ export default function SecurityArchitecture() {
             </div>
             <div className="sec-arch-box b">
               <I.Shield className="ico" />
-              <h4>Kryex Cloud</h4>
+              <h4>Kryex Server</h4>
               <p>The single, authoritative decision-maker for every governed action.</p>
             </div>
           </div>

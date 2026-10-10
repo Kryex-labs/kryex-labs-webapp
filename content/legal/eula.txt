@@ -75,6 +75,20 @@ for those credentials, for any charges the providers make, and for choosing
 providers appropriate to the data you handle. Kryex does not control third-party
 services and is not responsible for them.
 
+4A. KRYEX-HOSTED MODELS
+
+Kryex also offers a limited set of AI models you can use without configuring
+your own provider credentials (the "Kryex-Hosted Models"), identified as such
+in the Software. For these, Kryex supplies its own credential with a routing
+service, which forwards the request to the underlying model provider — the
+same arrangement as Section 4, except the credential is Kryex's instead of
+yours. Kryex does not receive, retain, or have access to the prompts, files,
+or other content you send to a Kryex-Hosted Model, and has never used any
+such content to train a model. That content is handled solely under the
+privacy practices and terms of the routing service and the underlying model
+provider. You are responsible for not using a Kryex-Hosted Model to send
+content your organization is not permitted to share with those parties.
+
 
 5. YOUR CONTENT AND AI OUTPUT; ACTIONS ON YOUR DEVICE
 

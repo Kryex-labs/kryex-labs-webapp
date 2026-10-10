@@ -26,7 +26,7 @@ export default function LiveEnforcement() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-live">
+    <section className="sec-live" id="live">
       <div className="wrap">
         <div className={`sec-live-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Live, not cached</span>
@@ -35,7 +35,9 @@ export default function LiveEnforcement() {
             A license proves it was valid when issued. It says nothing about whether the
             account has been suspended since. So Kryex never trusts the license alone —
             suspension, quota, and grant state are re-verified on the actual request, every
-            time.
+            time. This live check is how the hosted individual tier works today; in an
+            air-gapped deployment there is no outside call to make, so the license is instead
+            signed and validated entirely by your own Kryex Server — see below.
           </p>
 
           <div className="sec-live-board">
@@ -50,12 +52,18 @@ export default function LiveEnforcement() {
             <LiveRow
               tag="Kryex — live check"
               tagClass="good"
-              detail="Re-reads account status from Kryex Cloud on this exact request."
+              detail="Re-reads account status from Kryex Server on this exact request."
               exposurePct={2}
               exposureClass="good"
               endLabel="one request"
             />
           </div>
+
+          <p className="sec-arch-note" style={{ marginTop: 24 }}>
+            In air-gapped deployments the license is signed and validated by your own Kryex
+            Server, with no call out to Kryex Labs required. Tampering is detected and alerts
+            your org admins.
+          </p>
         </div>
       </div>
     </section>

@@ -11,7 +11,7 @@ import { useReducedMotion, useReveal } from "./useReveal";
    on every page. */
 const PIECES = [
   { label: "Kryex Desktop", sub: "the client", icon: I.Terminal },
-  { label: "Kryex Cloud", sub: "the fulcrum", icon: I.Shield },
+  { label: "Kryex Server", sub: "the fulcrum", icon: I.Shield },
   { label: "Kryex Admin", sub: "the control plane", icon: I.BarChart },
 ];
 

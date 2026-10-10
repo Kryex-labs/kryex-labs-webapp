@@ -211,7 +211,7 @@ export default function Capabilities() {
   }, [skip]);
 
   return (
-    <section className="cap">
+    <section className="cap" id="capabilities">
       <div className="wrap">
         <div className={`cap-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="cap-eyebrow">What Kryex Code actually does</span>

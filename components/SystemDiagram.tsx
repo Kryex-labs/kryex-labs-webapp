@@ -9,7 +9,7 @@ import RevealText from "./RevealText";
 /* ═══════════════════════════════════════════════════════════════════════
    System architecture — real content from product doc §5 "Product
    Architecture at a Glance" (the ASCII box diagram: Kryex Desktop ◄──►
-   Kryex Cloud ◄──► Kryex Admin, Cloud as the fulcrum with the database,
+   Kryex Server ◄──► Kryex Admin, Server as the fulcrum with the database,
    fanning out to the governed connections it enforces).
 
    REVISED (2026-08-11) after direct feedback on the first pass:
@@ -24,22 +24,23 @@ import RevealText from "./RevealText";
       on the Security page's audit cards. Rewritten as one real
       explanatory sentence fragment per hub, sourced from the doc's own
       framing of what each component IS, not a feature list.
-   3. Component naming was a direct question, answered and kept as-is on
-      purpose: these stay "Kryex Desktop / Kryex Cloud / Kryex Admin" —
-      the real product names already used everywhere else on the site
-      (Deployment section, the doc itself). Renaming them here would
-      fragment the site's own vocabulary. The risk in that decision —
-      "Cloud" sitting next to a self-hosted pitch reads wrong for a
-      half-second — is real, but a badge on the Cloud node alone was the
-      WRONG fix: all three components are equally self-hosted, so
-      singling one out would have implied the other two aren't. Fixed
-      instead with `.arch-boundary` — one dashed frame drawn around all
-      three hubs together, showing they share a single self-hosted
-      perimeter rather than asserting it as a property of one node. A
-      text tag on that frame ("Your infrastructure") was tried and cut —
-      the headline, sub-copy, and footnote already say this in words;
-      the frame's job is to say it visually, once, without repeating
-      itself in a fourth place on the same section.
+   3. RENAMED (2026-10-09): the middle component was called "Kryex Cloud"
+      until a copy pass found that name reading as a third-party hosted
+      backend next to an otherwise self-hosted pitch — a buyer skimming
+      past it could reasonably assume it's the one piece NOT running on
+      their own infrastructure, which is exactly backwards. Renamed to
+      "Kryex Server" everywhere on the site; the internal id ("cloud"),
+      the "fulcrum" CSS class, and the icon are unchanged, since none of
+      those are user-visible. The `.arch-boundary` frame drawn around all
+      three hubs together — showing they share one self-hosted perimeter,
+      not a property of one node specifically — stays exactly as it was:
+      the new name removes the half-second misread the frame was already
+      compensating for, but doesn't make the frame redundant, since the
+      frame is still the thing that visually states all three run inside
+      your walls. A text tag on that frame ("Your infrastructure") was
+      tried and cut — the headline, sub-copy, and footnote already say
+      this in words; the frame's job is to say it visually, once, without
+      repeating itself in a fourth place on the same section.
    4. Icons corrected to match what each component actually does: Cloud
       is the enforcement point, so it gets Shield (a guard glyph, not
       the Server/rack icon that read as a database to the eye); Admin is
@@ -82,7 +83,7 @@ const HUBS = [
   {
     id: "cloud",
     icon: I.Shield,
-    title: "Kryex Cloud",
+    title: "Kryex Server",
     role: "THE FULCRUM",
     body: "The only component with a database. Every model call and every tool call is authorized here — nowhere else.",
     left: 450 / 900,
@@ -128,7 +129,7 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
   }, [reduced]);
 
   return (
-    <section className={`arch ${compact ? "compact" : ""}`}>
+    <section className={`arch ${compact ? "compact" : ""}`} id={compact ? undefined : "system-architecture"}>
       <div className={compact ? "" : "wrap"}>
         <div className={`arch-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           {!compact && (
@@ -136,10 +137,10 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
               <span className="arch-eyebrow">System architecture</span>
               <RevealText as="h2" lines={["One system, three parts. Nothing self-hosted is optional."]} />
               <p className="arch-sub">
-                Kryex Cloud is the fulcrum — the only component with a database, the only one that
-                makes an authorization decision, the only one that writes the audit log. Desktop
-                never holds the credential or the decision, by design — it only ever finds out
-                what Cloud decided. That&apos;s what makes the boundary structural, not a setting
+                Kryex Server is the fulcrum — the only component with a database, the only one
+                that makes an authorization decision, the only one that writes the audit log.
+                Desktop never holds the credential or the decision, by design — it only ever
+                finds out what Server decided. That&apos;s what makes the boundary structural, not a setting
                 the agent could be talked past.
               </p>
             </>
@@ -153,12 +154,12 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
                   here runs inside your walls, not only Kryex's own three
                   components. */}
               <rect className="arch-boundary" x="18" y="8" width="864" height="384" rx="20" />
-              {/* Desktop → Cloud, Cloud → Admin */}
+              {/* Desktop → Server, Server → Admin */}
               <path className="arch-rail" d="M 210 90 L 390 90" />
               <path className="arch-flow" d="M 210 90 L 390 90" />
               <path className="arch-rail" d="M 510 90 L 690 90" />
               <path className="arch-flow" d="M 510 90 L 690 90" />
-              {/* Cloud → four governed leaves */}
+              {/* Server → four governed leaves */}
               <path className="arch-rail" d="M 450 130 L 450 200 L 150 200 L 150 300" />
               <path className="arch-flow" d="M 450 130 L 450 200 L 150 200 L 150 300" />
               <path className="arch-rail" d="M 450 130 L 450 200 L 350 200 L 350 300" />

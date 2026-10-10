@@ -116,7 +116,7 @@ export default function AuditChain() {
   const [expanded, setExpanded] = useState<number | null>(null);
 
   return (
-    <section className="sec-audit">
+    <section className="sec-audit" id="audit">
       <div className="wrap">
         <div className={`sec-audit-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">The evidence trail</span>
@@ -188,9 +188,9 @@ export default function AuditChain() {
 
           <p className="sec-audit-footer">
             <I.Lock className="ico ico-xs" />
-            In a self-hosted deployment this table lives in your database. Kryex Labs cannot
-            read it, cannot be subpoenaed for it on your behalf, and has no operational
-            dependency on ever seeing it.
+            In a self-hosted deployment this table lives in your database. Kryex Labs does not
+            store or have access to your audit data, and has no operational dependency on ever
+            seeing it.
           </p>
         </div>
       </div>

@@ -154,6 +154,7 @@
 html {
   background: var(--page);
   scroll-behavior: smooth;
+  scroll-padding-top: 80px; /* clears the 64px sticky nav + a little breathing room, so a #anchor link never lands a section's heading tucked under it */
 }
 
 body {

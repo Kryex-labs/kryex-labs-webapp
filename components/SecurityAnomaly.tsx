@@ -23,7 +23,7 @@ export default function SecurityAnomaly() {
   const reveal = useReveal<HTMLDivElement>(reduced);
 
   return (
-    <section className="sec-anomaly">
+    <section className="sec-anomaly" id="anomaly">
       <div className="wrap">
         <div className={`sec-anomaly-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
           <span className="sec-eyebrow">Anomaly detection</span>

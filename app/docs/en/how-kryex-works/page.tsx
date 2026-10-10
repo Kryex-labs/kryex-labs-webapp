@@ -18,7 +18,7 @@ const COMPONENTS = [
   },
   {
     icon: I.Shield,
-    name: "Kryex Cloud",
+    name: "Kryex Server",
     role: "The fulcrum",
     body: "The backend and policy decision point. Owns identity-to-license exchange, the Model Gateway, the connection registry, the grants engine, and the hash-chained audit log. The only stateful, authoritative piece.",
   },
@@ -32,7 +32,7 @@ const COMPONENTS = [
 
 export const metadata: Metadata = {
   title: "Architecture — Kryex Docs",
-  description: "The Brain and the Hands — how Kryex Desktop, Cloud, and Admin form one continuous chain of custody.",
+  description: "The Brain and the Hands — how Kryex Desktop, Server, and Admin form one continuous chain of custody.",
 };
 
 export default function HowKryexWorks() {
@@ -71,9 +71,9 @@ export default function HowKryexWorks() {
 
       <h2 id="three-components">Three components, one system</h2>
       <p>
-        Kryex Cloud is the fulcrum — the only component with a database, the only one that makes
+        Kryex Server is the fulcrum — the only component with a database, the only one that makes
         an authorization decision, the only one that writes the audit log. Desktop and Admin are
-        both thin by design: neither enforces anything on its own, they only ask Cloud and render
+        both thin by design: neither enforces anything on its own, they only ask Server and render
         what it decides.
       </p>
 
@@ -129,7 +129,7 @@ export default function HowKryexWorks() {
         <I.Lock className="ico" />
         <p>
           In a self-hosted deployment, all three components — desktop clients, the admin console,
-          and the Cloud backend with its database — run inside your own infrastructure. Nothing
+          and the Server backend with its database — run inside your own infrastructure. Nothing
           about the architecture requires Kryex Labs&apos; own servers to be reachable at all.
         </p>
       </div>

@@ -159,7 +159,7 @@ export default function Footer() {
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Service</Link></li>
               <li><Link href="/legal/eula">License Agreement</Link></li>
-              <li className="foot-soon"><span>Security Disclosure<em className="foot-soon-tag">Soon</em></span></li>
+              <li><Link href="/security/disclosure">Security Disclosure</Link></li>
             </ul>
           </div>
         </div>

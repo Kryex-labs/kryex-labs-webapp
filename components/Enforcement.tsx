@@ -34,7 +34,7 @@ type Step = {
 const STEPS: Step[] = [
   { n: 1, label: "Session starts", title: "Session starts", lede: "Manifest resolved for this user, before a single token is generated.", plane: "client" },
   { n: 2, label: "Model proposes", title: "Model proposes", lede: "The LLM emits a tool call — it doesn't know what it's allowed to do.", plane: "client" },
-  { n: 3, label: "Tool Proxy intercepts", title: "Tool Proxy intercepts", lede: "Server-side, unbypassable — the call never reaches the target system directly.", plane: "hands" },
+  { n: 3, label: "Tool Proxy intercepts", title: "Tool Proxy intercepts", lede: "Enforced server-side — the call never reaches the target system directly.", plane: "hands" },
   { n: 4, label: "PDP decides", title: "PDP decides", lede: "One policy engine for every connector, resolved deterministically, with a reason attached.", plane: "policy" },
   { n: 5, label: "Agent explains", title: "Agent explains", lede: "Not a dead end — a path forward the developer can act on.", plane: "client" },
 ];
@@ -172,14 +172,15 @@ export default function Enforcement() {
             as="h2"
             lines={[
               <>The <code>ALTER TABLE</code>. The <code>rm -rf</code>. The prod deploy.</>,
-              "Blocked the same way, every time.",
+              "Resolved through one policy engine, every time.",
             ]}
           />
           <p className="enf-sub">
-            Every tool call Kryex Code makes — SQL, shell, infrastructure, deploy — resolves
-            through <strong>one policy engine</strong> before it runs. Not application logic to
-            trust. Not a wrapper the agent can talk its way around. The same server-side
-            boundary, on every system you connect.
+            Every tool call Kryex Code makes — database, MCP, infrastructure, deploy — resolves
+            through <strong>one policy engine</strong> on the server before it runs. Not
+            application logic to trust, not a wrapper the agent can talk its way around. Shell
+            commands are checked against the same policy engine, against an admin-set, default-deny
+            shell policy.
           </p>
         </div>
 
@@ -254,9 +255,9 @@ export default function Enforcement() {
               Outcome — denied
             </div>
             <p>
-              The write never executes. Credentials live in the vault, the proxy runs
-              server-side — there is nothing on the laptop to bypass, no config to edit, no key
-              to steal. The refusal is data the model can explain, not an opaque error.
+              The write never executes. Credentials live in the vault and the decision is
+              enforced server-side — no config to edit, no key to steal. The refusal is data the
+              model can explain, not an opaque error.
             </p>
           </div>
           <div className="enf-outcome alt">
@@ -371,7 +372,7 @@ function StepVisual({ index, rotIdx }: { index: number; rotIdx: number }) {
     case 2:
       return (
         <div className="enf-card">
-          <div className="enf-card-head">Tool Proxy — server-side, unbypassable</div>
+          <div className="enf-card-head">Tool Proxy — enforced server-side</div>
           <div className="kx-tool-row">
             <div className="kx-trow-head">
               <span className="kx-t-verb">Classify</span>

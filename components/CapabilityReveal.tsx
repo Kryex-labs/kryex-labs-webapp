@@ -52,7 +52,7 @@ const BEATS = [
   },
   {
     h: "It never holds the keys.",
-    s: "The decision to reach a database, an MCP tool, or run a command lives only in Kryex Cloud — never in the agent's own process.",
+    s: "The decision to reach a database, an MCP tool, or run a command lives only in Kryex Server — never in the agent's own process.",
   },
 ];
 
