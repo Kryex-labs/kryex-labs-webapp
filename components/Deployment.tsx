@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as I from "./Icons";
 import { useReducedMotion, useReveal } from "./useReveal";
 import RevealText from "./RevealText";
@@ -94,6 +95,36 @@ export default function Deployment({ compact = false }: { compact?: boolean }) {
                     applies instantly. No per-team policy file to hand-build and keep in sync as
                     the org's hierarchy grows.
                   </span>
+                </div>
+              </div>
+              {/* MCP-specific guarantees — every line maps to shipped behaviour
+                  documented on /docs/en/mcp-connectors. */}
+              <div className="dep2-extra-item dep2-extra-wide">
+                <I.Shield className="ico ico-sm" />
+                <div>
+                  <span className="dep2-extra-k">MCP tools, governed one by one</span>
+                  <ul className="dep2-extra-list">
+                    <li>
+                      <b>Changed tools are pulled automatically.</b> If an MCP tool&apos;s definition
+                      changes, it&apos;s taken out of use until an admin re-approves it.
+                    </li>
+                    <li>
+                      <b>Approval holds the actual call.</b> &ldquo;Requires approval&rdquo; holds
+                      the call itself until an admin approves, then runs exactly that call.
+                    </li>
+                    <li>
+                      <b>Org-wide control per tool.</b> Allowed, Needs approval, or Blocked for
+                      everyone. Destructive tools need approval by default.
+                    </li>
+                    <li>
+                      <b>People connect their own accounts.</b> GitHub, Atlassian and more, as
+                      personal connectors. Every call runs as them; the org decides which tools
+                      are allowed.
+                    </li>
+                  </ul>
+                  <Link className="dep2-extra-link" href="/docs/en/mcp-connectors">
+                    How MCP connectors are secured <I.ArrowRight className="ico ico-xs" />
+                  </Link>
                 </div>
               </div>
             </div>

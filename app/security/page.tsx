@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import SecurityHero from "@/components/SecurityHero";
 import SecurityArchitecture from "@/components/SecurityArchitecture";
 import SecurityAuthorization from "@/components/SecurityAuthorization";
+import SecurityConnectors from "@/components/SecurityConnectors";
 import AuditChain from "@/components/AuditChain";
 import LiveEnforcement from "@/components/LiveEnforcement";
 import SecuritySandbox from "@/components/SecuritySandbox";
@@ -32,6 +33,7 @@ export default function SecurityPage() {
         <SecurityHero />
         <SecurityArchitecture />
         <SecurityAuthorization />
+        <SecurityConnectors />
         <AuditChain />
         <LiveEnforcement />
         <SecuritySandbox />

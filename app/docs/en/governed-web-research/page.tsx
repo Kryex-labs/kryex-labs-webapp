@@ -77,7 +77,7 @@ export default function GovernedWebResearch() {
         title="A regulated customer who can't allow public search scraping shouldn't need a special build"
         problem="Most agent research tools hardcode one search provider. A customer whose compliance posture rules out querying public search engines directly is stuck either accepting the risk or waiting on a custom integration."
         solution="The search step sits behind one small interface, configured per-connection alongside the domain policy. Swapping DuckDuckGo/Google/Bing for a self-hosted SearXNG instance, or a fully custom internal endpoint, is a configuration value on the connection — the rest of the governance (grants, domain policy, audit) doesn't change."
-        example="A regulated bank configures its Web Research connection to point at an internal SearXNG instance already approved by its security team, instead of the built-in DuckDuckGo/Google/Bing option. No code change, no separate build, no waiting on a Kryex release."
+        example="How it works: an organization points its Web Research connection at an internal SearXNG instance its security team has already approved, instead of the built-in DuckDuckGo/Google/Bing option. No code change, no separate build, no waiting on a Kryex release."
         impact="The governance model and the search source are decoupled — an org's compliance posture decides where results come from, without changing how they're authorized, logged, or audited."
       />
 

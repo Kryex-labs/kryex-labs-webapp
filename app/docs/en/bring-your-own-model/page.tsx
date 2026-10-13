@@ -85,10 +85,10 @@ export default function BringYourOwnModel() {
       </p>
 
       <DocsCaseStudy
-        title="A regulated customer needs zero network egress, even for inference"
+        title="When an environment allows zero network egress, even for inference"
         problem="An air-gapped or heavily regulated environment can't send a single packet to an external model provider — but almost every AI coding tool assumes a hosted API is available, making it structurally unusable in that environment no matter how good its policy engine is."
         solution="Ollama and LM Studio require no key at all, and run entirely on the customer's own machine or network with no external authentication by convention — a fully local model, talking to a fully local agent, with zero network egress required for inference."
-        example="A defense contractor running Kryex fully air-gapped points the agent at a local Ollama instance instead of a hosted provider. No model call — and therefore no source code, no prompt, no completion — ever leaves the network boundary, because there's no network path for it to leave on."
+        example="How it works in an air-gapped setup: Kryex is pointed at a local Ollama instance instead of a hosted provider. No model call — and therefore no source code, no prompt, no completion — leaves the network boundary, because there's no network path for it to leave on."
         impact="Full air-gap operation is possible without waiting on a special 'air-gap edition' — it's the same product, configured to a provider that never needed the internet in the first place."
       />
 

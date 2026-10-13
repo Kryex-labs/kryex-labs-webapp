@@ -80,7 +80,7 @@ export default function SecurityHero() {
               reachable at all.
             </p>
             <div className="hero-ctas">
-              <Link className="btn btn-primary" href="/#demo">Request a security review</Link>
+              <Link className="btn btn-primary" href="/demo">Request a security review</Link>
               <Link className="btn btn-outline" href="/#architecture">See it enforced, live</Link>
             </div>
           </div>

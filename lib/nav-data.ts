@@ -67,6 +67,7 @@ export const SECURITY_MENU: NavMegaMenu = {
           items: [
             { label: "How it's put together", href: "/security#architecture" },
             { label: "Authorization", href: "/security#authorization" },
+            { label: "MCP connectors", href: "/security#connectors" },
             { label: "Filesystem sandboxing", href: "/security#sandbox" },
             { label: "Network & transport", href: "/security#network" },
           ],
@@ -105,7 +106,7 @@ export const DOCS_MENU: NavMegaMenu = {
   columns: [
     { groups: [catGroup("getting-started"), catGroup("agent-intelligence")] },
     { groups: [catGroup("architecture"), catGroup("models")] },
-    { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("whats-new"), catGroup("reference")] },
+    { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("connectors"), catGroup("whats-new"), catGroup("reference")] },
   ],
   footer: [
     { label: "All documentation", href: "/docs" },

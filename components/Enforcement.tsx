@@ -57,7 +57,7 @@ const OTHER_ACTIONS = [
 ];
 
 const SURFACES = [
-  { icon: "Database", label: "Databases", ex: "Postgres · MSSQL" },
+  { icon: "Database", label: "Databases", ex: "Postgres · MySQL" },
   { icon: "Server", label: "Infrastructure", ex: "Terraform · cloud" },
   { icon: "Code", label: "Version control", ex: "Git · repos" },
   { icon: "Layers", label: "CI / CD", ex: "pipelines · deploys" },

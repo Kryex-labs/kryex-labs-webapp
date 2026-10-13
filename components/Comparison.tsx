@@ -1,7 +1,6 @@
 "use client";
 
 import * as I from "./Icons";
-import * as B from "./BrandIcons";
 import { useReducedMotion, useReveal } from "./useReveal";
 import RevealText from "./RevealText";
 
@@ -59,29 +58,10 @@ import RevealText from "./RevealText";
    not the headline claim itself.
    ═══════════════════════════════════════════════════════════════════════ */
 
-type Tool = {
-  label: string;
-  Logo: (p: { className?: string }) => React.ReactElement;
-  kind: string;
-  note: string;
-};
-
-const TOOLS: Tool[] = [
-  { label: "Claude Code", Logo: B.Claude, kind: "CLI agent", note: "Permission rules + managed policy — distributed through Anthropic's own channel." },
-  { label: "Codex", Logo: B.OpenAI, kind: "CLI agent", note: "Local permission modes — policy config still ties back to OpenAI's settings." },
-  { label: "GitHub Copilot", Logo: B.GitHub, kind: "IDE / cloud agent", note: "Pre-execution hooks + managed-settings.json — enforced by GitHub's cloud." },
-  { label: "Cursor", Logo: B.Cursor, kind: "IDE / cloud agent", note: "Org admin controls, self-hosted workers — orchestration still runs through Cursor's cloud." },
-  { label: "Cline", Logo: B.Cline, kind: "IDE agent", note: "Enterprise tier adds access controls and audit trails — scoped to Cline sessions." },
-  { label: "OpenCode", Logo: B.OpenCode, kind: "CLI agent", note: "Open-source and local — governance is whatever hook or plugin you wire in yourself." },
-  { label: "AWS Bedrock", Logo: B.AWS, kind: "Cloud gateway", note: "AgentCore Policy evaluates every tool call — for agents built on AWS's own stack." },
-  { label: "Azure AI Foundry", Logo: B.Azure, kind: "Cloud gateway", note: "Agent365 governs the agent estate — Microsoft's control plane, Microsoft's policy language." },
-  { label: "Google Vertex", Logo: B.GoogleGemini, kind: "Cloud gateway", note: "Agent governance inside Vertex — Google's cloud, Google's policy plane." },
-];
-
 const UNIFIED = [
   "Grant-checked, not consent-checked — approval never overrides the grant",
-  "One grant model, across every agent above",
-  "One audit trail you own, not nine vendor-held ones",
+  "One grant model, across every connected system",
+  "One audit trail you own, not one per vendor",
 ];
 
 export default function Comparison() {
@@ -157,31 +137,6 @@ export default function Comparison() {
               someone who already has it — see the full sequence in{" "}
               <a href="#architecture">How governance works</a>.
             </p>
-          </div>
-
-          <h3 className="cmp-tier-heading">And where other tools do have policy, it stops at their own walls</h3>
-
-          <div className="cmp-silo-grid">
-            {TOOLS.map((t) => (
-              <div className="cmp-silo" key={t.label}>
-                <div className="cmp-silo-head">
-                  <span className="cmp-silo-logo">
-                    <t.Logo className="cmp-silo-logo-svg" />
-                  </span>
-                  <div>
-                    <span className="cmp-silo-name">{t.label}</span>
-                    <span className="cmp-silo-kind">{t.kind}</span>
-                  </div>
-                </div>
-                <p className="cmp-silo-note">{t.note}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="cmp-connectors" aria-hidden="true">
-            <span />
-            <span />
-            <span />
           </div>
 
           <div className="cmp-unify">

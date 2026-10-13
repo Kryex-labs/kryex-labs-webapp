@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import * as I from "./Icons";
+import * as BI from "./BrandIcons";
 import { useReducedMotion, useReveal } from "./useReveal";
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -14,8 +15,22 @@ import { useReducedMotion, useReveal } from "./useReveal";
    destinations: the demo/contact form and the Windows download page,
    never a dead link. ═══════════════════════════════════════════════════ */
 
+const FREE_MODELS = "Free models included — no API key needed";
+
+/* Shown as marks under the free-models line so the lineup reads at a
+   glance. Monochrome, like every other brand mark on the site. Qwen has
+   no mark in BrandIcons yet, so it's a text tag rather than a guessed
+   logo. Families only, never versions. */
+const FREE_MODEL_MARKS = [
+  { label: "GPT", Logo: BI.OpenAI },
+  { label: "Claude", Logo: BI.Claude },
+  { label: "Gemini", Logo: BI.GoogleGemini },
+  { label: "Mistral", Logo: BI.MistralAI },
+];
+
 const FREE_FEATURES = [
   "Autonomous coding agent",
+  FREE_MODELS,
   "Plan Mode (task planning)",
   "Background tasks",
   "Subagents",
@@ -27,7 +42,7 @@ const FREE_FEATURES = [
 ];
 
 const ENTERPRISE_FEATURES = [
-  "Everything in Free",
+  "Everything in Free, running only on the models you connect",
   "Self-hosted deployment",
   "Fully air-gapped capable",
   "Runs in your VPC / own infrastructure",
@@ -56,7 +71,6 @@ export default function PricingPlans() {
 
             <div className="pricing-price">
               <span className="pricing-price-amount">$0</span>
-              <span className="pricing-price-period">forever</span>
             </div>
 
             <Link className="btn btn-primary pricing-cta" href="/download">
@@ -69,7 +83,23 @@ export default function PricingPlans() {
                   <span className="pricing-check">
                     <I.Check className="ico" />
                   </span>
-                  {f}
+                  {f === FREE_MODELS ? (
+                    <span className="pricing-models">
+                      {f}
+                      <span className="pricing-model-row">
+                        {FREE_MODEL_MARKS.map(({ label, Logo }) => (
+                          <span className="pricing-model" key={label} title={label}>
+                            <Logo className="pricing-model-ico" />
+                            {label}
+                          </span>
+                        ))}
+                        <span className="pricing-model">Qwen Coder</span>
+                        <span className="pricing-model more">+ more</span>
+                      </span>
+                    </span>
+                  ) : (
+                    f
+                  )}
                 </li>
               ))}
             </ul>
@@ -119,10 +149,12 @@ export default function PricingPlans() {
             <I.Info className="ico" />
           </span>
           <p>
-            <strong>Bring your own model</strong>
+            <strong>Free models, or bring your own</strong>
             <br />
-            Kryex does not charge for model usage. You connect your own provider (OpenAI,
-            Anthropic, Mistral, etc.) and pay them directly.
+            Free includes models to get started — GPT, Claude, Gemini, Qwen Coder, Mistral and
+            more. Bring your own key anytime and pay your provider directly; Kryex never marks up
+            your provider&apos;s bill. Enterprise runs only the models you connect, inside your
+            walls.
           </p>
           <Link className="pricing-note-link" href="/docs/en/bring-your-own-model">
             Learn more <I.ArrowRight className="ico" />

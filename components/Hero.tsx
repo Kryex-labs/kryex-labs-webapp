@@ -145,6 +145,7 @@ export default function Hero() {
           </div>
 
           <p className="hero-note" ref={noteRef}>
+            <span className="hero-free">Free models included — no API key needed.</span>
             Deploys into your VPC or fully air-gapped. Your models, your logs, your walls.
           </p>
         </div>

@@ -22,6 +22,7 @@ import Enforcement from "@/components/Enforcement";
 import CoreClaims from "@/components/CoreClaims";
 import Deployment from "@/components/Deployment";
 import Comparison from "@/components/Comparison";
+import PricingTeaser from "@/components/PricingTeaser";
 import Footer from "@/components/Footer";
 import * as I from "@/components/Icons";
 
@@ -70,6 +71,7 @@ export default function Home() {
       <Enforcement />
       <CoreClaims />
       <Deployment />
+      <PricingTeaser />
       <Comparison />
 
       <Footer />

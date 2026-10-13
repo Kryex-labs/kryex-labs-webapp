@@ -654,6 +654,9 @@ h1 .accent { color: var(--accent); }
   font-size: 14px; line-height: 1.5;
   color: var(--text-3);
 }
+/* First line of the note: the free-tier hook, a step brighter than the
+   deployment line under it so the two read as separate statements. */
+.hero-free { display: block; margin-bottom: 4px; color: var(--text-2); font-weight: 500; }
 
 /* ── The window, on its stage ── */
 .stage {
@@ -1336,6 +1339,7 @@ h1 .accent { color: var(--accent); }
 
 @media (max-width: 900px) {
   .enf-grid { grid-template-columns: 1fr; gap: 0; }
+  .enf-grid > * { min-width: 0; }
   .enf-sticky-col { display: none; }
   .enf-step-visual-mobile { display: block; }
   .enf-outcomes { grid-template-columns: 1fr; }
@@ -1458,6 +1462,69 @@ h1 .accent { color: var(--accent); }
   max-width: 50ch; margin: 16px auto 0;
   font-size: 15.5px; line-height: 1.6;
   color: var(--text-2);
+}
+
+/* ═══ Home pricing teaser (PricingTeaser.tsx) — between "How it deploys"
+   and the comparison. Flat cards, hairline borders, no glow. ═══ */
+.ptz { padding: 92px 0; }
+.ptz-head { max-width: 760px; margin: 0 auto 48px; text-align: center; }
+.ptz-eyebrow {
+  display: block; margin-bottom: 14px;
+  font: 600 11.5px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+}
+.ptz h2 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600; letter-spacing: -0.028em; line-height: 1.14;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.ptz-plans {
+  max-width: 920px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.ptz-plan {
+  display: flex; flex-direction: column;
+  padding: 30px 32px;
+  border-radius: var(--r-ovl);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+}
+.ptz-plan.ent { background: var(--surface-2); box-shadow: var(--ring-strong); }
+.ptz-tier { font: 600 13px/1 var(--font-ui); color: var(--text-2); }
+.ptz-price { margin-top: 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ptz-price strong {
+  font-family: var(--font-display);
+  font-size: 44px; font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+  color: var(--text-1);
+}
+.ptz-price span { font-size: 13.5px; color: var(--text-3); }
+.ptz-plan p { flex: 1; margin: 16px 0 26px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
+/* Free card: when the provider marks follow the text, they take the
+   paragraph's bottom spacing instead. */
+.ptz-plan p:has(+ .ptz-models) { flex: none; margin-bottom: 14px; }
+.ptz-models { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin-bottom: 26px; }
+.ptz-model {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+.ptz-model.more { color: var(--text-3); background: transparent; }
+.ptz-model-ico { width: 14px; height: 14px; flex: none; fill: currentColor; }
+.ptz-plan .btn { align-self: flex-start; }
+.ptz-note { margin-top: 24px; text-align: center; font-size: 13.5px; color: var(--text-3); }
+.ptz-note a { color: var(--text-1); font-weight: 600; text-decoration: none; }
+.ptz-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .ptz { padding: 72px 0; }
+  .ptz-plans { grid-template-columns: 1fr; }
+  .ptz-plan { padding: 24px; }
 }
 
 /* ── The stage — the live trace itself ── */
@@ -1640,6 +1707,21 @@ h1 .accent { color: var(--accent); }
   font-size: 13px; line-height: 1.6;
   color: var(--text-3);
 }
+/* Full-width MCP card under the two above: four guarantees in a 2×2 grid. */
+.dep2-extra-wide { grid-column: 1 / -1; }
+.dep2-extra-list {
+  list-style: none; margin: 6px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px;
+}
+.dep2-extra-list li { font-size: 13px; line-height: 1.6; color: var(--text-3); }
+.dep2-extra-list b { display: block; font-weight: 600; color: var(--text-2); }
+.dep2-extra-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 14px;
+  font-size: 13px; font-weight: 500;
+  color: var(--accent); text-decoration: none;
+}
+.dep2-extra-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .dep2-flow, .dep2-detail { animation: none; }
@@ -1650,6 +1732,7 @@ h1 .accent { color: var(--accent); }
 @media (max-width: 560px) {
   .dep2-fact { grid-template-columns: 1fr; gap: 4px; }
   .dep2-extra { grid-template-columns: 1fr; }
+  .dep2-extra-list { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -1769,68 +1852,9 @@ h1 .accent { color: var(--accent); }
 .cmp-scene-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
 .cmp-scene-footer a:hover { text-decoration: underline; }
 
-.cmp-tier-heading {
-  margin: 64px auto 0;
-  max-width: 46ch;
-  font-family: var(--font-display);
-  font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
-  color: var(--text-1);
-}
-
-/* ── Silo grid — each card deliberately looks self-contained: its own
-   border, its own corner radius, no shared background with neighbors —
-   visually "these don't talk to each other" before the copy says it. ── */
-.cmp-silo-grid {
-  margin-top: 52px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  text-align: left;
-}
-.cmp-silo {
-  padding: 18px;
-  border-radius: var(--r-card);
-  background: var(--surface-1);
-  box-shadow: var(--ring);
-}
-.cmp-silo-head { display: flex; align-items: center; gap: 10px; }
-.cmp-silo-logo {
-  flex: none;
-  width: 32px; height: 32px;
-  display: grid; place-items: center;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-2);
-}
-.cmp-silo-logo-svg { width: 16px; height: 16px; }
-.cmp-silo-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cmp-silo-name { font-size: 13.5px; font-weight: 600; color: var(--text-1); }
-.cmp-silo-kind { font-size: 11px; color: var(--text-3); }
-.cmp-silo-note {
-  margin-top: 12px;
-  font-size: 12.5px; line-height: 1.55;
-  color: var(--text-2);
-}
-
-/* ── Connectors — three short ticks visually collapsing the 3-column
-   grid above into the one band below. Their x-positions line up with
-   the grid's column centers (1/6, 3/6, 5/6 of the row width). ── */
-.cmp-connectors {
-  position: relative;
-  height: 28px;
-  margin: 0 auto;
-}
-.cmp-connectors span {
-  position: absolute; top: 0;
-  width: 1.5px; height: 100%;
-  background: linear-gradient(to bottom, var(--line), var(--accent));
-}
-.cmp-connectors span:nth-child(1) { left: 16.66%; }
-.cmp-connectors span:nth-child(2) { left: 50%; }
-.cmp-connectors span:nth-child(3) { left: 83.33%; }
-
 /* ── The unifying band ── */
 .cmp-unify {
+  margin-top: 56px;
   border-radius: var(--r-card);
   background: var(--surface-1);
   box-shadow: 0 0 0 1.5px var(--accent), 0 0 40px -12px var(--accent-line);
@@ -1886,17 +1910,8 @@ h1 .accent { color: var(--accent); }
   .cmp-unify-link .ico { transition: none; }
 }
 
-@media (max-width: 860px) {
-  .cmp-silo-grid { grid-template-columns: repeat(2, 1fr); }
-  .cmp-connectors span:nth-child(1) { left: 25%; }
-  .cmp-connectors span:nth-child(2) { left: 75%; }
-  .cmp-connectors span:nth-child(3) { display: none; }
-}
-
 @media (max-width: 560px) {
-  .cmp-silo-grid { grid-template-columns: 1fr; }
-  .cmp-connectors { display: none; }
-  .cmp-unify { padding: 26px 22px; margin-top: 12px; }
+  .cmp-unify { padding: 26px 22px; margin-top: 40px; }
   .cmp-unify-list { grid-template-columns: 1fr; }
   .cmp-unify-head { flex-direction: column; }
 }

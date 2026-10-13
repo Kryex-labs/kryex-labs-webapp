@@ -153,6 +153,22 @@
 }
 .pricing-check .ico { width: 10px; height: 10px; stroke-width: 2.4; }
 
+/* Free-models line: the provider marks sit under the text so the lineup
+   reads at a glance. Flat chips, monochrome marks, no glow. */
+.pricing-models { display: flex; flex-direction: column; gap: 9px; }
+.pricing-model-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pricing-model {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 9px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  box-shadow: var(--ring);
+}
+.pricing-model.more { color: var(--text-3); background: transparent; }
+.pricing-model-ico { width: 13px; height: 13px; flex: none; fill: currentColor; }
+
 .pricing-card-foot {
   margin: 24px 0 0;
   font-size: 12.5px; line-height: 1.5;

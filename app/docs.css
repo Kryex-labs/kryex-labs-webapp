@@ -688,7 +688,12 @@ a.docs-role:hover { box-shadow: 0 0 0 1px var(--accent); transform: translateY(-
   .docs-tabs { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; -webkit-overflow-scrolling: touch; }
   .docs-tab { flex: none; }
   .docs-shell { flex-direction: column; gap: 24px; padding: 28px 20px 72px; }
-  .docs-main { flex-direction: column; gap: 0; }
+  /* Stacked layout: fill the screen width instead of sizing to the widest
+     child (the desktop row keeps align-items: flex-start), so wide tables
+     and code blocks scroll inside their own box rather than widening the page. */
+  .docs-main { flex-direction: column; gap: 0; align-self: stretch; min-width: 0; }
+  .docs-content { align-self: stretch; min-width: 0; }
+  .docs-content code { overflow-wrap: anywhere; }
   .docs-sidebar { width: 100%; position: static; }
   .docs-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
   .docs-nav-item { display: contents; }

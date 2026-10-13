@@ -14,7 +14,7 @@ const COMPONENTS = [
     icon: I.Terminal,
     name: "Kryex Desktop",
     role: "The client",
-    body: "Where developers work. A native, autonomous coding agent — today a Visual Studio extension in production use, migrating to a standalone Electron app (\"Kryex Code\") with an integrated terminal and browser pane.",
+    body: "Where developers work. A native, autonomous coding agent — a standalone desktop app for Windows and macOS, with an integrated terminal and browser pane.",
   },
   {
     icon: I.Shield,

@@ -72,6 +72,15 @@ export const DOC_CATEGORIES: DocCategory[] = [
     pages: [{ slug: "grants-identity", title: "Grants & Identity", short: "Grants & Identity" }],
   },
   {
+    id: "connectors",
+    label: "Connectors",
+    icon: I.Server,
+    pages: [
+      { slug: "mcp-connectors", title: "MCP Connectors: Architecture, Security & Governance", short: "How MCP Is Secured" },
+      { slug: "connect-mcp", title: "How to Connect an MCP Server", short: "Connect an MCP Server" },
+    ],
+  },
+  {
     id: "whats-new",
     label: "What's New",
     icon: I.Bell,
