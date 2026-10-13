@@ -586,6 +586,27 @@ h1 {
 }
 h1 .accent { color: var(--accent); }
 
+/* Hero: the "what's new" pill (reuses .eyebrow's shape) and the second,
+   quieter headline line. */
+.hero-news {
+  gap: 10px;
+  height: 32px; padding: 0 12px 0 4px;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.hero-news:hover { color: var(--text-1); box-shadow: var(--ring-strong); }
+.hero-news-tag {
+  height: 24px; padding: 0 9px;
+  display: inline-flex; align-items: center;
+  font-size: 11.5px; font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--r-pill);
+}
+.eyebrow .hero-news-chev { color: var(--text-3); }
+.hero-line-muted { color: var(--text-3); }
+
 /* Mask-reveal scaffold — shared by Hero.tsx's bespoke on-mount timeline
    AND by RevealText.tsx (components/RevealText.tsx), the reusable
    scroll-triggered version used for every other section headline
@@ -608,8 +629,19 @@ h1 .accent { color: var(--accent); }
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px;
   margin-top: 34px;
 }
-.hero-ctas .btn { height: 44px; padding: 0 22px; font-size: 14.5px; }
-.hero-platform-ico { width: 16px; height: 16px; flex: none; }
+.hero-ctas .btn { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 10px; gap: 10px; }
+.hero-platform-ico { width: 17px; height: 17px; flex: none; }
+/* The Mac build's caveat, kept honest but out of the label itself.
+   currentColor, so it reads on both the blue (primary) and dark
+   (outline) button — whichever one Mac happens to be for this visitor. */
+.hero-platform-tag {
+  display: inline-flex; align-items: center;
+  height: 20px; padding: 0 7px; margin-left: 2px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  opacity: 0.8;
+}
 
 /* Both download buttons are always shown side by side, plain .btn
    instances — the detected platform (passed down from the server, see
@@ -618,8 +650,9 @@ h1 .accent { color: var(--accent); }
    render, for every visitor. */
 
 .hero-note {
-  margin-top: 18px;
-  font-size: 12.5px; color: var(--text-4);
+  margin-top: 22px;
+  font-size: 14px; line-height: 1.5;
+  color: var(--text-3);
 }
 
 /* ── The window, on its stage ── */
@@ -638,7 +671,20 @@ h1 .accent { color: var(--accent); }
   pointer-events: none;
 }
 
-.stage-window { position: relative; }
+/* A thin bezel around the product window — a hairline frame with a few
+   px of inset, so the app reads as a real window seated on the page. */
+.stage-window {
+  position: relative;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+}
+.stage-window > * { border-radius: 9px; overflow: hidden; }
+@media (max-width: 760px) {
+  .stage-window { padding: 4px; border-radius: 12px; }
+}
 
 .stage-caption {
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -647,6 +693,53 @@ h1 .accent { color: var(--accent); }
   text-align: center;
 }
 .stage-caption .ico { width: 13px; height: 13px; color: var(--text-4); }
+
+/* ── Bring-your-own-model strip (ModelMarquee.tsx) ── */
+.models { padding: 104px 0 72px; }
+.models-head { text-align: center; margin-bottom: 40px; }
+.models-kicker {
+  display: block;
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 14px;
+}
+.models-label { font-size: 16px; line-height: 1.5; color: var(--text-3); }
+.models-track {
+  overflow: hidden;
+  padding: 6px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.models-row {
+  --gap: 72px;
+  display: flex; gap: var(--gap); width: max-content;
+  animation: models-marquee 60s linear infinite;
+}
+.models-track:hover .models-row { animation-play-state: paused; }
+.models-item {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 600; letter-spacing: -0.025em;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.models-item:hover { color: var(--text-1); }
+.models-ico { width: 28px; height: 28px; flex: none; }
+@media (max-width: 760px) {
+  .models { padding: 72px 0 48px; }
+  .models-head { margin-bottom: 28px; }
+  .models-label { font-size: 14.5px; }
+  .models-row { --gap: 48px; }
+  .models-item { font-size: 19px; gap: 10px; }
+  .models-ico { width: 22px; height: 22px; }
+}
+@keyframes models-marquee { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+@media (prefers-reduced-motion: reduce) {
+  .models-row { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
+  .models-item[aria-hidden="true"] { display: none; }
+}
 
 /* ═══ Capability reveal — four claims that used to be one dense hero
    paragraph, each staged in real 3D depth instead (see
@@ -1273,7 +1366,6 @@ h1 .accent { color: var(--accent); }
   pointer-events: none;
 }
 .moment-glow-danger { background: radial-gradient(circle, var(--danger), transparent 70%); }
-.moment-glow-accent { background: radial-gradient(circle, var(--accent), transparent 70%); }
 :root[data-theme="light"] .moment-glow { opacity: 0.16; }
 
 .moment-inner {
@@ -1322,104 +1414,8 @@ h1 .accent { color: var(--accent); }
 .moment-bubble.gateway .ico { flex: none; margin-top: 2px; }
 .moment-bubble.gateway span { font-weight: 400; color: var(--text-2); }
 
-/* Moment 2 — BYOM. An orbit, not a diagram: real provider logos drift
-   around the product, staying upright via a counter-rotation on the
-   innermost element (a static rotate+translate+rotate places each badge
-   on the circle; the ring's own spin then revolves it; the badge's own
-   reversed spin cancels that same rotation so the mark never tilts).
-   Monochrome — currentColor, never the brand's own palette — the same
-   restrained "works with" convention as every AI infra site, deliberate
-   so it reads as compatibility rather than sponsorship, and so eleven
-   different brand colors don't turn the ring into a slot machine.
-   Radius is generous (176px) specifically so the ring keeps working as
-   more providers join — a 12th or 20th badge just gets a little closer
-   to its neighbors, never overlaps. */
-.moment-orbit-label {
-  display: block; margin-bottom: 18px;
-  font: 600 11.5px/1 var(--font-ui);
-  letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--text-2);
-}
-/* Every ancestor here is deliberately pointer-events:none, punched back
-   open ONLY on .moment-orbit-logo (the visible 48px circle). Without
-   this, .moment-orbit-chip-wrap — position:absolute; inset:0, i.e. the
-   FULL 380x380 box, merely repositioned by transform — stays hoverable
-   across its whole untransformed hit area, not just the small circle
-   rendered inside it. With 14 of those giant boxes stacked on top of
-   each other, hovering "near" any of them (or even the wrong one
-   entirely, since paint order ≠ which box you're visually over) could
-   trigger a hover — confirmed while fixing this: the glow and the pause
-   were firing on proximity, not on the actual mark, and sometimes on a
-   DIFFERENT node than the one under the cursor. Restricting hit-testing
-   to the one real visible element fixes both at once. */
-.moment-orbit { position: relative; width: 380px; height: 380px; margin: 0 auto 28px; pointer-events: none; perspective: 900px; }
-.moment-orbit-core {
-  position: absolute; inset: 0; margin: auto;
-  width: 88px; height: 88px; border-radius: 50%;
-  background: var(--surface-2);
-  box-shadow: var(--ring-strong), 0 0 44px var(--accent-line);
-  display: grid; place-items: center;
-  z-index: 2;
-  /* Entrance-only: CoreClaims.tsx sets --core-scale while the BYOM
-     section is scrolling into view (large → 1), then leaves it
-     unset — the default here is the exact size this has always been. */
-  transform: scale(var(--core-scale, 1));
-}
-.moment-orbit-mark { width: 34px; height: 34px; color: var(--text-1); }
-.moment-orbit-ring { position: absolute; inset: 0; animation: moment-spin 50s linear infinite; }
-/* --radius/--reveal-scale/--reveal-z default to exactly today's values
-   (176px, 1, 0) — CoreClaims.tsx only overrides them during the entrance
-   choreography, so a chip with no inline override renders pixel-identical
-   to before this was added. translate3d's Z component rides along
-   unaffected by the rotate() on either side of it, since rotate() here
-   only ever touches X/Y. */
-.moment-orbit-chip-wrap {
-  position: absolute; inset: 0;
-  transform: rotate(var(--angle)) translate3d(var(--radius, 176px), 0, var(--reveal-z, 0px)) rotate(calc(-1 * var(--angle))) scale(var(--reveal-scale, 1));
-  display: flex; align-items: center; justify-content: center;
-  transform-style: preserve-3d;
-}
-.moment-orbit-logo {
-  pointer-events: auto;
-  display: grid; place-items: center;
-  width: 48px; height: 48px; border-radius: 50%;
-  background: var(--surface-1);
-  box-shadow: var(--ring-strong);
-  color: var(--text-2);
-  cursor: default;
-  animation: moment-counterspin 50s linear infinite;
-  transition: color 200ms var(--ease-out), background 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-}
-/* One node lighting up at a time, not the whole ring — a bright ring plus
-   an accent glow reads as "this one, specifically" rather than a generic
-   hover tint. */
-.moment-orbit-logo:hover {
-  color: var(--accent);
-  background: var(--surface-3);
-  box-shadow: 0 0 0 1.5px var(--accent), 0 0 20px 3px var(--accent-line);
-}
-.moment-orbit-logo-svg { width: 21px; height: 21px; }
-
-/* Pause on hover — scoped with :has() to an ACTUAL logo being hovered,
-   not the orbit's bounding box, so it engages exactly when the cursor is
-   on a mark and not a moment before. Both the ring's revolve AND every
-   logo's counter-spin pause together (same duration, opposite
-   direction) — freezing only one half of that pair would leave marks
-   visibly mid-tilt. */
-.moment-orbit:has(.moment-orbit-logo:hover) .moment-orbit-ring,
-.moment-orbit:has(.moment-orbit-logo:hover) .moment-orbit-logo {
-  animation-play-state: paused;
-}
-
-@keyframes moment-spin { to { transform: rotate(360deg); } }
-@keyframes moment-counterspin { to { transform: rotate(-360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .moment-orbit-ring, .moment-orbit-logo { animation: none; }
-}
-
 @media (max-width: 640px) {
   .moment { padding: 100px 0; }
-  .moment-orbit { width: 300px; height: 300px; transform: scale(0.82); }
   .moment-bubble { max-width: 100%; }
 }
 

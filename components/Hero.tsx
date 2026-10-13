@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,9 +11,9 @@ import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
 import type { Platform } from "@/lib/release";
 
-const PLATFORMS: { id: Platform; label: string; icon: (p: { className?: string }) => React.ReactElement }[] = [
+const PLATFORMS: { id: Platform; label: string; tag?: string; icon: (p: { className?: string }) => React.ReactElement }[] = [
   { id: "windows", label: "Windows", icon: BI.WindowsColor },
-  { id: "mac", label: "Mac (early build)", icon: BI.Apple },
+  { id: "mac", label: "Mac", tag: "Early build", icon: BI.Apple },
 ];
 
 if (typeof window !== "undefined") {
@@ -49,25 +49,16 @@ if (typeof window !== "undefined") {
    fully-visible state — motion is never required to see or understand
    the page (§74). ═══════════════════════════════════════════════════ */
 
-/* Both "Download for Windows" and "Download for Mac (early build)" are always visible,
-   in this fixed order, with their full real labels — a visitor never has
-   to click anything to discover the other option exists, on any browser,
-   before any JS has run. `detected` only ever adds .btn-primary to
-   whichever one matches the visitor's own browser (checked client-side,
-   after mount); the home page stays statically generated rather than
-   paying a per-request server cost just to color one of two buttons that
-   are already fully visible either way — unlike /download, where the
-   whole page's content is genuinely platform-specific and already has to
-   be resolved server-side (see lib/platform.ts there). */
+/* Both "Download for Windows" and "Download for Mac" (with its Early
+   build tag) are always visible, in this fixed order, with their full
+   real labels — a visitor never has to click anything to discover the
+   other option exists, on any browser, before any JS has run. Both share
+   the same quiet .btn-outline treatment on purpose: neither platform is
+   singled out, and the pair reads as one matched set. */
 export default function Hero() {
   const reduced = useReducedMotion();
-  const [detected, setDetected] = useState<Platform | null>(null);
-  useEffect(() => {
-    const ua = navigator.userAgent;
-    setDetected(/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad|iPod/.test(ua) ? "mac" : "windows");
-  }, []);
   const rootRef = useRef<HTMLElement>(null);
-  const eyebrowRef = useRef<HTMLSpanElement>(null);
+  const eyebrowRef = useRef<HTMLAnchorElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
   const line2Ref = useRef<HTMLSpanElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
@@ -116,21 +107,21 @@ export default function Hero() {
       <HeroBackground />
       <div className="wrap">
         <div className="hero-head">
-          <span className="eyebrow" ref={eyebrowRef}>
-            <I.Server className="ico" />
-            Self-hosted <span className="sep">·</span> air-gapped <span className="sep">·</span> bring your own
-            model
-          </span>
+          <Link className="eyebrow hero-news" href="/docs/en/getting-started" ref={eyebrowRef}>
+            <span className="hero-news-tag">New</span>
+            Plan Mode, subagents &amp; memory — now in Kryex Code
+            <I.ChevronRight className="ico hero-news-chev" />
+          </Link>
 
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>
-                The most capable coding agent.
+                Ship real work with an agent
               </span>
             </span>
             <span className="reveal-line-mask">
-              <span className="reveal-line" ref={line2Ref}>
-                Structurally <span className="accent">incapable</span> of going around you.
+              <span className="reveal-line hero-line-muted" ref={line2Ref}>
+                that can&apos;t go around you.
               </span>
             </span>
           </h1>
@@ -140,14 +131,15 @@ export default function Hero() {
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
-            {PLATFORMS.map(({ id, label, icon: Icon }) => (
+            {PLATFORMS.map(({ id, label, tag, icon: Icon }) => (
               <Link
                 key={id}
-                className={`btn ${id === detected ? "btn-primary" : "btn-outline"}`}
+                className="btn btn-outline"
                 href={`/download#${id}`}
               >
                 <Icon className="hero-platform-ico" />
                 Download for {label}
+                {tag && <span className="hero-platform-tag">{tag}</span>}
               </Link>
             ))}
           </div>
