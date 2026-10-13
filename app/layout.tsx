@@ -118,7 +118,7 @@ const organizationSchema = {
   ],
   contactPoint: {
     "@type": "ContactPoint",
-    email: "deepak@kryexlabs.com",
+    email: "support@kryexlabs.com",
     contactType: "customer service",
     availableLanguage: "English",
   },

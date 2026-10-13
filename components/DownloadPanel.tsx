@@ -271,7 +271,7 @@ export default function DownloadPanel({
 
             <p className="dl-help">
               Need help? Email{" "}
-              <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a>
+              <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>
               <span className="dl-help-sep">·</span>
               <a href={`${RELEASES_REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">
                 All releases on GitHub

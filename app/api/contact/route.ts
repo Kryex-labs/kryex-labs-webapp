@@ -31,7 +31,7 @@ function buildConfirmationHTML(name: string): string {
           </p>
           <div style="height:1px;background:#1A1D25;margin:0 0 28px;"></div>
           <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
-          <p style="margin:8px 0 32px;"><a href="mailto:deepak@kryexlabs.com" style="font-size:13px;color:#2E90FF;text-decoration:none;">deepak@kryexlabs.com</a></p>
+          <p style="margin:8px 0 32px;"><a href="mailto:support@kryexlabs.com" style="font-size:13px;color:#2E90FF;text-decoration:none;">support@kryexlabs.com</a></p>
         </td></tr>
         <tr><td style="padding:24px 44px;border-top:1px solid #1A1D25;">
           <p style="margin:0;font-size:11px;color:#545A69;">© 2026 Kryex Labs. All rights reserved.</p>
@@ -181,6 +181,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (err) {
     logError("Contact API error:", err);
-    return NextResponse.json({ error: "Something went wrong. Email deepak@kryexlabs.com directly." }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Email support@kryexlabs.com directly." }, { status: 500 });
   }
 }

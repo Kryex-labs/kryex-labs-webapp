@@ -49,7 +49,7 @@ export default function TermsPage() {
               organization. It answers from what&apos;s actually written on this site&apos;s pages
               — it can still be wrong, and you shouldn&apos;t make a purchasing or architectural
               decision based on it alone. If something it says matters, verify it with us directly
-              at <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a> or through a real
+              at <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a> or through a real
               demo.
             </p>
 
@@ -110,7 +110,7 @@ export default function TermsPage() {
 
             <h2 id="contact">11. Contact</h2>
             <p>
-              Questions about these terms: <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a>.
+              Questions about these terms: <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>.
             </p>
           </div>
         </div>

@@ -139,7 +139,7 @@ export default function PrivacyPage() {
               Wherever you are, you can ask us to tell you what we hold about you, correct it, or
               delete it. Given how little we actually store — no database of visitor profiles, no
               persisted chat history — most requests resolve immediately. Email{" "}
-              <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a> and we&apos;ll handle
+              <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a> and we&apos;ll handle
               it directly, not through a support queue.
             </p>
 
@@ -166,7 +166,7 @@ export default function PrivacyPage() {
 
             <h2 id="contact">11. Contact</h2>
             <p>
-              Questions about this policy, or a request regarding your data: <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a>.
+              Questions about this policy, or a request regarding your data: <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>.
             </p>
           </div>
         </div>

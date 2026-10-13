@@ -29,7 +29,7 @@ export default function SecurityDisclosurePage() {
           <div className="docs-content">
             <h2 id="how-to-report">How to report</h2>
             <p>
-              Email <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a> with a
+              Email <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a> with a
               description of the issue, the component it affects, and steps to reproduce it.
               Include a proof of concept if you have one — it's the fastest way for us to confirm
               and fix the problem. If the report involves sensitive details, ask us for a way to
