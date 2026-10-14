@@ -677,3 +677,241 @@ export function McpRegisterWizard() {
     </figure>
   );
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+   6 · Connector People panel (Governance → Connectors → a connector)
+   Per-person controls on top of the org rules. Effective access is the
+   stricter of the two, and the person is told when an admin blocked a
+   tool for their account specifically.
+   ───────────────────────────────────────────────────────────────────── */
+
+type Rule = "allowed" | "blocked";
+type Person = { id: string; name: string; account: string; last: string };
+type PersonState = { signedIn: boolean; off: boolean; blocked: string[] };
+
+const PEOPLE: Person[] = [
+  { id: "a", name: "Dev A", account: "@dev-a", last: "2 hours ago" },
+  { id: "b", name: "Dev B", account: "@devb-acme", last: "yesterday" },
+  { id: "c", name: "Dev C", account: "@dev-c", last: "5 days ago" },
+];
+
+const CONNECTOR_TOOLS: { n: string; tier: Tier; org: Rule }[] = [
+  { n: "search_code", tier: "READ", org: "allowed" },
+  { n: "create_pull_request", tier: "WRITE", org: "allowed" },
+  { n: "merge_pull_request", tier: "WRITE", org: "allowed" },
+  { n: "delete_repository", tier: "ADMIN", org: "blocked" },
+];
+
+const FRESH: Record<string, PersonState> = {
+  a: { signedIn: true, off: false, blocked: [] },
+  b: { signedIn: true, off: false, blocked: [] },
+  c: { signedIn: true, off: false, blocked: [] },
+};
+
+export function McpPeoplePanel() {
+  const [sel, setSel] = useState("b");
+  const [state, setState] = useState<Record<string, PersonState>>(FRESH);
+  const p = PEOPLE.find((x) => x.id === sel)!;
+  const s = state[sel];
+  const update = (patch: Partial<PersonState>) =>
+    setState((all) => ({ ...all, [sel]: { ...all[sel], ...patch } }));
+  const togglePersonBlock = (tool: string) =>
+    update({ blocked: s.blocked.includes(tool) ? s.blocked.filter((t) => t !== tool) : [...s.blocked, tool] });
+  const status = (st: PersonState) => (st.off ? "Off for this person" : st.signedIn ? "Signed in" : "Signed out");
+
+  let msg = "Switch a tool's “This person” rule to block it for this one person.";
+  if (!s.signedIn) msg = "Revoked: the sign-in is removed from Kryex and revoked at GitHub too. They'd have to connect again.";
+  else if (s.off) msg = "Turned off for this person: they can't use or reconnect this connector. Nobody else is affected.";
+  else if (s.blocked.length) msg = "If the agent tries a blocked tool, the person is told an admin blocked it for their account.";
+
+  return (
+    <figure className="mx-fig">
+      <Caption title="Per-person control on a connector" where="Connectors → a connector → People">
+        See who signed in, with which account, and when they last used it. Act on one person
+        without touching anyone else. When the org rule and the person&apos;s rule disagree, the
+        stricter one wins.
+      </Caption>
+      <div className="mx-frame">
+        <div className="mx-people">
+          <div className="mx-people-list" aria-label="People signed in to GitHub">
+            <div className="mx-sub-h">GitHub · People</div>
+            {PEOPLE.map((x) => {
+              const st = state[x.id];
+              return (
+                <button
+                  type="button"
+                  aria-pressed={x.id === sel}
+                  key={x.id}
+                  className={`mx-person ${x.id === sel ? "on" : ""}`}
+                  onClick={() => setSel(x.id)}
+                >
+                  <span className="mx-person-n">{x.name}</span>
+                  <span className="mx-person-a">{st.signedIn ? x.account : "no sign-in"}</span>
+                  <span className="mx-person-l">last used {x.last}</span>
+                  <span className={`mx-person-s ${st.off ? "off" : st.signedIn ? "" : "out"}`}>{status(st)}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mx-people-detail">
+            <div className="mx-people-head">
+              <div className="mx-people-who">
+                <span className="mx-person-n">{p.name}</span>
+                <span className="mx-person-a">
+                  {s.signedIn ? `${p.account} at GitHub` : "No GitHub sign-in"} · last used {p.last}
+                </span>
+              </div>
+              <div className="mx-people-actions">
+                <button type="button" className="mx-btn" disabled={!s.signedIn} onClick={() => update({ signedIn: false })}>
+                  Revoke
+                </button>
+                <button type="button" className="mx-btn" aria-pressed={s.off} onClick={() => update({ off: !s.off })}>
+                  {s.off ? "Turn back on" : "Turn off for them"}
+                </button>
+              </div>
+            </div>
+
+            <div className="mx-rules" role="table" aria-label="Tool rules for this person">
+              <div className="mx-rules-r head" role="row">
+                <span role="columnheader">Tool</span>
+                <span role="columnheader">Org rule</span>
+                <span role="columnheader">This person</span>
+                <span role="columnheader">Effective</span>
+              </div>
+              {CONNECTOR_TOOLS.map((t) => {
+                const personBlocked = s.blocked.includes(t.n);
+                const eff = s.off ? "off" : t.org === "blocked" ? "org" : personBlocked ? "person" : "allowed";
+                const effLabel =
+                  eff === "allowed" ? "Allowed" : eff === "org" ? "Blocked · org" : eff === "person" ? "Blocked · this person" : "Connector off";
+                return (
+                  <div className="mx-rules-r" role="row" key={t.n}>
+                    <span role="cell" className="mx-rules-tool">
+                      <span className="mx-mono">{t.n}</span>
+                      <span className={`mx-tag ${t.tier.toLowerCase()}`}>{t.tier}</span>
+                    </span>
+                    <span role="cell" className={`mx-rule ${t.org}`}>{t.org === "allowed" ? "Allowed" : "Blocked"}</span>
+                    <span role="cell">
+                      <button
+                        type="button"
+                        className={`mx-switch ${personBlocked ? "blocked" : ""}`}
+                        aria-pressed={personBlocked}
+                        aria-label={`Block ${t.n} for ${p.name}`}
+                        onClick={() => togglePersonBlock(t.n)}
+                      >
+                        {personBlocked ? "Blocked" : "Allowed"}
+                      </button>
+                    </span>
+                    <span role="cell" className={`mx-eff ${eff}`}>{effLabel}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mx-people-msg" aria-live="polite">{msg}</div>
+          </div>
+        </div>
+        <div className="mx-bar">
+          <span className="mx-bar-note">Example connector: GitHub</span>
+          <span className="mx-spacer" />
+          <button type="button" className="mx-btn" onClick={() => setState(FRESH)}>
+            Reset
+          </button>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   7 · Account actions, lightest to strongest (Sign-ups → a person)
+   ───────────────────────────────────────────────────────────────────── */
+
+const ACTIONS = [
+  { id: "suspend", t: "Suspend", d: "Stops Kryex use and nothing else. Reactivate lets them back in later." },
+  {
+    id: "revoke",
+    t: "Revoke access",
+    d: "Suspends them, signs out every machine, and removes every connector sign-in. GitHub, Atlassian and the others are told to revoke the sign-in too, where they support it.",
+  },
+  {
+    id: "block",
+    t: "Block",
+    d: "Everything Revoke access does, plus sign-in is blocked and their email goes on the block list, so a new account with the same email is refused. A tickbox also blocks the last IP they used. Unblock undoes it; they stay suspended until reactivated.",
+  },
+  {
+    id: "delete",
+    t: "Delete permanently",
+    d: "Confirmed by typing their email. Removes their sign-in account and everything Kryex holds about them: machines, connector sign-ins, usage and grants. Feedback is kept without their name, and the audit history stays. Optionally blocks the email from signing up again.",
+  },
+];
+
+type Cell = "yes" | "no" | "opt";
+const EFFECTS: { e: string; v: Cell[] }[] = [
+  { e: "Stops Kryex use", v: ["yes", "yes", "yes", "yes"] },
+  { e: "Signs out every machine", v: ["no", "yes", "yes", "yes"] },
+  { e: "Removes connector sign-ins", v: ["no", "yes", "yes", "yes"] },
+  { e: "Blocks sign-in and the email", v: ["no", "no", "yes", "opt"] },
+  { e: "Blocks the last IP used", v: ["no", "no", "opt", "no"] },
+  { e: "Removes everything Kryex holds about them", v: ["no", "no", "no", "yes"] },
+];
+
+export function McpAccountActions() {
+  const [a, setA] = useState(1);
+  const act = ACTIONS[a];
+
+  return (
+    <figure className="mx-fig">
+      <Caption title="Account actions, from lightest to strongest" where="Sign-ups → a person → Account actions">
+        Each step does everything the one before it does, and more. Pick one to see exactly what it
+        changes.
+      </Caption>
+      <div className="mx-frame">
+        <div className="mx-acts" role="tablist" aria-label="Account actions">
+          {ACTIONS.map((x, i) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={i === a}
+              key={x.id}
+              className={`mx-act ${i === a ? "on" : ""} ${x.id === "delete" ? "danger" : ""}`}
+              onClick={() => setA(i)}
+            >
+              <span className="mx-act-n">0{i + 1}</span>
+              <span className="mx-act-t">{x.t}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mx-acts-body" role="tabpanel">
+          <div className="mx-acts-desc" key={act.id} aria-live="polite">{act.d}</div>
+          <div className="mx-matrix-wrap">
+            <div className="mx-matrix" role="table" aria-label="What each action does">
+              <div className="mx-matrix-r head" role="row">
+                <span role="columnheader">Effect</span>
+                {ACTIONS.map((x, i) => (
+                  <span role="columnheader" key={x.id} className={i === a ? "on" : ""}>{x.t}</span>
+                ))}
+              </div>
+              {EFFECTS.map((row) => (
+                <div className="mx-matrix-r" role="row" key={row.e}>
+                  <span role="cell" className="mx-matrix-e">{row.e}</span>
+                  {row.v.map((c, i) => (
+                    <span role="cell" key={i} className={`mx-cell ${c} ${i === a ? "on" : ""}`}>
+                      {c === "yes" ? "✓" : c === "opt" ? "Optional" : "—"}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mx-bar">
+          <span className="mx-bar-note">
+            Admins can&apos;t be blocked or deleted until their admin role is removed, and nobody can act
+            on their own account.
+          </span>
+        </div>
+      </div>
+    </figure>
+  );
+}

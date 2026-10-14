@@ -94,8 +94,8 @@ export default function Footer() {
               Kryex Labs
             </Link>
             <p className="foot-tag">
-              Self-hosted execution governance for regulated enterprises — deployed inside your
-              own infrastructure from day one.
+              Self-hosted execution governance for regulated enterprises — deployed in your VPC or
+              fully air-gapped.
             </p>
             <div className="foot-social">
               <a
@@ -123,9 +123,10 @@ export default function Footer() {
             <h3>Product</h3>
             <ul>
               <li><Link href="/#product">Overview</Link></li>
-              <li><Link href="/#architecture">Architecture</Link></li>
+              <li><Link href="/#system-architecture">Architecture</Link></li>
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
+              <li><Link href="/docs/en/mcp-connectors">MCP connectors</Link></li>
               <li><Link href="/download">Download</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>
             </ul>

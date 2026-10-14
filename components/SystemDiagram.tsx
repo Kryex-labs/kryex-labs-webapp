@@ -135,13 +135,12 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
           {!compact && (
             <>
               <span className="arch-eyebrow">System architecture</span>
-              <RevealText as="h2" lines={["One system, three parts. Nothing self-hosted is optional."]} />
+              <RevealText as="h2" lines={["One system, three parts. All of it runs inside your walls."]} />
               <p className="arch-sub">
-                Kryex Server is the fulcrum — the only component with a database, the only one
-                that makes an authorization decision, the only one that writes the audit log.
-                Desktop never holds the credential or the decision, by design — it only ever
-                finds out what Server decided. That&apos;s what makes the boundary structural, not a setting
-                the agent could be talked past.
+                Kryex Code, Kryex Server and Kryex Admin all deploy in your own infrastructure — in
+                your VPC or fully air-gapped. Kryex Server is the only part that makes an
+                authorization decision and the only one that writes the audit log. Kryex Code never
+                holds a credential or a decision; it only acts on what the server allows.
               </p>
             </>
           )}
@@ -197,8 +196,8 @@ export default function SystemDiagram({ compact = false }: { compact?: boolean }
 
           <p className="arch-footnote">
             <I.Lock className="ico ico-xs" />
-            In a self-hosted deployment, all three run inside your own infrastructure. Nothing
-            about the architecture requires Kryex Labs&apos; own servers to be reachable at all.
+            Enterprise deployments run all three in your VPC or fully air-gapped. Nothing requires
+            Kryex Labs&apos; servers to be reachable.
           </p>
         </div>
       </div>

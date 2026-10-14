@@ -3,7 +3,7 @@ import Link from "next/link";
 import "../../../mcp-docs.css";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
-import { McpRegisterWizard } from "@/components/mcp/McpFigures";
+import { McpRegisterWizard, McpPeoplePanel, McpAccountActions } from "@/components/mcp/McpFigures";
 
 export const metadata: Metadata = {
   title: "How to Connect an MCP Server — Kryex Docs",
@@ -280,7 +280,39 @@ export default function ConnectMcp() {
         </div>
       </div>
 
-      <h3>4 · Connect your account (developer)</h3>
+      <h3>4 · Manage people on a connector (org admin)</h3>
+      <Path parts={["Admin console", "Governance", "Connectors", "a connector", "People"]} />
+      <p>
+        The <strong>People</strong> panel lists everyone in your organization who signed in to that
+        connector, the account they used (for example their GitHub username), and when they last
+        used it. Everything here acts on one person only.
+      </p>
+      <McpPeoplePanel />
+      <div className="docs-steps">
+        <div className="docs-step">
+          <span className="docs-step-n">1</span>
+          <div className="docs-step-body">
+            <h3>Revoke</h3>
+            <p>Removes that one person&apos;s sign-in, and revokes it at GitHub, Atlassian or the other provider too. They can connect again afterwards.</p>
+          </div>
+        </div>
+        <div className="docs-step">
+          <span className="docs-step-n">2</span>
+          <div className="docs-step-body">
+            <h3>Turn off for them</h3>
+            <p>That person can&apos;t use or reconnect this connector. Nobody else is affected.</p>
+          </div>
+        </div>
+        <div className="docs-step">
+          <span className="docs-step-n">3</span>
+          <div className="docs-step-body">
+            <h3>Block tools for one person</h3>
+            <p>Block single tools for that person only. If the org-wide rules and the person&apos;s rules disagree, the stricter one wins, and the person is told an admin blocked the tool for their account.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>5 · Connect your account (developer)</h3>
       <Path parts={["Kryex Code", "Settings", "Connectors"]} />
       <ul>
         <li>Open the connector under <strong>Yours</strong> or <strong>Discover</strong> and click <strong>Connect</strong>. Your browser opens the provider&apos;s page; sign in and approve.</li>
@@ -289,6 +321,33 @@ export default function ConnectMcp() {
         <li>If something goes wrong, Kryex Code shows why and what to do. After 90 seconds it explains what usually blocks a sign-in.</li>
         <li><strong>Reconnect</strong> to switch accounts or renew. <strong>Disconnect</strong> removes your sign-in and revokes it at the provider where supported.</li>
       </ul>
+
+      <h2 id="account-actions">Offboard someone: account actions</h2>
+      <div className="docs-callout">
+        <I.Info className="ico" />
+        <p>
+          These actions are for the <strong>platform admin</strong>: Kryex Labs on the hosted
+          service, or your own administrator in a self-hosted or air-gapped deployment. They act on
+          a person&apos;s whole Kryex account, not on one connector.
+        </p>
+      </div>
+      <Path parts={["Admin console", "Sign-ups", "a person", "Account actions"]} />
+      <McpAccountActions />
+      <ul>
+        <li><strong>Suspend / Reactivate.</strong> Stops Kryex use and nothing else; they can be let back in later.</li>
+        <li><strong>Revoke access.</strong> Suspends them, signs out every machine, and removes every connector sign-in. GitHub, Atlassian and the others are told to revoke the sign-in too, where they support it.</li>
+        <li><strong>Block.</strong> Does everything Revoke access does, also blocks sign-in, and puts their email on a block list so a new account with the same email is refused. A tickbox also blocks the last IP they used. <strong>Unblock</strong> undoes it; they stay suspended until you reactivate them.</li>
+        <li><strong>Delete permanently.</strong> You type their email to confirm. It removes their sign-in account and everything Kryex holds about them (machines, connector sign-ins, usage, grants). Feedback is kept without their name, and the audit history stays. There&apos;s an option to also block the email from signing up again.</li>
+        <li><strong>Block list.</strong> A card at the bottom of Sign-ups lets you add or remove an email or IP by hand.</li>
+      </ul>
+      <div className="docs-callout">
+        <I.Lock className="ico" />
+        <p>
+          Admins can&apos;t be blocked or deleted until their admin role is removed, and you can&apos;t
+          act on your own account. That stops anyone locking out the people who run the console by
+          mistake.
+        </p>
+      </div>
 
       {/* ── Part C ─────────────────────────────────────────────── */}
       <h2 id="recipes">Provider recipes</h2>

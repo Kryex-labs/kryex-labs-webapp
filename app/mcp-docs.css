@@ -231,3 +231,102 @@
    default single-line label column. */
 .docs-table.mx-wrap th { white-space: normal; line-height: 1.35; }
 .docs-table.mx-wrap td:first-child { white-space: normal; min-width: 160px; }
+
+/* ── 6 · Connector People panel ──────────────────────────────────── */
+.mx-people { display: grid; grid-template-columns: 210px 1fr; }
+.mx-people-list { padding: 14px; border-right: 1px solid var(--line); display: grid; gap: 6px; align-content: start; }
+.mx-person {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: grid; gap: 3px; padding: 10px 11px;
+  border: 1px solid var(--line); border-radius: var(--r-in);
+  background: var(--page);
+  transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.mx-person:hover { border-color: var(--line-strong); }
+.mx-person.on { border-color: var(--accent-line); background: var(--surface-2); }
+.mx-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mx-person-n { font: 600 13px/1.25 var(--font-ui); color: var(--text-1); }
+.mx-person-a { font: 400 12px/1.35 var(--font-mono); color: var(--text-2); overflow-wrap: anywhere; }
+.mx-person-l { font: 400 11.5px/1.3 var(--font-ui); color: var(--text-3); }
+.mx-person-s { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ok); margin-top: 3px; }
+.mx-person-s.out { color: var(--text-3); }
+.mx-person-s.off { color: var(--warn); }
+
+.mx-people-detail { padding: 16px 18px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.mx-people-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.mx-people-who { display: grid; gap: 3px; min-width: 0; }
+.mx-people-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.mx-rules { border: 1px solid var(--line); border-radius: var(--r-in); overflow: hidden; }
+.mx-rules-r { display: grid; grid-template-columns: 1.5fr 0.8fr 0.9fr 1.1fr; gap: 10px; align-items: center; padding: 8px 11px; font: 400 12.5px/1.35 var(--font-ui); color: var(--text-2); }
+.mx-rules-r + .mx-rules-r { border-top: 1px solid var(--line); }
+.mx-rules-r.head { background: var(--surface-2); font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.mx-rules-tool { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.mx-rules-tool .mx-mono { font-size: 12px; color: var(--text-1); overflow-wrap: anywhere; }
+.mx-rule.blocked { color: var(--danger); }
+.mx-switch {
+  font: 500 11.5px/1 var(--font-ui); cursor: pointer;
+  padding: 6px 9px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong); background: transparent; color: var(--text-2);
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.mx-switch:hover { background: var(--surface-3); }
+.mx-switch.blocked { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: var(--danger-soft); }
+.mx-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mx-eff { font-weight: 500; transition: color var(--dur-3) var(--ease-out); }
+.mx-eff.allowed { color: var(--ok); }
+.mx-eff.org, .mx-eff.person { color: var(--danger); }
+.mx-eff.off { color: var(--warn); }
+.mx-people-msg { font: 400 13px/1.55 var(--font-ui); color: var(--text-2); padding: 10px 12px; border-left: 2px solid var(--line-strong); background: var(--surface-2); border-radius: 0 6px 6px 0; }
+
+/* ── 7 · Account actions ─────────────────────────────────────────── */
+.mx-acts { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.mx-act {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: grid; gap: 4px; padding: 13px 15px;
+  border-bottom: 2px solid transparent;
+}
+.mx-act + .mx-act { border-left: 1px solid var(--line); }
+.mx-act:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mx-act-n { font: 500 11px/1 var(--font-mono); color: var(--text-4); }
+.mx-act-t { font: 600 13.5px/1.25 var(--font-ui); color: var(--text-3); }
+.mx-act.on { background: var(--surface-2); border-bottom-color: var(--accent); }
+.mx-act.on .mx-act-n { color: var(--accent); }
+.mx-act.on .mx-act-t { color: var(--text-1); }
+.mx-act.danger.on { border-bottom-color: var(--danger); }
+.mx-act.danger.on .mx-act-n { color: var(--danger); }
+
+.mx-acts-body { padding: 18px 20px; display: grid; gap: 16px; }
+.mx-acts-desc { font: 400 14px/1.6 var(--font-ui); color: var(--text-1); max-width: 72ch; }
+@media (prefers-reduced-motion: no-preference) {
+  .mx-acts-desc { animation: mx-rise 0.3s var(--ease-out) both; }
+}
+.mx-matrix-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-in); }
+.mx-matrix { min-width: 560px; }
+.mx-matrix-r { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); align-items: center; }
+.mx-matrix-r + .mx-matrix-r { border-top: 1px solid var(--line); }
+.mx-matrix-r > span { padding: 9px 11px; font: 400 12.5px/1.35 var(--font-ui); color: var(--text-2); text-align: center; }
+.mx-matrix-r > span:first-child { text-align: left; }
+.mx-matrix-r.head > span { background: var(--surface-2); font: 500 10.5px/1.25 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.mx-matrix-r.head > span.on { color: var(--text-1); }
+.mx-matrix-e { color: var(--text-1) !important; }
+.mx-cell { transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+.mx-cell.yes { color: var(--ok); font-weight: 600; }
+.mx-cell.opt { color: var(--warn); font-size: 11.5px !important; }
+.mx-cell.no { color: var(--text-4); }
+.mx-cell.on { background: var(--accent-soft); }
+
+@media (max-width: 760px) {
+  .mx-people { grid-template-columns: 1fr; }
+  .mx-people-list { border-right: none; border-bottom: 1px solid var(--line); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mx-person-l { display: none; }
+  .mx-rules-r { grid-template-columns: 1fr 1fr; }
+  .mx-rules-r.head { display: none; }
+  .mx-rules-tool { grid-column: 1 / -1; }
+  .mx-acts { grid-template-columns: repeat(2, 1fr); }
+  .mx-act:nth-child(3) { border-left: none; }
+  .mx-act:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-acts-desc { animation: none; }
+}

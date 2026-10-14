@@ -220,6 +220,22 @@ export default function McpConnectors() {
         server-side on every call.
       </p>
       <p>
+        On top of the org-wide rules, each connector has a <strong>People</strong> panel: who
+        signed in, which account they used (for example their GitHub username), and when they last
+        used it. An org admin can <strong>revoke</strong> one person&apos;s sign-in (it&apos;s revoked
+        at the provider too), <strong>turn the connector off</strong> for just that person, or{" "}
+        <strong>block single tools</strong> for them. When the org&apos;s rules and the person&apos;s
+        rules disagree, the stricter one wins, and the person is told an admin blocked the tool for
+        their account. See{" "}
+        <Link href="/docs/en/connect-mcp#personal-connectors">managing people on a connector</Link>.
+      </p>
+      <p>
+        When someone leaves, the platform admin can act on their whole account: suspend it, revoke
+        access (which signs out every machine and removes every connector sign-in, revoking it at
+        the provider where supported), block it, or delete it permanently. See{" "}
+        <Link href="/docs/en/connect-mcp#account-actions">account actions</Link>.
+      </p>
+      <p>
         Each person&apos;s token is encrypted with their organization&apos;s key, stored per person
         and connector, read only for that person&apos;s own calls, and <strong>never shared</strong>.
         Disconnect deletes the token and revokes it at the provider where the provider supports it.
@@ -377,7 +393,7 @@ export default function McpConnectors() {
             <tr><td>Master key</td><td>Held in the deployment&apos;s secret store. A pluggable key-provider interface exists; a cloud KMS/HSM provider isn&apos;t implemented yet.</td></tr>
             <tr><td>Rotating static header credentials</td><td>Headers can&apos;t be edited in place. Re-register the server to rotate them.</td></tr>
             <tr><td>Tools removed upstream</td><td>Tools that disappear from a server&apos;s tool list aren&apos;t automatically retired.</td></tr>
-            <tr><td>Personal-connector tiers</td><td>Tiers drive the agent&apos;s approval prompts; they aren&apos;t a server-side permission. Access is the person&apos;s own provider permissions plus the org&apos;s tool block list.</td></tr>
+            <tr><td>Personal-connector tiers</td><td>Tiers drive the agent&apos;s approval prompts; they aren&apos;t a server-side permission. Access is the person&apos;s own provider permissions, plus the org&apos;s tool block list and any tools an admin blocked for that person.</td></tr>
             <tr><td>Audit verification</td><td>Hashes are stored and shown, but the console has no one-click chain-verification tool yet.</td></tr>
             <tr><td>Audit retention on tenant deletion</td><td>Audit history can&apos;t be deleted, so deleting an organization with audit history is refused. Offboarding a tenant is a deliberate, recorded operation.</td></tr>
             <tr><td>Private-network servers on the shared cloud</td><td>Blocked by design. Available in self-hosted deployments via a deployment flag.</td></tr>
