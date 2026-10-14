@@ -90,7 +90,7 @@ export default function Founder() {
           <div className={`founder-person reveal reveal-up ${deepak.shown ? "shown" : ""}`} ref={deepak.ref}>
             <div className={`founder-person-photo reveal-clip ${deepak.shown ? "shown" : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/deepak.jpeg" alt="Deepak Khimavath, co-founder of Kryex Labs" />
+              <img src="/deepak-khimavath.jpg" alt="Deepak Khimavath, co-founder of Kryex Labs" />
             </div>
             <div className="founder-person-info">
               <h3>Deepak Khimavath</h3>
