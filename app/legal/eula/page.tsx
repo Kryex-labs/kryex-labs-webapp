@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../../legal.css";
 import Nav from "@/components/Nav";
@@ -7,12 +8,13 @@ import AskAssistant from "@/components/AskAssistant";
 import * as I from "@/components/Icons";
 import { loadEula } from "@/lib/eula";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "End User License Agreement — Kryex Labs",
-  description: "The End User License Agreement for Kryex Code, the Kryex desktop app.",
-  alternates: { canonical: "https://www.kryexlabs.com/legal/eula" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/legal/eula" },
-};
+  description:
+    "The End User License Agreement for Kryex Code, the Kryex desktop app.",
+  path: "/legal/eula",
+  kicker: "Legal",
+});
 
 export default function EulaPage() {
   const blocks = loadEula();

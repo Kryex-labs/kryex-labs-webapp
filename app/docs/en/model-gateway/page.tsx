@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
-  title: "Model Gateway — Kryex Docs",
-  description: "What happens to every single model call before it reaches an upstream provider.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Model Gateway for AI Coding Agents — Kryex Docs",
+  description:
+    "What happens to every single model call before it reaches an upstream provider.",
+  path: "/docs/en/model-gateway",
+  kicker: "Docs",
+});
 
 /* Product doc §10.1 — the six things checked on every model call, in
    order. This is the "brain" side of the brain/hands split — see

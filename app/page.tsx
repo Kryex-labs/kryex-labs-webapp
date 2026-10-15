@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 
-export const metadata: Metadata = {
-  title: { absolute: "Kryex — The Coding Agent Structurally Incapable of Going Around You" },
-  description: "Kryex Code plans, writes, and runs real work inside your own infrastructure — subagents, background tasks, memory, all of it. Every action is authorized against a live grant before it runs, not after.",
-  alternates: { canonical: "https://www.kryexlabs.com" },
-  openGraph: {
-    type: "website",
-    title: "Kryex — The Coding Agent Structurally Incapable of Going Around You",
-    description: "Kryex Code plans, writes, and runs real work inside your own infrastructure — subagents, background tasks, memory, all of it. Every action is authorized against a live grant before it runs, not after.",
-    url: "https://www.kryexlabs.com",
-  },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Kryex — Self-Hosted, Governed AI Coding Agent for Enterprise",
+  description:
+    "An AI coding agent that can't go around you. Every database, MCP, shell and browser action is checked against live grants before it runs. Self-hosted or air-gapped.",
+  path: "/",
+});
 import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
 import CapabilityReveal from "@/components/CapabilityReveal";

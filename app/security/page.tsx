@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import "../security.css";
 import Nav from "@/components/Nav";
 import SecurityHero from "@/components/SecurityHero";
@@ -14,12 +15,13 @@ import SecurityIdentity from "@/components/SecurityIdentity";
 import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
 
-export const metadata: Metadata = {
-  title: "Security — Kryex",
-  description: "Self-hosted, air-gap-capable AI governance. Credentials never leave your infrastructure. Every check is live, every audit trail is yours alone.",
-  alternates: { canonical: "https://www.kryexlabs.com/security" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/security" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Security — Self-Hosted, Air-Gapped AI Coding Agent | Kryex",
+  description:
+    "How Kryex keeps AI coding agents inside your walls: self-hosted or fully air-gapped, credentials that never reach a laptop, authorization before execution, and an audit trail you own.",
+  path: "/security",
+  kicker: "Security",
+});
 
 export default function SecurityPage() {
   return (

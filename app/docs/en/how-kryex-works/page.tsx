@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import SystemDiagram from "@/components/SystemDiagram";
@@ -30,10 +31,13 @@ const COMPONENTS = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Architecture — Kryex Docs",
-  description: "The Brain and the Hands — how Kryex Desktop, Server, and Admin form one continuous chain of custody.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "How Kryex Works: Architecture — Kryex Docs",
+  description:
+    "The Brain and the Hands — how Kryex Desktop, Server, and Admin form one continuous chain of custody.",
+  path: "/docs/en/how-kryex-works",
+  kicker: "Docs",
+});
 
 export default function HowKryexWorks() {
   return (

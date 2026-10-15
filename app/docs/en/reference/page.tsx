@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Reference — Kryex Docs",
-  description: "API reference, audit export guide and security-review FAQ, shared with customers during evaluation.",
-};
+  description:
+    "API reference, audit export guide and security-review FAQ, shared with customers during evaluation.",
+  path: "/docs/en/reference",
+  kicker: "Docs",
+});
 
 const ITEMS = [
   { title: "API Reference", body: "Tool Proxy and Model Gateway endpoints, with request and response shapes." },

@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 import SubagentParallel from "@/components/SubagentParallel";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Subagents & Parallel Delegation — Kryex Docs",
-  description: "Multiple delegate_task calls in one turn now genuinely run at the same time, on separate worker threads, with the locking that makes that safe.",
-};
+  description:
+    "Multiple delegate_task calls in one turn now genuinely run at the same time, on separate worker threads, with the locking that makes that safe.",
+  path: "/docs/en/subagents",
+  kicker: "Docs",
+});
 
 const ROLES = [
   {

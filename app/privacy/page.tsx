@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../docs.css";
 import Nav from "@/components/Nav";
@@ -7,13 +8,13 @@ import AskAssistant from "@/components/AskAssistant";
 import DocsPageHead from "@/components/DocsPageHead";
 import * as I from "@/components/Icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Privacy Policy — Kryex Labs",
   description:
     "What kryexlabs.com actually collects, why, and who it's shared with — the demo form, the AI assistant, and analytics, itemized honestly.",
-  alternates: { canonical: "https://www.kryexlabs.com/privacy" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/privacy" },
-};
+  path: "/privacy",
+  kicker: "Legal",
+});
 
 /* Scoped deliberately to this WEBSITE, not the Kryex Code product —
    see "Scope" below for why that line matters more for a governance

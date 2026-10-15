@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import "../about.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -7,12 +8,13 @@ import AskAssistant from "@/components/AskAssistant";
 import RevealText from "@/components/RevealText";
 import * as I from "@/components/Icons";
 
-export const metadata: Metadata = {
-  title: "Request a Demo — Kryex Labs",
-  description: "Talk to our team about how Kryex governs what your developers — and their agents — are allowed to execute, self-hosted, from day one.",
-  alternates: { canonical: "https://www.kryexlabs.com/demo" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/demo" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Book a Demo — Govern AI Coding Agents with Kryex",
+  description:
+    "Talk to our team about how Kryex governs what your developers — and their agents — are allowed to execute, self-hosted, from day one.",
+  path: "/demo",
+  kicker: "Demo",
+});
 
 const DEMO_POINTS = [
   "A real architecture walkthrough, not a slide deck",

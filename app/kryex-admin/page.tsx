@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../mcp-docs.css";
 import "../product.css";
@@ -11,13 +12,14 @@ import { McpTierCanvas } from "@/components/mcp/McpFigures";
 import * as I from "@/components/Icons";
 import * as TI from "@/components/ToolIcons";
 
-export const metadata: Metadata = {
-  title: "Kryex Admin — the control plane for coding agents",
+export const metadata: Metadata = pageMeta({
+  title: "Kryex Admin — Control Plane and Audit Log for Coding Agents",
   description:
-    "Kryex Admin is the console for Kryex: approvals inbox, people and roles, governed database and MCP connections, Kryex Code shell policy, model gateway and quotas, security findings and a hash-chained audit log.",
-  alternates: { canonical: "https://www.kryexlabs.com/kryex-admin" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/kryex-admin" },
-};
+    "One console to govern AI coding agents: an approvals inbox, per-person access to databases and MCP tools, shell command policy, model access and quotas, and a hash-chained audit log.",
+  path: "/kryex-admin",
+  card: "The control plane for coding agents.",
+  kicker: "Kryex Admin",
+});
 
 /* ═══════════════════════════════════════════════════════════════════════
    Kryex Admin — the console. Every page and label named here exists in

@@ -18,6 +18,11 @@ const BASE_URL = "https://www.kryexlabs.com";
 
 const ALL_URLS = [
   `${BASE_URL}/`,
+  `${BASE_URL}/kryex-code`,
+  `${BASE_URL}/kryex-admin`,
+  `${BASE_URL}/faq`,
+  `${BASE_URL}/air-gapped-ai-coding-agent`,
+  `${BASE_URL}/ai-coding-agent-governance`,
   `${BASE_URL}/security`,
   `${BASE_URL}/about`,
   `${BASE_URL}/demo`,
@@ -32,6 +37,8 @@ const ALL_URLS = [
   `${BASE_URL}/docs/en/deployment-modes`,
   `${BASE_URL}/docs/en/grants-identity`,
   `${BASE_URL}/docs/en/context-intelligence`,
+  `${BASE_URL}/docs/en/mcp-connectors`,
+  `${BASE_URL}/docs/en/connect-mcp`,
   `${BASE_URL}/docs/en/reference`,
 ];
 

@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Governed Web Research — Kryex Docs",
-  description: "A dedicated search-fetch-extract tool for the open web, governed through the exact same connection, grant, and audit system as a database or the browser.",
-};
+  description:
+    "A dedicated search-fetch-extract tool for the open web, governed through the exact same connection, grant, and audit system as a database or the browser.",
+  path: "/docs/en/governed-web-research",
+  kicker: "Docs",
+});
 
 const BACKENDS = [
   { name: "Built-in (DuckDuckGo / Google / Bing)", body: "Zero setup, zero signup, zero cost — one library queries any combination of the three, results merged and deduped by URL. The default for most orgs." },

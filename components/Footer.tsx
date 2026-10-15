@@ -128,6 +128,8 @@ export default function Footer() {
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
               <li><Link href="/docs/en/mcp-connectors">MCP connectors</Link></li>
+              <li><Link href="/air-gapped-ai-coding-agent">Air-gapped AI coding agent</Link></li>
+              <li><Link href="/ai-coding-agent-governance">Coding agent governance</Link></li>
               <li><Link href="/download">Download</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>
             </ul>
@@ -150,6 +152,7 @@ export default function Footer() {
               <li><Link href="/about">About</Link></li>
               <li><Link href="/demo">Contact</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
+              <li><Link href="/faq">FAQ</Link></li>
               <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
               <li className="foot-soon"><span>Blog<em className="foot-soon-tag">Soon</em></span></li>
             </ul>

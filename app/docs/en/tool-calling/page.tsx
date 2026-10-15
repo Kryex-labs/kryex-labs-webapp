@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Tool Calling & Governed Actions — Kryex Docs",
-  description: "How a SQL query, a shell command, or a browser action gets classified and intercepted before it ever executes.",
-};
+  description:
+    "How a SQL query, a shell command, or a browser action gets classified and intercepted before it ever executes.",
+  path: "/docs/en/tool-calling",
+  kicker: "Docs",
+});
 
 /* Product doc §7.2 — what the agent can actually do. Real capabilities,
    not a marketing list. */

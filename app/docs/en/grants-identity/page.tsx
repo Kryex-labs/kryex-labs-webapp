@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import * as I from "@/components/Icons";
 import CapabilityLadder from "@/components/CapabilityLadder";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Grants & Identity — Kryex Docs",
-  description: "The capability ladder, the grant formula, delegation, and the identity-federation roadmap.",
-};
+  description:
+    "The capability ladder, the grant formula, delegation, and the identity-federation roadmap.",
+  path: "/docs/en/grants-identity",
+  kicker: "Docs",
+});
 
 /* Five built-in roles, product doc §11.2 — permission bundles stored as
    structured data, not hardcoded checks. */

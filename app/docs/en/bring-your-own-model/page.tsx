@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import * as B from "@/components/BrandIcons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Bring Your Own Model — Kryex Docs",
-  description: "Every supported provider, how credentials are handled, and how fully local inference works.",
-};
+  description:
+    "Every supported provider, how credentials are handled, and how fully local inference works.",
+  path: "/docs/en/bring-your-own-model",
+  kicker: "Docs",
+});
 
 /* Product doc §9 — real providers only, and what each one actually
    requires to configure. Not a feature toggle: BYOM is the foundation

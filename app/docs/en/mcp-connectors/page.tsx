@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../../../mcp-docs.css";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import { McpCallFlow, McpTierCanvas, McpDrift, McpEnvelope } from "@/components/mcp/McpFigures";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "MCP Connectors: Architecture, Security & Governance — Kryex Docs",
   description:
     "How Kryex governs MCP: credentials held server-side, human-approved tool tiers with a safety floor, per-person per-tool grants, drift quarantine, tenant-sealed encryption, and a tamper-evident audit trail.",
-  alternates: { canonical: "https://www.kryexlabs.com/docs/en/mcp-connectors" },
-};
+  path: "/docs/en/mcp-connectors",
+  kicker: "Docs",
+});
 
 /* Source: Kryex MCP Connectors — Architecture, Security & Governance
    (13 Oct 2026). Every claim maps to shipped behaviour. Internal

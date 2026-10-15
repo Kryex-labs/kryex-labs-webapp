@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import Deployment from "@/components/Deployment";
@@ -15,10 +16,13 @@ import DocsPageHead from "@/components/DocsPageHead";
    Tool Calling guide — this page only ever described how you adopt
    Kryex in the first place, not what it connects to once adopted. */
 
-export const metadata: Metadata = {
-  title: "How It Deploys — Kryex Docs",
-  description: "Kryex is the agent. There's no separate client to trust and no other path in — every action already runs through the same gate before it happens.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Deployment: Self-Hosted and Air-Gapped — Kryex Docs",
+  description:
+    "Kryex is the agent. There's no separate client to trust and no other path in — every action already runs through the same gate before it happens.",
+  path: "/docs/en/deployment-modes",
+  kicker: "Docs",
+});
 
 export default function DeploymentDocs() {
   return (

@@ -19,6 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/legal/eula`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/demo`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/faq`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${BASE_URL}/air-gapped-ai-coding-agent`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${BASE_URL}/ai-coding-agent-governance`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${BASE_URL}/security/disclosure`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];

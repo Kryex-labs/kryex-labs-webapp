@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Context Intelligence — Kryex Docs",
-  description: "Auto-compression, editable working memory, cross-model context migration, and finding each model's real context limit instead of guessing.",
-};
+  description:
+    "Auto-compression, editable working memory, cross-model context migration, and finding each model's real context limit instead of guessing.",
+  path: "/docs/en/context-intelligence",
+  kicker: "Docs",
+});
 
 export default function ContextIntelligence() {
   return (

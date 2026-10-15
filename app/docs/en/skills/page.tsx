@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Skills — Kryex Docs",
-  description: "A saved, reusable procedure the agent finds and follows on its own — how a team deploys staging, how commit messages are written here — created by a form, an upload, or by just asking.",
-};
+  description:
+    "A saved, reusable procedure the agent finds and follows on its own — how a team deploys staging, how commit messages are written here — created by a form, an upload, or by just asking.",
+  path: "/docs/en/skills",
+  kicker: "Docs",
+});
 
 export default function Skills() {
   return (

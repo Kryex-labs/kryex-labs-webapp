@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import ComponentFlow from "@/components/ComponentFlow";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
-  title: "Getting Started — Kryex Docs",
-  description: "The five real steps to a governed first session: mode, model, connection, grant, enforcement.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Getting Started with Kryex Code — Kryex Docs",
+  description:
+    "The five real steps to a governed first session: mode, model, connection, grant, enforcement.",
+  path: "/docs/en/getting-started",
+  kicker: "Docs",
+});
 
 /* Real providers only (product doc §9) — BYOM configuration, not a
    feature toggle. Ollama/LM Studio need no key at all, run fully local. */

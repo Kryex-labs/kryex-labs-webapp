@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Kryex & API Management (APIM) — Kryex Docs",
-  description: "Kryex doesn't replace your API Management layer — it's the AI-native governance layer your existing APIM was never built to provide.",
-};
+  description:
+    "Kryex doesn't replace your API Management layer — it's the AI-native governance layer your existing APIM was never built to provide.",
+  path: "/docs/en/api-management",
+  kicker: "Docs",
+});
 
 export default function ApiManagement() {
   return (

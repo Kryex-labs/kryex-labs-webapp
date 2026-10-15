@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../../../mcp-docs.css";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 import { McpRegisterWizard, McpPeoplePanel, McpAccountActions } from "@/components/mcp/McpFigures";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "How to Connect an MCP Server — Kryex Docs",
   description:
     "Step-by-step setup for MCP in Kryex: register an organization MCP server, grant access per tool, publish and allow personal connectors, connect in Kryex Code, provider recipes for GitHub and Atlassian, and troubleshooting.",
-  alternates: { canonical: "https://www.kryexlabs.com/docs/en/connect-mcp" },
-};
+  path: "/docs/en/connect-mcp",
+  kicker: "Docs",
+});
 
 /* Source: Kryex MCP Connectors — Admin Configuration Guide (13 Oct 2026).
    Screen names, buttons and field labels are the console's own, so a

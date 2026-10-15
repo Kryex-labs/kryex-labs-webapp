@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import "../pricing.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -6,12 +7,14 @@ import PricingHero from "@/components/PricingHero";
 import PricingPlans from "@/components/PricingPlans";
 import AskAssistant from "@/components/AskAssistant";
 
-export const metadata: Metadata = {
-  title: "Pricing — Kryex Labs",
-  description: "Free to start with Kryex Code. Custom enterprise pricing for self-hosted, air-gapped deployments with full governance, RBAC, and audit trail control.",
-  alternates: { canonical: "https://www.kryexlabs.com/pricing" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/pricing" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Pricing — Free AI Coding Agent, Self-Hosted Enterprise | Kryex",
+  description:
+    "Start free with Kryex Code and included models, no API key needed. Enterprise adds self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail.",
+  path: "/pricing",
+  card: "Simple pricing for real builders.",
+  kicker: "Pricing",
+});
 
 export default function PricingPage() {
   return (

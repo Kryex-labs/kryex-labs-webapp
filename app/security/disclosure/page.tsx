@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import "../../docs.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -6,12 +7,13 @@ import AskAssistant from "@/components/AskAssistant";
 import DocsPageHead from "@/components/DocsPageHead";
 import * as I from "@/components/Icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Security Disclosure — Kryex Labs",
-  description: "How to report a security vulnerability in Kryex Code or kryexlabs.com, and what to expect after you do.",
-  alternates: { canonical: "https://www.kryexlabs.com/security/disclosure" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/security/disclosure" },
-};
+  description:
+    "How to report a security vulnerability in Kryex Code or kryexlabs.com, and what to expect after you do.",
+  path: "/security/disclosure",
+  kicker: "Security",
+});
 
 export default function SecurityDisclosurePage() {
   return (

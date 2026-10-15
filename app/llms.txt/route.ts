@@ -1,0 +1,49 @@
+import { ALL_DOC_PAGES } from "@/lib/docs-nav";
+import { SITE_URL } from "@/lib/seo";
+
+/* /llms.txt — the plain-text summary AI assistants and agents read to
+   understand a site (llmstxt.org format): what Kryex is, then links to
+   the pages that answer the most common questions. The full answers are
+   in /llms-full.txt. */
+export const dynamic = "force-static";
+
+export function GET() {
+  const docs = ALL_DOC_PAGES.map((p) => `- [${p.title}](${SITE_URL}/docs/en/${p.slug})`).join("\n");
+  const body = `# Kryex
+
+> Kryex is a governed, self-hosted AI coding agent for enterprises, built by Kryex Labs. Kryex Code is the desktop coding agent (Windows and macOS); Kryex Server authorizes every governed action before it runs and writes a hash-chained audit log; Kryex Admin is the control plane where an organization decides who can do what, on which system, with which model. Enterprise deployments run in your VPC or fully air-gapped.
+
+Key facts:
+- Kryex Code plans, edits code, runs commands, drives a browser, delegates to subagents and remembers the project, on the model you choose.
+- Every database statement, MCP tool call, browser and web-research action is checked against the person's live READ/WRITE/ADMIN grant on the server before it executes. Default is deny.
+- Credentials for governed systems stay encrypted on Kryex Server; they never reach the developer's machine.
+- Admins set Allow, Ask or Block per shell command category for every developer's agent, and can lock it on devices, even offline.
+- MCP tools stay quarantined until an admin approves them; a tool whose definition changes is re-quarantined.
+- Free plan: models included (GPT, Claude, Gemini, Qwen Coder, Mistral and more), no API key needed. Bring your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
+- Platforms: Windows 10/11 (64-bit) and macOS (early build). No Linux build.
+
+## Product
+- [Kryex Code — governed AI coding agent](${SITE_URL}/kryex-code)
+- [Kryex Admin — control plane for coding agents](${SITE_URL}/kryex-admin)
+- [Security](${SITE_URL}/security)
+- [Pricing](${SITE_URL}/pricing)
+- [Download](${SITE_URL}/download)
+
+## Guides
+- [FAQ](${SITE_URL}/faq)
+- [Running an AI coding agent air-gapped](${SITE_URL}/air-gapped-ai-coding-agent)
+- [Governing AI coding agents in the enterprise](${SITE_URL}/ai-coding-agent-governance)
+
+## Docs
+${docs}
+
+## Company
+- [About Kryex Labs](${SITE_URL}/about)
+- [Book a demo](${SITE_URL}/demo)
+- Contact: support@kryexlabs.com
+
+## Optional
+- [Full answers in one file](${SITE_URL}/llms-full.txt)
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

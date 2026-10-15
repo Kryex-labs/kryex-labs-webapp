@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import "../about.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -6,12 +7,14 @@ import Founder from "@/components/Founder";
 import AskAssistant from "@/components/AskAssistant";
 import RevealText from "@/components/RevealText";
 
-export const metadata: Metadata = {
-  title: "About — Kryex Labs",
-  description: "Kryex Labs builds the self-hosted execution-governance layer for enterprises that can't send their code, data, or infrastructure to someone else's cloud.",
-  alternates: { canonical: "https://www.kryexlabs.com/about" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/about" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "About Kryex Labs — Governance for AI Coding Agents",
+  description:
+    "Kryex Labs builds the governed, self-hosted AI coding agent for enterprises that can't send their code, data or infrastructure to someone else's cloud.",
+  path: "/about",
+  card: "Built for the enterprises everyone else locks out.",
+  kicker: "About",
+});
 
 export default function AboutPage() {
   return (

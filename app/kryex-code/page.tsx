@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../mcp-docs.css";
 import "../product.css";
@@ -12,13 +13,14 @@ import { WorkspaceMap, ModePicker } from "@/components/product/ProductFigures";
 import * as I from "@/components/Icons";
 import * as BI from "@/components/BrandIcons";
 
-export const metadata: Metadata = {
-  title: "Kryex Code — the governed coding agent for your desktop",
+export const metadata: Metadata = pageMeta({
+  title: "Kryex Code — Governed AI Coding Agent for Windows and macOS",
   description:
-    "Kryex Code is a desktop coding agent for Windows and macOS: plans, edits, runs commands, drives a browser, delegates to sub-agents and remembers your project — on any model, with every governed call checked on the server.",
-  alternates: { canonical: "https://www.kryexlabs.com/kryex-code" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/kryex-code" },
-};
+    "A desktop AI coding agent that plans, edits, runs commands, drives a browser and delegates to subagents on any model, with every governed action checked on the server first.",
+  path: "/kryex-code",
+  card: "The coding agent your security team will approve.",
+  kicker: "Kryex Code",
+});
 
 /* ═══════════════════════════════════════════════════════════════════════
    Kryex Code — the desktop app. Every feature named here was checked

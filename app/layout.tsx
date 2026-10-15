@@ -72,13 +72,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: BASE_URL,
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: BASE_URL,
     siteName: "Kryex Labs",
     title: TITLE,
     description: DESCRIPTION,
@@ -136,9 +132,11 @@ const websiteSchema = {
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Kryex",
+  name: "Kryex Code",
   applicationCategory: "DeveloperApplication",
-  operatingSystem: "Linux, Windows, macOS",
+  url: `${BASE_URL}/kryex-code`,
+  downloadUrl: `${BASE_URL}/download`,
+  operatingSystem: "Windows, macOS",
   description: "The coding agent for regulated enterprises — plans, writes, and runs real work self-hosted in your own infrastructure, with every action authorized against a live grant before it executes.",
   provider: {
     "@type": "Organization",
@@ -147,7 +145,9 @@ const softwareSchema = {
   },
   offers: {
     "@type": "Offer",
-    url: `${BASE_URL}/demo`,
+    price: "0",
+    priceCurrency: "USD",
+    url: `${BASE_URL}/pricing`,
   },
 };
 

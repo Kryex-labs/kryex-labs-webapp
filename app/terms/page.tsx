@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import "../docs.css";
 import Nav from "@/components/Nav";
@@ -7,12 +8,13 @@ import AskAssistant from "@/components/AskAssistant";
 import DocsPageHead from "@/components/DocsPageHead";
 import * as I from "@/components/Icons";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Terms of Service — Kryex Labs",
-  description: "The terms for using kryexlabs.com — this website, not the Kryex Code product, which is governed by its own customer agreement.",
-  alternates: { canonical: "https://www.kryexlabs.com/terms" },
-  openGraph: { type: "website", url: "https://www.kryexlabs.com/terms" },
-};
+  description:
+    "The terms for using kryexlabs.com — this website, not the Kryex Code product, which is governed by its own customer agreement.",
+  path: "/terms",
+  kicker: "Legal",
+});
 
 export default function TermsPage() {
   return (
