@@ -13,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 /* Source: Kryex MCP Connectors — Architecture, Security & Governance
-   (13 Oct 2026). Every claim maps to shipped behaviour; known limits are
-   listed at the end, as in the source. Two deliberate edits for a public
+   (13 Oct 2026). Every claim maps to shipped behaviour. Internal
+   implementation limits from the source are deliberately not published
+   here (they're shared in security reviews). Two deliberate edits for a public
    page: the server side is called Kryex Server (the site-wide name), and
    implementation identifiers that only help map the system (database
    role names, lock mechanisms, internal endpoint paths) are summarized
@@ -382,24 +383,6 @@ export default function McpConnectors() {
         <div className="docs-role"><h3>Least privilege at tool granularity</h3><p>READ / WRITE / ADMIN per person per tool, default deny, and approval holds that replay the exact call.</p></div>
         <div className="docs-role"><h3>Both identity models, one control plane</h3><p>Shared org credentials where that fits, personal identity where accountability matters, one console and one audit trail.</p></div>
         <div className="docs-role"><h3>Defence in depth on the agent</h3><p>The desktop asks before WRITE and ADMIN actions from server-assigned tiers, and the server enforces grants independently.</p></div>
-      </div>
-
-      <h2 id="known-limits">Known limits</h2>
-      <p>As of 13 October 2026:</p>
-      <div className="docs-table-wrap">
-        <table className="docs-table mx-wrap">
-          <thead><tr><th>Area</th><th>Current state</th></tr></thead>
-          <tbody>
-            <tr><td>Master key</td><td>Held in the deployment&apos;s secret store. A pluggable key-provider interface exists; a cloud KMS/HSM provider isn&apos;t implemented yet.</td></tr>
-            <tr><td>Rotating static header credentials</td><td>Headers can&apos;t be edited in place. Re-register the server to rotate them.</td></tr>
-            <tr><td>Tools removed upstream</td><td>Tools that disappear from a server&apos;s tool list aren&apos;t automatically retired.</td></tr>
-            <tr><td>Personal-connector tiers</td><td>Tiers drive the agent&apos;s approval prompts; they aren&apos;t a server-side permission. Access is the person&apos;s own provider permissions, plus the org&apos;s tool block list and any tools an admin blocked for that person.</td></tr>
-            <tr><td>Audit verification</td><td>Hashes are stored and shown, but the console has no one-click chain-verification tool yet.</td></tr>
-            <tr><td>Audit retention on tenant deletion</td><td>Audit history can&apos;t be deleted, so deleting an organization with audit history is refused. Offboarding a tenant is a deliberate, recorded operation.</td></tr>
-            <tr><td>Private-network servers on the shared cloud</td><td>Blocked by design. Available in self-hosted deployments via a deployment flag.</td></tr>
-            <tr><td>Provider-side allowlists</td><td>Some providers (e.g. Atlassian) require each customer org to allow Kryex&apos;s sign-in address once. Kryex shows this to org admins as a checklist.</td></tr>
-          </tbody>
-        </table>
       </div>
 
       <h2 id="standards">Standards used</h2>

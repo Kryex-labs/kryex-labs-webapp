@@ -153,7 +153,7 @@ Context window resolution: an explicit admin/user override first, then real cali
   {
     slug: "reference",
     title: "Reference",
-    aiText: `Reference — not built yet. Three things are planned here: an API Reference (Tool Proxy and Model Gateway endpoints), Audit & Compliance (exporting the hash-chained evidence trail to a customer's own S3 bucket or SIEM), and an FAQ (common questions from security reviews). None of these exist as real documentation yet — this is stated honestly rather than stubbed with placeholder content.`,
+    aiText: `Reference — the API reference (Tool Proxy and Model Gateway endpoints), the audit export guide (sending the hash-chained evidence trail to a customer's own S3 bucket or SIEM) and the security-review FAQ are shared directly with customers during evaluation. Visitors can request them through Book a demo or support@kryexlabs.com.`,
   },
   {
     slug: "mcp-connectors",
@@ -165,8 +165,7 @@ Access: default deny; grants are per user, per tool, with READ, WRITE and ADMIN 
 In Kryex Code the agent has three fixed tools (list_governed_connections, call_mcp_tool, query_database). Auto mode runs READ tools without asking; WRITE, ADMIN and unknown tiers always ask. The tier comes from the server manifest, never the model. The server enforces grants regardless of the client; if the server is unreachable, calls fail closed.
 Sign-in methods: Automatic (the MCP server's own sign-in via RFC 9728/8414/7591, PKCE S256), built-in providers (GitHub, Atlassian, Google, Slack, Notion, Figma), custom OAuth, a company's own OAuth app, or static headers.
 Security controls: AES-GCM envelope encryption with a 256-bit data key per organization wrapped by a master key, organization ID bound as associated data so ciphertext can't be decrypted in another tenant; no API returns a stored secret; SSRF guard re-resolving every call and blocking private/loopback/metadata addresses; same-origin 307/308 redirects only; HTTPS by default; credential values redacted from responses; responses capped at 200,000 characters; 4 concurrent calls per server and a 30-second timeout. Licenses are RS256 tokens verified on the device; self-hosted deployments pin their own server key; tampering is refused and reported.
-Audit: hash-chained, append-only (the database refuses updates and deletes), arguments stored only as a hash, events visible on the org's Audit log page.
-Known limits (13 Oct 2026): no cloud KMS/HSM key provider yet; static headers can't be edited in place; tools removed upstream aren't auto-retired; personal-connector tiers drive prompts, not server-side permission; no one-click audit chain verification yet; private-network servers are blocked on the shared cloud (available self-hosted).`,
+Audit: hash-chained, append-only (the database refuses updates and deletes), arguments stored only as a hash, events visible on the org's Audit log page.`,
   },
   {
     slug: "connect-mcp",

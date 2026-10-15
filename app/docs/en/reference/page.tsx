@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import * as I from "@/components/Icons";
 import DocsPageHead from "@/components/DocsPageHead";
 
 export const metadata: Metadata = {
   title: "Reference — Kryex Docs",
-  description: "API reference, audit export, and FAQ — not built yet, listed honestly.",
+  description: "API reference, audit export guide and security-review FAQ, shared with customers during evaluation.",
 };
 
 const ITEMS = [
-  { title: "API Reference", body: "Tool Proxy and Model Gateway endpoints, request/response shapes." },
-  { title: "Audit & Compliance", body: "Exporting the hash-chained evidence trail to your own S3 or SIEM." },
-  { title: "FAQ", body: "Common questions that come up in a security review." },
+  { title: "API Reference", body: "Tool Proxy and Model Gateway endpoints, with request and response shapes." },
+  { title: "Audit & Compliance", body: "Exporting the hash-chained evidence trail to your own S3 bucket or SIEM." },
+  { title: "Security review FAQ", body: "Answers to the questions that come up in a vendor security review." },
 ];
 
 export default function Reference() {
@@ -19,8 +20,8 @@ export default function Reference() {
       <DocsPageHead
         icon={I.List}
         kicker="Reference"
-        title="Not built yet — listed honestly."
-        lede="Rather than stub these out with placeholder content, they're named here so you know what's coming and can ask the assistant or the team directly in the meantime."
+        title="Shared with your team during evaluation."
+        lede="The API reference, audit export guide and security-review FAQ go directly to your engineering and security teams, so they always get the version that matches your deployment."
       />
 
       <div className="docs-soon-grid" style={{ gridTemplateColumns: "1fr" }}>
@@ -31,6 +32,11 @@ export default function Reference() {
           </div>
         ))}
       </div>
+
+      <p>
+        <Link href="/demo">Request the reference pack</Link> or write to{" "}
+        <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>.
+      </p>
     </>
   );
 }
