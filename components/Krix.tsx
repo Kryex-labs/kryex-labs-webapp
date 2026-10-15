@@ -55,6 +55,8 @@ const DOCS_PAGE_REFS: DocsPageRef[] = ALL_DOC_PAGES.map((p) => ({ slug: p.slug, 
    Nav.tsx by hand. */
 function pageMetaForPath(pathname: string): { pageLabel: string; docsPages: DocsPageRef[] } {
   if (pathname.startsWith("/docs")) return { pageLabel: "Docs", docsPages: DOCS_PAGE_REFS };
+  if (pathname.startsWith("/kryex-code")) return { pageLabel: "Kryex Code", docsPages: [] };
+  if (pathname.startsWith("/kryex-admin")) return { pageLabel: "Kryex Admin", docsPages: [] };
   if (pathname.startsWith("/security")) return { pageLabel: "Security", docsPages: [] };
   if (pathname.startsWith("/about")) return { pageLabel: "About", docsPages: [] };
   if (pathname.startsWith("/demo")) return { pageLabel: "Demo", docsPages: [] };

@@ -122,7 +122,8 @@ export default function Footer() {
           <div className="foot-col">
             <h3>Product</h3>
             <ul>
-              <li><Link href="/#product">Overview</Link></li>
+              <li><Link href="/kryex-code">Kryex Code</Link></li>
+              <li><Link href="/kryex-admin">Kryex Admin</Link></li>
               <li><Link href="/#system-architecture">Architecture</Link></li>
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>

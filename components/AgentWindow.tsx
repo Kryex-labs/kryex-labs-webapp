@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as I from "./Icons";
 import { WORKFLOWS, cellsAt, type Cell, type DiffLine, type Workflow } from "./workflows";
+import FileViewerPane from "./FileViewerPane";
 import Markdown from "./Markdown";
 import { ALL_MODELS, DEFAULT_MODEL, MODES, ModeMenu, ModelMenu, modelIcon } from "./Menus";
 import Palette from "./Palette";
@@ -112,18 +113,9 @@ export default function AgentWindow() {
      textarea (seeded from the diff's own post-edit lines — never
      fabricated content) rather than a decorative button. */
   const [fileViewer, setFileViewer] = useState<{ path: string; diff: DiffLine[] } | null>(null);
-  const [fvMode, setFvMode] = useState<"inline" | "side" | "edit">("inline");
-  const [fvEditText, setFvEditText] = useState("");
 
   const openFileViewer = useCallback((path: string, diff: DiffLine[]) => {
     setFileViewer({ path, diff });
-    setFvMode("inline");
-    setFvEditText(
-      diff
-        .filter((d) => d.n !== undefined)
-        .map((d) => d.t.replace(/^[+\- ] ?/, ""))
-        .join("\n"),
-    );
   }, []);
 
   /* The suggestion cards land a beat after the empty state itself, so a
@@ -480,6 +472,18 @@ export default function AgentWindow() {
      what's actually happening" rule showPage above already follows for
      the Browser pane, not a titlebar toggle the visitor has to find. */
   const planCell = !live ? cells.find((c): c is Extract<Cell, { k: "plan" }> => c.k === "plan") : undefined;
+  /* Every file this run's tool rows touched — the file viewer's tree and tabs. */
+  const wfFiles = useMemo(() => {
+    const out: string[] = [];
+    for (const st of wf?.steps ?? []) {
+      const c = st.op?.t === "add" ? st.op.cell : undefined;
+      if (c?.k !== "tools") continue;
+      for (const [, target] of c.rows) {
+        if (/^[\w.\-/]+\.[A-Za-z]{1,5}$/.test(target) && !out.includes(target)) out.push(target);
+      }
+    }
+    return out;
+  }, [wf]);
   /* The dock itself disappears — not an empty placeholder — the instant
      nothing is docked, the same as the real app (prototype/js/
      prototype.js: `app.classList.toggle('dock-hidden', vis.length === 0)`,
@@ -499,15 +503,12 @@ export default function AgentWindow() {
 
   return (
     <div className={`kx ${sidebarOpen ? "kx-sidebar-open" : ""}`}>
-      {/* ═══ Titlebar ═══ */}
+      {/* ═══ Titlebar — one row, as the app ships: sidebar toggle, session
+          and workspace on the left, search in the center, and the pane
+          toggles sitting right beside the window buttons. ═══ */}
       <div className="kx-titlebar">
         <div className="kx-tb-row kx-tb-row-1">
           <div className="kx-tb-left">
-            <div className="kx-win-controls" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
             <button
               type="button"
               className={`kx-icon-btn kx-sidebar-toggle ${sidebarOpen ? "active" : ""}`}
@@ -533,8 +534,6 @@ export default function AgentWindow() {
             <span className="kx-kbd">Ctrl</span>
             <span className="kx-kbd">K</span>
           </button>
-        </div>
-        <div className="kx-tb-row kx-tb-row-2">
           <div className="kx-tb-right">
             <button
               type="button"
@@ -544,15 +543,6 @@ export default function AgentWindow() {
               aria-pressed={showMemory}
             >
               <I.Brain className="ico ico-sm" />
-            </button>
-            <button
-              type="button"
-              className="kx-icon-btn"
-              onClick={toggleTheme}
-              title="Toggle theme"
-              aria-pressed={theme === "light"}
-            >
-              <I.Contrast className="ico ico-sm" />
             </button>
             <button
               type="button"
@@ -572,7 +562,19 @@ export default function AgentWindow() {
             >
               <I.Globe className="ico ico-sm" />
             </button>
-            <span className="kx-icon-btn" aria-hidden="true"><I.MoreVert className="ico ico-sm" /></span>
+            <button
+              type="button"
+              className="kx-icon-btn kx-more"
+              onClick={() => setPaletteOpen(true)}
+              title="More"
+            >
+              <I.MoreVert className="ico ico-sm" />
+            </button>
+            <div className="kx-win-controls" aria-hidden="true">
+              <span><I.Minus className="ico ico-sm" /></span>
+              <span><I.Square className="ico ico-xs" /></span>
+              <span className="close"><I.X className="ico ico-sm" /></span>
+            </div>
           </div>
         </div>
       </div>
@@ -867,90 +869,15 @@ export default function AgentWindow() {
         {/* ── Dock — not rendered at all while nothing is docked, so the
             center column's own flex:1 reclaims the width immediately. ── */}
         {dockOpen && (
-        <aside className="kx-dock">
+        <aside className={`kx-dock ${fileViewer ? "kx-dock-wide" : ""}`}>
           {fileViewer && (
-            <div className="kx-pane kx-pane-fileviewer">
-              <div className="kx-pane-head">
-                <span className="kx-pane-title"><I.Code className="ico ico-sm" /> File Viewer</span>
-                <span className="kx-fv-path" title={fileViewer.path}>{fileViewer.path}</span>
-                <span className="kx-spacer" />
-                <button type="button" className="kx-icon-btn" onClick={() => setFileViewer(null)} title="Close">
-                  <I.X className="ico ico-sm" />
-                </button>
-              </div>
-              <div className="kx-fv-toolbar">
-                <div className="kx-fv-modes">
-                  <button
-                    type="button"
-                    className={`kx-fv-mode-btn ${fvMode === "inline" ? "active" : ""}`}
-                    onClick={() => setFvMode("inline")}
-                  >
-                    Inline
-                  </button>
-                  <button
-                    type="button"
-                    className={`kx-fv-mode-btn ${fvMode === "side" ? "active" : ""}`}
-                    onClick={() => setFvMode("side")}
-                  >
-                    Side by side
-                  </button>
-                  <button
-                    type="button"
-                    className={`kx-fv-mode-btn ${fvMode === "edit" ? "active" : ""}`}
-                    onClick={() => setFvMode("edit")}
-                  >
-                    <I.Pencil className="ico ico-xs" /> Edit
-                  </button>
-                </div>
-              </div>
-              <div className="kx-fv-body">
-                {fvMode === "inline" && (
-                  <div className="kx-tdiff kx-fv-inline">
-                    {fileViewer.diff.map((d, n) => (
-                      <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
-                        <span className="kx-tdiff-num">{d.o ?? ""}</span>
-                        <span className="kx-tdiff-num">{d.n ?? ""}</span>
-                        <span className="kx-tdiff-content">{d.t}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {fvMode === "side" && (
-                  <div className="kx-fv-side">
-                    <div className="kx-fv-side-col">
-                      <div className="kx-fv-side-label">Before</div>
-                      {fileViewer.diff
-                        .filter((d) => d.k !== "add")
-                        .map((d, n) => (
-                          <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
-                            <span className="kx-tdiff-num">{d.o ?? ""}</span>
-                            <span className="kx-tdiff-content">{d.t}</span>
-                          </div>
-                        ))}
-                    </div>
-                    <div className="kx-fv-side-col">
-                      <div className="kx-fv-side-label">After</div>
-                      {fileViewer.diff
-                        .filter((d) => d.k !== "del")
-                        .map((d, n) => (
-                          <div className={`kx-tdiff-line ${d.k ?? ""}`} key={n}>
-                            <span className="kx-tdiff-num">{d.n ?? ""}</span>
-                            <span className="kx-tdiff-content">{d.t}</span>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-                {fvMode === "edit" && (
-                  <textarea
-                    className="kx-fv-editor"
-                    value={fvEditText}
-                    onChange={(e) => setFvEditText(e.target.value)}
-                    spellCheck={false}
-                  />
-                )}
-              </div>
-            </div>
+            <FileViewerPane
+              key={fileViewer.path}
+              path={fileViewer.path}
+              diff={fileViewer.diff}
+              files={wfFiles}
+              onClose={() => setFileViewer(null)}
+            />
           )}
 
           {planCell && !planClosed && <PlanPane plan={planCell} onClose={() => setPlanClosed(true)} />}

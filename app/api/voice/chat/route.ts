@@ -42,6 +42,8 @@ type Msg = { role: "user" | "assistant"; content: string };
    is what keeps that from happening again. */
 const STATIC_PAGES: { path: string; label: string }[] = [
   { path: "/", label: "Home" },
+  { path: "/kryex-code", label: "Kryex Code" },
+  { path: "/kryex-admin", label: "Kryex Admin" },
   { path: "/#product", label: "Product" },
   { path: "/#deployment", label: "Deployment" },
   { path: "/security", label: "Security" },

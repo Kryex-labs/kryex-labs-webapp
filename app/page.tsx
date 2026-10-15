@@ -15,14 +15,13 @@ export const metadata: Metadata = {
 import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
 import CapabilityReveal from "@/components/CapabilityReveal";
-import Capabilities from "@/components/Capabilities";
 import SystemDiagram from "@/components/SystemDiagram";
-import AgentAtWork from "@/components/AgentAtWork";
 import Enforcement from "@/components/Enforcement";
 import CoreClaims from "@/components/CoreClaims";
 import Deployment from "@/components/Deployment";
 import Comparison from "@/components/Comparison";
 import PricingTeaser from "@/components/PricingTeaser";
+import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 import * as I from "@/components/Icons";
 
@@ -65,9 +64,8 @@ export default function Home() {
         </div>
       </section>
 
-      <Capabilities />
+      <ToolConnectors />
       <SystemDiagram />
-      <AgentAtWork />
       <Enforcement />
       <CoreClaims />
       <Deployment />

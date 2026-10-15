@@ -23,7 +23,7 @@
   user-select: none;
 }
 
-/* ═══ Titlebar — two rows, exactly as the app ═════════════════════════ */
+/* ═══ Titlebar — one row, exactly as the app ══════════════════════════ */
 .kx-titlebar { flex: none; display: flex; flex-direction: column; background: var(--bg); }
 .kx-tb-row { display: flex; align-items: center; min-width: 0; }
 /* Row 1 is a 3-column grid, not a flex row — the search bar sits in the
@@ -34,9 +34,8 @@
    left after the OTHER siblings, which skews left the moment nothing
    balances it on the right (exactly what happened after the win-controls
    moved off the right edge for the macOS titlebar treatment). */
-.kx-tb-row-1 { height: 40px; padding: 0 var(--s-3); display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; column-gap: var(--s-3); align-items: center; }
-.kx-tb-left { grid-column: 1; justify-self: start; display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-.kx-tb-row-2 { height: 28px; padding: 0 var(--s-3) var(--s-1); gap: var(--s-2); }
+.kx-tb-row-1 { height: 44px; padding: 0 var(--s-3); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+.kx-tb-left { grid-column: 1; justify-self: stretch; display: flex; align-items: center; gap: var(--s-3); min-width: 0; overflow: hidden; }
 
 .kx-icon-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -97,23 +96,20 @@
   box-shadow: var(--ring);
 }
 
-/* macOS-style traffic lights, leftmost element of the titlebar — the
-   universal "premium native app" convention every comparable product
-   screenshot uses, regardless of which OS the real app actually ships
-   on. Plain colored dots, no hover state: real macOS only reveals the
-   glyph on hover, and a static screenshot doesn't have a live hover to
-   show, so a hover effect here would just look unfinished. */
-.kx-win-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+/* Window buttons — minimize, maximize, close — at the far right, with
+   the pane toggles sitting just before them, as on the Windows build. */
+.kx-win-controls { display: flex; align-items: center; gap: 2px; flex: none; margin-left: var(--s-2); margin-right: calc(var(--s-2) * -1); }
 .kx-win-controls span {
-  width: 12px; height: 12px;
-  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 30px;
+  color: var(--text-3);
+  border-radius: var(--r-ctl);
   cursor: default;
 }
-.kx-win-controls span:nth-child(1) { background: #ff5f57; }
-.kx-win-controls span:nth-child(2) { background: #febc2e; }
-.kx-win-controls span:nth-child(3) { background: #28c840; }
 
-.kx-tb-right { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+.kx-tb-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
+.kx-tb-right > .kx-icon-btn { width: 28px; height: 28px; }
+.kx-tb-right .kx-more { color: var(--accent); }
 
 /* ═══ Main — floating cards on the app ground ════════════════════════ */
 .kx-main {
@@ -1105,6 +1101,11 @@
   background: transparent;
   min-width: 0; min-height: 0;
 }
+.kx-dock-wide { width: min(560px, 46%); }
+/* The file under review gets the most room; other open panes share the rest. */
+.kx-dock-wide .kx-pane-fileviewer { flex: 3 1 0; }
+.kx-dock-wide .kx-pane-browser { flex: 2 1 0; }
+.kx-dock-wide .kx-pane-terminal { height: 120px; }
 .kx-pane {
   display: flex; flex-direction: column; min-height: 0;
   background: var(--surface-1);
@@ -1136,73 +1137,70 @@
    weight as the browser pane, since it's the pane most worth a user's
    attention when it's open. ─────────────────────────────────────────── */
 .kx-pane-fileviewer { flex: 1 1 auto; box-shadow: var(--ring), var(--shadow-pop); }
-.kx-fv-path {
-  min-width: 0; flex: 0 1 auto;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 400 var(--fs-caption)/1 var(--font-mono);
-  color: var(--text-3);
+/* ── File viewer (app layout): header, tree, tabs, side-by-side diff ── */
+.kx-fv2-head { height: 38px; gap: 2px; padding: 0 var(--s-2); border-bottom: 1px solid var(--line); }
+.kx-fv2-head .kx-icon-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.kx-fv2-tree-btn { margin-right: var(--s-2); }
+.kx-fv2-badge {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 16px; padding: 0 3px; margin-right: var(--s-2);
+  font: 700 9px/1 var(--font-mono); letter-spacing: 0.02em;
+  border: 1px solid; border-radius: 3px;
 }
-.kx-fv-toolbar {
-  flex: none;
-  display: flex; align-items: center;
-  padding: 0 var(--s-3) var(--s-2);
-  border-bottom: 1px solid var(--line);
+.kx-fv2-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 var(--fs-caption)/1 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-2);
 }
-.kx-fv-modes {
-  display: flex; gap: 2px; padding: 2px;
-  background: var(--surface-2);
-  border-radius: var(--r-in);
-}
-.kx-fv-mode-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 24px; padding: 0 var(--s-2);
-  font: 500 var(--fs-caption)/1 var(--font-ui);
-  color: var(--text-3);
-  background: transparent;
-  border: none; border-radius: 6px;
-  cursor: pointer;
-  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
-}
-.kx-fv-mode-btn:hover { color: var(--text-1); }
-.kx-fv-mode-btn.active { color: var(--text-1); background: var(--surface-4); box-shadow: var(--ring); }
+.kx-fv2-count { flex: none; margin-right: 2px; font: 400 var(--fs-caption)/1 var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.kx-fv2-up { transform: rotate(180deg); }
+.kx-fv2-sep { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--line); }
 
-.kx-fv-body { flex: 1; min-height: 0; overflow: auto; padding: var(--s-3); }
-.kx-fv-inline { margin-top: 0; max-height: none; }
+.kx-fv2-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 136px minmax(0, 1fr); }
+.kx-fv2-body.no-tree { grid-template-columns: minmax(0, 1fr); }
+.kx-fv2-tree { min-height: 0; overflow: auto; padding: var(--s-2) 0; border-right: 1px solid var(--line); scrollbar-width: none; }
+.kx-fv2-tree::-webkit-scrollbar { display: none; }
+.kx-fv2-node {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  height: 26px; padding-right: var(--s-2);
+  font: 400 var(--fs-caption)/1 var(--font-ui); color: var(--text-3); text-align: left;
+  background: transparent; border: none; white-space: nowrap;
+}
+.kx-fv2-node span { overflow: hidden; text-overflow: ellipsis; }
+.kx-fv2-node.dir { color: var(--text-3); }
+.kx-fv2-node.file { cursor: pointer; }
+.kx-fv2-node.file:hover { color: var(--text-1); background: var(--surface-2); }
+.kx-fv2-node.file.active { color: var(--text-1); background: var(--surface-3); }
+.kx-fv2-node .ico { flex: none; color: var(--text-4); }
+.kx-fv2-chev { width: 10px; height: 10px; }
 
-.kx-fv-side {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-2);
-  height: 100%;
+.kx-fv2-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.kx-fv2-tabs { flex: none; display: flex; height: 34px; border-bottom: 1px solid var(--line); overflow: hidden; }
+.kx-fv2-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 46%;
+  padding: 0 var(--s-3);
+  font: 400 var(--fs-caption)/1 var(--font-ui); color: var(--text-3);
+  background: transparent; border: none; border-right: 1px solid var(--line);
+  box-shadow: inset 0 -2px 0 transparent; cursor: pointer; white-space: nowrap;
 }
-.kx-fv-side-col {
-  border-radius: var(--r-ctl);
-  box-shadow: var(--ring);
-  background: var(--surface-1);
-  overflow: auto;
-}
-.kx-fv-side-label {
-  position: sticky; top: 0;
-  padding: 6px var(--s-3);
-  font: 600 10px/1 var(--font-ui);
-  letter-spacing: 0.05em; text-transform: uppercase;
-  color: var(--text-4);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--line);
-}
-.kx-fv-side .kx-tdiff-line { width: 100%; }
+.kx-fv2-tab span { overflow: hidden; text-overflow: ellipsis; }
+.kx-fv2-tab:hover { color: var(--text-1); }
+.kx-fv2-tab.active { color: var(--text-1); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
+.kx-fv2-tab .ico { flex: none; color: var(--text-3); }
 
-.kx-fv-editor {
-  width: 100%; height: 100%;
-  padding: var(--s-3);
-  font: 400 12px/1.7 var(--font-mono);
-  color: var(--text-1);
-  background: var(--surface-1);
-  border: none; border-radius: var(--r-ctl);
-  box-shadow: var(--ring);
-  resize: none;
-}
-.kx-fv-editor:focus-visible { box-shadow: var(--ring-focus); }
+.kx-fv2-diff { flex: 1; min-height: 0; overflow: auto; padding: var(--s-1) 0; font: 400 11.5px/1.75 var(--font-mono); }
+.kx-fv2-row { display: grid; grid-template-columns: 1fr 1fr; }
+.kx-fv2-cell { display: grid; grid-template-columns: 36px minmax(0, 1fr); min-width: 0; }
+.kx-fv2-cell + .kx-fv2-cell { border-left: 1px solid var(--line); }
+.kx-fv2-num { padding-right: 8px; text-align: right; color: var(--text-4); font-variant-numeric: tabular-nums; user-select: none; }
+.kx-fv2-code { padding: 0 var(--s-2); color: var(--text-2); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.kx-fv2-cell.del { background: color-mix(in srgb, var(--deleted) 14%, transparent); }
+.kx-fv2-cell.del .kx-fv2-num { color: var(--deleted); }
+.kx-fv2-cell.add { background: color-mix(in srgb, var(--added) 13%, transparent); }
+.kx-fv2-cell.add .kx-fv2-num { color: var(--added); }
+.kx-fv2-cell.pad { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--text-4) 10%, transparent) 5px 6px); }
+.kx-fv2-row.cur .kx-fv2-cell.del .kx-fv2-code, .kx-fv2-row.cur .kx-fv2-cell.add .kx-fv2-code { color: var(--text-1); }
+.kx-fv2-empty { padding: var(--s-4) var(--s-3); font: 400 var(--fs-caption)/1.5 var(--font-ui); color: var(--text-4); }
 
 /* ── "Open in file viewer" — the pill under an inline diff that opens
    the same change in the dedicated pane. ────────────────────────────── */
@@ -1533,6 +1531,7 @@
 
 /* ═══ Responsive — below the readable width, the dock and sidebar go ═══ */
 @media (max-width: 1120px) {
+  .kx-tb-row-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 280px) minmax(0, 1fr); }
   .kx-dock { display: none; }
   /* Opens a pane that lives in the dock — dead click below the width
      where the dock itself is hidden, so the trigger goes with it. */
@@ -1571,7 +1570,8 @@
   /* Search pill's gone, so the centered-column grid has nothing left to
      center — collapse back to a single track sized to the left cluster
      instead of leaving its old middle/right tracks as dead empty space. */
-  .kx-tb-row-1 { grid-template-columns: auto; justify-content: start; }
+  .kx-tb-row-1 { grid-template-columns: minmax(0, 1fr) auto; }
+  .kx-tb-right { grid-column: 2; }
 
   /* Attach / model / context / permission stay on ONE row at this width
      — each chip goes compact instead of the row wrapping. A long model
@@ -1630,4 +1630,10 @@
     max-width: none;
     z-index: 60;
   }
+}
+
+/* Phone: the workspace badge and window buttons give way so the session
+   name and pane toggles keep their room. */
+@media (max-width: 560px) {
+  .kx-ws-badge, .kx-win-controls { display: none; }
 }

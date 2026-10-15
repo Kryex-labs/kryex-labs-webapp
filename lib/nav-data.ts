@@ -20,11 +20,10 @@ export const PRODUCT_MENU: NavMegaMenu = {
     {
       groups: [
         {
-          heading: "Overview",
+          heading: "Products",
           items: [
-            { label: "Overview", href: "/#product" },
-            { label: "Capabilities", href: "/#capabilities" },
-            { label: "System architecture", href: "/#system-architecture" },
+            { label: "Kryex Code", href: "/kryex-code" },
+            { label: "Kryex Admin", href: "/kryex-admin" },
           ],
         },
       ],
@@ -34,6 +33,7 @@ export const PRODUCT_MENU: NavMegaMenu = {
         {
           heading: "How it works",
           items: [
+            { label: "System architecture", href: "/#system-architecture" },
             { label: "Governance walkthrough", href: "/#architecture" },
             { label: "Deployment modes", href: "/#deployment" },
           ],
