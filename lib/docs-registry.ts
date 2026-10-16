@@ -101,14 +101,17 @@ A fully self-hosted, BYOM-only deployment is first-class, not a degraded fallbac
   {
     slug: "model-gateway",
     title: "Model Gateway",
-    aiText: `Model Gateway — Kryex's governance layer for the brain. Every model call, from every developer, passes through it before reaching an upstream provider. Six things happen on every call, in order:
-1. Authenticate — via a short-lived Kryex license, not a raw provider API key; clients never see or hold upstream credentials for gateway-routed models.
-2. Check live account status — a suspension takes effect immediately on the next call, not after a license expires up to 24 hours later.
-3. Resolve model access — is this model enabled, and is this user granted access directly or covered by an "open to all" policy.
-4. Enforce quota — a per-user-per-model override first, falling back to the tier-based daily allowance; a user over budget gets a clear response with exactly when it resets.
-5. Proxy the call — translating wire formats transparently, streaming the response back exactly as the client expects.
-6. Record usage — tokens in/out, latency, outcome, for both admin dashboards and the user's own quota accounting, without blocking the completion.
-Requesting more access: a one-click "request more access" affordance in the client lands in the admin's approvals inbox; granting it both unblocks the user and automatically resolves the pending request.`,
+    aiText: `Model Gateway — Kryex's governance layer for the brain, part of Kryex Server. Every model call, from every developer, passes through it before reaching a provider. Six things happen on every call, in order:
+1. Authenticate — a short-lived RS256-signed Kryex license, not a raw provider API key; clients never see or hold upstream credentials for gateway models.
+2. Check live account status — account, device and block list are re-checked on every call; a suspension takes effect on the next call, not when the license expires up to 24 hours later.
+3. Resolve model access — the model must be enabled and the person granted it directly or covered by "Everyone in this organization". New models start disabled.
+4. Enforce quota — the most specific limit wins: a per-person override for that model, then the model's default, then the person's shared pool or their tier's default. Limits reset daily at midnight UTC or on a rolling window from first use. Over the limit, the response says when it resets and lists up to five other models the person can still use.
+5. Proxy the call — clients use one OpenAI-compatible API; the gateway translates to Anthropic Messages (tools, images, PDFs) and Gemini's native API and streams back as server-sent events.
+6. Record usage — tokens in/out, cached tokens, latency and outcome; accounting can never break a completion.
+Providers in the gateway: OpenAI, Anthropic, Google Gemini, Azure OpenAI, OpenRouter, Mistral, DeepSeek, Groq, Together, Fireworks, Cohere, xAI, Perplexity, Cerebras, DeepInfra, NVIDIA, AWS Bedrock via API key, and any OpenAI-compatible endpoint. Local models (Ollama, LM Studio) and AWS Bedrock with AWS credentials run through Kryex Code's own keys, not the gateway. Provider keys are stored encrypted with the organization's key.
+Prompt caching: for Anthropic models the gateway marks the tool list, system prompt and conversation for the provider's prompt cache.
+Data: usage metadata only — no prompt or completion content is stored and no conversation state is kept between requests.
+Requesting more access: the person requests more from the client; it lands in the admin's inbox, and granting the model or raising the limit unblocks them and resolves the request automatically.`,
   },
   {
     slug: "api-management",
