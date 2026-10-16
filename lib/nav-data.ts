@@ -1,33 +1,39 @@
-import { DOC_CATEGORIES } from "./docs-nav";
+/* ═══════════════════════════════════════════════════════════════════════
+   Mega-menu content for the four nav items with a dropdown (Product,
+   Security, Docs, Resources). Every href points at a real page or a real
+   in-page section id, never an invented one.
 
-/* Mega-menu content for the three nav items with enough real content to
-   warrant a dropdown (Product, Security, Docs) — every href below points
-   at a real page or a real in-page section id, never an invented one.
+   One shape for every menu, so they all read the same:
+   - `featured` — 3–4 "start here" entries, each with an icon and a
+     one-line description (the left panel).
+   - `columns` — short plain link lists (the right panel), one group per
+     column, kept to similar lengths so columns end level.
+   - `footer` — a row of arrow links for everything else.
+   Labels are sentence case throughout.
+   ═══════════════════════════════════════════════════════════════════════ */
 
-   A column can hold more than one heading group (Docs packs several
-   doc categories into each of its 3 columns, divider-separated, matching
-   a standard multi-group mega-menu layout) — Product and Security just
-   use one group per column, which is the same shape with nothing extra
-   going on. */
-
+export type NavIcon =
+  | "Terminal" | "BarChart" | "Layers" | "Shield" | "Lock" | "List" | "Play"
+  | "Code" | "Server" | "Check" | "Database" | "Globe" | "Brain";
 export type NavMegaItem = { label: string; href: string };
+export type NavFeatured = { label: string; href: string; desc: string; icon: NavIcon };
 export type NavMegaGroup = { heading: string; items: NavMegaItem[] };
 export type NavMegaColumn = { groups: NavMegaGroup[] };
-export type NavMegaMenu = { columns: NavMegaColumn[]; footer: NavMegaItem[] };
+export type NavMegaMenu = {
+  featuredHeading: string;
+  featured: NavFeatured[];
+  columns: NavMegaColumn[];
+  footer: NavMegaItem[];
+};
 
 export const PRODUCT_MENU: NavMegaMenu = {
+  featuredHeading: "Products",
+  featured: [
+    { label: "Kryex Code", href: "/kryex-code", desc: "The governed coding agent", icon: "Terminal" },
+    { label: "Kryex Admin", href: "/kryex-admin", desc: "Control plane for coding agents", icon: "BarChart" },
+    { label: "Pricing", href: "/pricing", desc: "Free and Enterprise plans", icon: "Layers" },
+  ],
   columns: [
-    {
-      groups: [
-        {
-          heading: "Products",
-          items: [
-            { label: "Kryex Code", href: "/kryex-code" },
-            { label: "Kryex Admin", href: "/kryex-admin" },
-          ],
-        },
-      ],
-    },
     {
       groups: [
         {
@@ -36,17 +42,7 @@ export const PRODUCT_MENU: NavMegaMenu = {
             { label: "System architecture", href: "/#system-architecture" },
             { label: "Governance walkthrough", href: "/#architecture" },
             { label: "Deployment modes", href: "/#deployment" },
-          ],
-        },
-      ],
-    },
-    {
-      groups: [
-        {
-          heading: "Compare & buy",
-          items: [
             { label: "Comparison", href: "/#comparison" },
-            { label: "Pricing", href: "/pricing" },
           ],
         },
       ],
@@ -59,17 +55,22 @@ export const PRODUCT_MENU: NavMegaMenu = {
 };
 
 export const SECURITY_MENU: NavMegaMenu = {
+  featuredHeading: "Security",
+  featured: [
+    { label: "Security overview", href: "/security", desc: "Self-hosted and air-gap-capable", icon: "Shield" },
+    { label: "Authorization", href: "/security#authorization", desc: "Checked before anything runs", icon: "Lock" },
+    { label: "The evidence trail", href: "/security#audit", desc: "A hash-chained audit log", icon: "List" },
+  ],
   columns: [
     {
       groups: [
         {
-          heading: "Architecture & access",
+          heading: "Architecture",
           items: [
             { label: "How it's put together", href: "/security#architecture" },
-            { label: "Authorization", href: "/security#authorization" },
             { label: "MCP connectors", href: "/security#connectors" },
             { label: "Filesystem sandboxing", href: "/security#sandbox" },
-            { label: "Network & transport", href: "/security#network" },
+            { label: "Network and transport", href: "/security#network" },
           ],
         },
       ],
@@ -77,9 +78,8 @@ export const SECURITY_MENU: NavMegaMenu = {
     {
       groups: [
         {
-          heading: "Assurance & monitoring",
+          heading: "Assurance",
           items: [
-            { label: "The evidence trail", href: "/security#audit" },
             { label: "Live, not cached", href: "/security#live" },
             { label: "Anomaly detection", href: "/security#anomaly" },
             { label: "Enterprise identity", href: "/security#identity" },
@@ -89,48 +89,64 @@ export const SECURITY_MENU: NavMegaMenu = {
     },
   ],
   footer: [
-    { label: "Security Disclosure", href: "/security/disclosure" },
+    { label: "Security disclosure", href: "/security/disclosure" },
     { label: "Request a security review", href: "/demo" },
   ],
 };
 
-/* One group per real doc category (lib/docs-nav.ts) — never hand-duplicated
-   labels/hrefs, so this can't drift out of sync with the actual docs IA. */
-function catGroup(id: string): NavMegaGroup {
-  const c = DOC_CATEGORIES.find((cat) => cat.id === id);
-  if (!c) throw new Error(`nav-data: unknown doc category id "${id}"`);
-  return { heading: c.label, items: c.pages.map((p) => ({ label: p.short, href: `/docs/en/${p.slug}` })) };
-}
-
 export const DOCS_MENU: NavMegaMenu = {
-  /* Three balanced columns (~5–6 links each) so the panel stays short. */
-  columns: [
-    { groups: [catGroup("getting-started"), catGroup("agent-intelligence"), catGroup("whats-new")] },
-    { groups: [catGroup("architecture"), catGroup("models"), catGroup("reference")] },
-    { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("connectors")] },
+  featuredHeading: "Start here",
+  featured: [
+    { label: "Getting started", href: "/docs/en/getting-started", desc: "Your first governed session", icon: "Play" },
+    { label: "How Kryex works", href: "/docs/en/how-kryex-works", desc: "Code, Server and Admin", icon: "Layers" },
+    { label: "MCP connectors", href: "/docs/en/mcp-connectors", desc: "How every tool is governed", icon: "Code" },
+    { label: "Deployment", href: "/docs/en/deployment-modes", desc: "Self-hosted and air-gapped", icon: "Server" },
   ],
-  footer: [
-    { label: "All documentation", href: "/docs" },
-    { label: "Getting started", href: "/docs/en/getting-started" },
-  ],
-};
-
-/* Reading material — the answer guides, the blog and the FAQ — kept out of
-   Docs so each menu stays short and means one thing. */
-export const RESOURCES_MENU: NavMegaMenu = {
   columns: [
     {
       groups: [
         {
-          heading: "Guides",
+          heading: "The agent",
           items: [
-            { label: "Coding agent governance", href: "/ai-coding-agent-governance" },
-            { label: "Policy enforcement", href: "/ai-agent-policy-enforcement" },
-            { label: "MCP server security", href: "/mcp-server-security" },
+            { label: "Skills", href: "/docs/en/skills" },
+            { label: "Memory", href: "/docs/en/memory" },
+            { label: "Subagents", href: "/docs/en/subagents" },
+            { label: "Web research", href: "/docs/en/governed-web-research" },
+            { label: "Context intelligence", href: "/docs/en/context-intelligence" },
           ],
         },
       ],
     },
+    {
+      groups: [
+        {
+          heading: "Governance",
+          items: [
+            { label: "Tool calling", href: "/docs/en/tool-calling" },
+            { label: "Grants and identity", href: "/docs/en/grants-identity" },
+            { label: "Model gateway", href: "/docs/en/model-gateway" },
+            { label: "Bring your own model", href: "/docs/en/bring-your-own-model" },
+            { label: "API management", href: "/docs/en/api-management" },
+          ],
+        },
+      ],
+    },
+  ],
+  footer: [
+    { label: "All documentation", href: "/docs" },
+    { label: "Connect an MCP server", href: "/docs/en/connect-mcp" },
+    { label: "Reference", href: "/docs/en/reference" },
+  ],
+};
+
+export const RESOURCES_MENU: NavMegaMenu = {
+  featuredHeading: "Guides",
+  featured: [
+    { label: "Coding agent governance", href: "/ai-coding-agent-governance", desc: "Eight controls to put in place", icon: "Check" },
+    { label: "Policy enforcement", href: "/ai-agent-policy-enforcement", desc: "Server-side vs client-side", icon: "Lock" },
+    { label: "MCP server security", href: "/mcp-server-security", desc: "Securing every tool", icon: "Shield" },
+  ],
+  columns: [
     {
       groups: [
         {

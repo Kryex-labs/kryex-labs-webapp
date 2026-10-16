@@ -109,7 +109,7 @@ export default function MobileNav({
                 </div>
                 {isOpen && (
                   <div className="mobile-nav-sub">
-                    {menu.columns.flatMap((col) => col.groups).map((g) => (
+                    {[{ heading: menu.featuredHeading, items: menu.featured }, ...menu.columns.flatMap((col) => col.groups)].map((g) => (
                       <div className="mobile-nav-sub-col" key={g.heading}>
                         <span className="mobile-nav-sub-heading">{g.heading}</span>
                         {g.items.map((it) => (
