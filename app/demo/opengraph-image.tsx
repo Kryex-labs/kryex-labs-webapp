@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { brandMark } from "../../lib/og-brand";
 
 export const runtime = "edge";
 export const alt = "Kryex — Request a demo";
@@ -8,7 +9,8 @@ export const contentType = "image/png";
 /* Same rationale as app/security/opengraph-image.tsx — its own card
    instead of falling back to the generic homepage one. Copy pulled
    from the real page (app/demo/page.tsx). */
-export default function DemoOpengraphImage() {
+export default async function DemoOpengraphImage() {
+  const mark = await brandMark();
   return new ImageResponse(
     (
       <div
@@ -25,22 +27,7 @@ export default function DemoOpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: "#2E90FF",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#05070C",
-            }}
-          >
-            K
-          </div>
+          {mark}
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}>Kryex Labs</div>
           <div
             style={{

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { brandMark } from "../../lib/og-brand";
 
 export const runtime = "edge";
 export const alt = "Kryex — Self-hosted and air-gap-capable by construction";
@@ -11,7 +12,8 @@ export const contentType = "image/png";
    every route fell back to before this. Same template as the root
    opengraph-image, real copy pulled from the actual page (app/security/
    page.tsx), not written fresh for the card. */
-export default function SecurityOpengraphImage() {
+export default async function SecurityOpengraphImage() {
+  const mark = await brandMark();
   return new ImageResponse(
     (
       <div
@@ -28,22 +30,7 @@ export default function SecurityOpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: "#2E90FF",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#05070C",
-            }}
-          >
-            K
-          </div>
+          {mark}
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}>Kryex Labs</div>
           <div
             style={{

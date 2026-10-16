@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { brandMark } from "../lib/og-brand";
 
 export const runtime = "edge";
-export const alt = "Kryex Labs — the self-hosted execution engine for enterprise AI engineering";
+export const alt = "Kryex — ship real work with an agent that can't go around you";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -9,7 +10,8 @@ export const contentType = "image/png";
    dark palette (--page/--text-1/--accent from globals.css) instead of a
    fabricated design, so the link preview looks like it came from the
    same product. */
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const mark = await brandMark();
   return new ImageResponse(
     (
       <div
@@ -26,22 +28,7 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: "#2E90FF",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#05070C",
-            }}
-          >
-            K
-          </div>
+          {mark}
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}>Kryex Labs</div>
         </div>
 
@@ -56,7 +43,7 @@ export default function OpengraphImage() {
             maxWidth: 980,
           }}
         >
-          The self-hosted execution engine for enterprise AI engineering
+          Ship real work with an agent that can&apos;t go around you.
         </div>
 
         <div
@@ -69,8 +56,8 @@ export default function OpengraphImage() {
             color: "#B2B7C2",
           }}
         >
-          Every action policy-checked before it runs — self-hosted, air-gap-capable, logged to
-          storage only you can read.
+          The governed, self-hosted AI coding agent for enterprise. Every action is checked
+          against a live grant before it runs.
         </div>
       </div>
     ),

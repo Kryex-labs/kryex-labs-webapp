@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { brandMark } from "../../lib/og-brand";
 import type { NextRequest } from "next/server";
 
 export const runtime = "edge";
@@ -8,10 +9,14 @@ export const runtime = "edge";
    own headline, so a link to /kryex-admin previews as Kryex Admin rather
    than as the homepage. Input is length-capped; it's only ever drawn as
    text. */
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
+  const mark = await brandMark();
   const p = req.nextUrl.searchParams;
-  const title = (p.get("t") || "Kryex Labs").slice(0, 110);
-  const kicker = (p.get("k") || "").slice(0, 40);
+  /* Older shared links used "+" for spaces, and some crawlers re-encode it
+     as a literal "+" — no headline uses one, so turn it back into a space. */
+  const clean = (v: string | null) => (v || "").replace(/\+/g, " ").trim();
+  const title = (clean(p.get("t")) || "Kryex Labs").slice(0, 110);
+  const kicker = clean(p.get("k")).slice(0, 40);
 
   return new ImageResponse(
     (
@@ -29,22 +34,7 @@ export function GET(req: NextRequest) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: "#2E90FF",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#05070C",
-            }}
-          >
-            K
-          </div>
+          {mark}
           <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}>Kryex Labs</div>
         </div>
 

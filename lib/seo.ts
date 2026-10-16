@@ -25,10 +25,12 @@ type PageMetaInput = {
   type?: "website" | "article";
 };
 
+/* encodeURIComponent, not URLSearchParams: URLSearchParams writes spaces
+   as "+", and some link-preview crawlers re-encode that "+" literally, so
+   the card read "The+coding+agent…". %20 survives every crawler. */
 export function ogImageUrl(card: string, kicker?: string) {
-  const q = new URLSearchParams({ t: card });
-  if (kicker) q.set("k", kicker);
-  return `/og?${q.toString()}`;
+  const q = `t=${encodeURIComponent(card)}` + (kicker ? `&k=${encodeURIComponent(kicker)}` : "");
+  return `/og?${q}`;
 }
 
 /* Segments with their own designed opengraph-image file. An explicit
