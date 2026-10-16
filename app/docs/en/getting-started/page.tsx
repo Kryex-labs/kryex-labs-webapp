@@ -9,7 +9,7 @@ import DocsCaseStudy from "@/components/DocsCaseStudy";
 export const metadata: Metadata = pageMeta({
   title: "Getting Started with Kryex Code — Kryex Docs",
   description:
-    "The five real steps to a governed first session: mode, model, connection, grant, enforcement.",
+    "Set up Kryex Code in five steps: pick a permission mode and a model, connect a database or tool, grant access, and see every action checked before it runs.",
   path: "/docs/en/getting-started",
   kicker: "Docs",
 });

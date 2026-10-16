@@ -10,7 +10,7 @@ import { useReducedMotion, useReveal } from "./useReveal";
    in visual scale across the docs, not the same diagram at the same size
    on every page. */
 const PIECES = [
-  { label: "Kryex Desktop", sub: "the client", icon: I.Terminal },
+  { label: "Kryex Code", sub: "the client", icon: I.Terminal },
   { label: "Kryex Server", sub: "the fulcrum", icon: I.Shield },
   { label: "Kryex Admin", sub: "the control plane", icon: I.BarChart },
 ];

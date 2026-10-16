@@ -13,7 +13,7 @@ import DocsCaseStudy from "@/components/DocsCaseStudy";
 const COMPONENTS = [
   {
     icon: I.Terminal,
-    name: "Kryex Desktop",
+    name: "Kryex Code",
     role: "The client",
     body: "Where developers work. A native, autonomous coding agent — a standalone desktop app for Windows and macOS, with an integrated terminal and browser pane.",
   },
@@ -34,7 +34,7 @@ const COMPONENTS = [
 export const metadata: Metadata = pageMeta({
   title: "How Kryex Works: Architecture — Kryex Docs",
   description:
-    "The Brain and the Hands — how Kryex Desktop, Server, and Admin form one continuous chain of custody.",
+    "The Brain and the Hands — how Kryex Code, Kryex Server and Kryex Admin form one continuous chain of custody.",
   path: "/docs/en/how-kryex-works",
   kicker: "Docs",
 });
@@ -76,7 +76,7 @@ export default function HowKryexWorks() {
       <h2 id="three-components">Three components, one system</h2>
       <p>
         Kryex Server is the fulcrum — the only component with a database, the only one that makes
-        an authorization decision, the only one that writes the audit log. Desktop and Admin are
+        an authorization decision, the only one that writes the audit log. Kryex Code and Kryex Admin are
         both thin by design: neither enforces anything on its own, they only ask Server and render
         what it decides.
       </p>

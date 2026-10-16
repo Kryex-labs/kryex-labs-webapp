@@ -43,7 +43,7 @@ export default function SecurityIdentity() {
           <span className="sec-eyebrow">Enterprise identity</span>
           <RevealText as="h2" lines={["Federated identity, not a second directory to manage."]} />
           <p className="sec-sub">
-            Once live, authentication for Kryex Desktop and Kryex Admin flows entirely through
+            Once live, authentication for Kryex Code and Kryex Admin flows entirely through
             your own identity provider — Kryex never becomes a separately-managed identity
             source inside your organization. The grants engine already treats groups as
             first-class principals today, built from day one to become live mirrors of your

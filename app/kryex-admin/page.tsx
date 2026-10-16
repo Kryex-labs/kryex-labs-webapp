@@ -243,7 +243,7 @@ export default function KryexAdminPage() {
               <span className="pd-eyebrow">Self-hosted</span>
               <h2 className="pd-h2">Your infrastructure. <span className="pd-muted">Your administrators. Your rules.</span></h2>
               <p className="pd-sub">
-                On Kryex Cloud, Kryex Labs operates the platform. Self-hosted or air-gapped, your
+                On the hosted service, Kryex Labs operates the platform. Self-hosted or air-gapped, your
                 own administrators run all of it.
               </p>
             </div>

@@ -74,7 +74,7 @@ const HUBS = [
   {
     id: "desktop",
     icon: I.Terminal,
-    title: "Kryex Desktop",
+    title: "Kryex Code",
     role: "THE CLIENT",
     body: "Where developers work — an autonomous coding agent, any model, every action governed.",
     left: 150 / 900,

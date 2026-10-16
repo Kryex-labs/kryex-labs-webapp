@@ -122,7 +122,7 @@ const organizationSchema = {
     contactType: "customer service",
     availableLanguage: "English",
   },
-  sameAs: ["https://www.linkedin.com/company/kryex-labs"],
+  sameAs: ["https://www.linkedin.com/company/kryex-labs", "https://github.com/Kryex-labs"],
 };
 
 const websiteSchema = {

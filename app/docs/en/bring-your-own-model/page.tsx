@@ -7,9 +7,9 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Bring Your Own Model — Kryex Docs",
+  title: "Bring Your Own Model (BYOM): Providers and Security — Kryex Docs",
   description:
-    "Every supported provider, how credentials are handled, and how fully local inference works.",
+    "Bring your own model (BYOM) to Kryex: 20+ providers with your own API keys, your company's OpenAI-compatible endpoint, or fully local models with Ollama or LM Studio, and how credentials are kept secure.",
   path: "/docs/en/bring-your-own-model",
   kicker: "Docs",
 });
