@@ -77,19 +77,36 @@
   --nav-mega-cols: 2; /* set inline per-menu in NavMegaMenu.tsx, read by both sizing and the grid below */
   position: absolute; top: 100%; left: -16px;
   margin-top: 14px;
-  min-width: calc(var(--nav-mega-cols) * 190px);
+  min-width: calc(var(--nav-mega-cols) * 212px);
   max-width: min(calc(var(--nav-mega-cols) * 260px), calc(100vw - 32px));
+  max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin;
   background: var(--surface-1);
   border-radius: var(--r-ovl);
   box-shadow: var(--shadow-pop);
-  padding: 22px 0;
+  padding: 20px 0 18px;
   opacity: 0; transform: translateY(-6px) scale(0.98);
   pointer-events: none;
   transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
 .nav-item-wrap.open .nav-mega { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-@media (min-width: 901px) and (max-width: 1140px) {
-  .nav-item-end .nav-mega { left: auto; right: -16px; transform-origin: top right; }
+/* Mid widths: a panel opening from a right-hand trigger would run off
+   the screen (and, even hidden, make the page scroll sideways), so every
+   panel centres under the nav bar instead. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .nav-inner { position: relative; }
+  .nav-item-wrap { position: static; }
+  .nav-mega { left: 0; right: 0; width: max-content; margin-left: auto; margin-right: auto; transform-origin: top center; }
+}
+/* Eight nav items need tighter spacing below ~1180px, and below ~1060px
+   the "Deployment" link (also in the Product menu as "Deployment modes")
+   steps aside so "Request a demo" never runs off the edge. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .nav-inner { gap: 24px; }
+  .nav-links { gap: 20px; }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .nav-links > a[href="/#deployment"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-mega { transform: none; transition: opacity var(--dur-2) var(--ease-out); }
@@ -104,8 +121,8 @@
   grid-template-columns: repeat(var(--nav-mega-cols), 1fr);
 }
 .nav-mega-col {
-  display: flex; flex-direction: column; gap: 20px; min-width: 0;
-  padding: 0 24px;
+  display: flex; flex-direction: column; gap: 16px; min-width: 0;
+  padding: 0 22px;
 }
 .nav-mega-col:first-child { padding-left: 22px; }
 .nav-mega-col:last-child { padding-right: 22px; }
@@ -116,13 +133,13 @@
   font: 600 10.5px/1 var(--font-ui);
   letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--text-4);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .nav-mega-link {
   color: var(--text-2);
-  font-size: 13.5px;
+  font-size: 13.5px; line-height: 1.35;
   text-decoration: none;
-  padding: 7px 8px; margin: 0 -8px;
+  padding: 6px 8px; margin: 0 -8px;
   border-radius: var(--r-ctl);
   transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
@@ -130,7 +147,7 @@
 
 .nav-mega-footer {
   display: flex; flex-wrap: wrap; gap: 8px 20px;
-  margin-top: 20px; padding: 16px 22px 0;
+  margin-top: 16px; padding: 14px 22px 0;
   border-top: 1px solid var(--line);
 }
 .nav-mega-foot-link {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import * as I from "./Icons";
 import MobileNav from "./MobileNav";
 import NavMegaMenu from "./NavMegaMenu";
-import { PRODUCT_MENU, SECURITY_MENU, DOCS_MENU } from "@/lib/nav-data";
+import { PRODUCT_MENU, SECURITY_MENU, DOCS_MENU, RESOURCES_MENU } from "@/lib/nav-data";
 
 /* Three items carry a real mega-menu (enough actual content underneath
    them to differentiate — see lib/nav-data.ts); the rest stay plain
@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { href: "/security", label: "Security", menu: SECURITY_MENU },
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", menu: DOCS_MENU },
+  { href: "/blog", label: "Resources", menu: RESOURCES_MENU },
   { href: "/about", label: "About" },
   { href: "/download", label: "Download" },
 ];
@@ -27,11 +28,6 @@ const NAV_LINKS = [
    items specifically). */
 const MOBILE_LINKS = NAV_LINKS.map(({ href, label }) => ({ href, label }));
 
-/* The right-most dropdown (Docs) is wide; on mid-size screens it would run
-   past the viewport edge — even while hidden, which made the whole page
-   scroll sideways — so between the mobile breakpoint and ~1140px it opens
-   leftward from its trigger instead (site.css .nav-item-end). */
-const LAST_MENU = [...NAV_LINKS].reverse().find((l) => l.menu);
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -86,7 +82,7 @@ export default function Nav() {
             l.menu ? (
               <div
                 key={l.href}
-                className={`nav-item-wrap ${l === LAST_MENU ? "nav-item-end" : ""} ${openMenu === l.label ? "open" : ""}`}
+                className={`nav-item-wrap ${openMenu === l.label ? "open" : ""}`}
                 onMouseEnter={() => openNow(l.label)}
                 onMouseLeave={scheduleClose}
               >
@@ -119,7 +115,7 @@ export default function Nav() {
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         links={MOBILE_LINKS}
-        menus={{ Product: PRODUCT_MENU, Security: SECURITY_MENU, Docs: DOCS_MENU }}
+        menus={{ Product: PRODUCT_MENU, Security: SECURITY_MENU, Docs: DOCS_MENU, Resources: RESOURCES_MENU }}
       />
     </nav>
   );

@@ -102,29 +102,61 @@ function catGroup(id: string): NavMegaGroup {
   return { heading: c.label, items: c.pages.map((p) => ({ label: p.short, href: `/docs/en/${p.slug}` })) };
 }
 
-/* Answer guides and the FAQ — the pages written for the questions
-   security teams search for. */
-const GUIDES_GROUP: NavMegaGroup = {
-  heading: "Guides",
-  items: [
-        { label: "FAQ", href: "/faq" },
-        { label: "Coding agent governance", href: "/ai-coding-agent-governance" },
-        { label: "AI agent policy enforcement", href: "/ai-agent-policy-enforcement" },
-        { label: "Air-gapped AI coding agent", href: "/air-gapped-ai-coding-agent" },
-        { label: "On-premise AI coding assistant", href: "/on-premise-ai-coding-assistant" },
-        { label: "MCP server security", href: "/mcp-server-security" },
-        { label: "Shadow AI coding agents", href: "/shadow-ai-coding-agents" },
-  ],
-};
-
 export const DOCS_MENU: NavMegaMenu = {
+  /* Three balanced columns (~5–6 links each) so the panel stays short. */
   columns: [
-    { groups: [catGroup("getting-started"), catGroup("agent-intelligence")] },
-    { groups: [catGroup("architecture"), catGroup("models"), GUIDES_GROUP] },
-    { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("connectors"), catGroup("whats-new"), catGroup("reference")] },
+    { groups: [catGroup("getting-started"), catGroup("agent-intelligence"), catGroup("whats-new")] },
+    { groups: [catGroup("architecture"), catGroup("models"), catGroup("reference")] },
+    { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("connectors")] },
   ],
   footer: [
     { label: "All documentation", href: "/docs" },
     { label: "Getting started", href: "/docs/en/getting-started" },
+  ],
+};
+
+/* Reading material — the answer guides, the blog and the FAQ — kept out of
+   Docs so each menu stays short and means one thing. */
+export const RESOURCES_MENU: NavMegaMenu = {
+  columns: [
+    {
+      groups: [
+        {
+          heading: "Guides",
+          items: [
+            { label: "Coding agent governance", href: "/ai-coding-agent-governance" },
+            { label: "Policy enforcement", href: "/ai-agent-policy-enforcement" },
+            { label: "MCP server security", href: "/mcp-server-security" },
+          ],
+        },
+      ],
+    },
+    {
+      groups: [
+        {
+          heading: "Deploying",
+          items: [
+            { label: "Air-gapped agents", href: "/air-gapped-ai-coding-agent" },
+            { label: "On-premise checklist", href: "/on-premise-ai-coding-assistant" },
+            { label: "Shadow AI agents", href: "/shadow-ai-coding-agents" },
+          ],
+        },
+      ],
+    },
+    {
+      groups: [
+        {
+          heading: "Learn",
+          items: [
+            { label: "Blog", href: "/blog" },
+            { label: "FAQ", href: "/faq" },
+          ],
+        },
+      ],
+    },
+  ],
+  footer: [
+    { label: "Read the blog", href: "/blog" },
+    { label: "Questions about Kryex", href: "/faq" },
   ],
 };
