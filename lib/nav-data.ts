@@ -109,6 +109,7 @@ const GUIDES_GROUP: NavMegaGroup = {
   items: [
         { label: "FAQ", href: "/faq" },
         { label: "Coding agent governance", href: "/ai-coding-agent-governance" },
+        { label: "AI agent policy enforcement", href: "/ai-agent-policy-enforcement" },
         { label: "Air-gapped AI coding agent", href: "/air-gapped-ai-coding-agent" },
         { label: "On-premise AI coding assistant", href: "/on-premise-ai-coding-assistant" },
         { label: "MCP server security", href: "/mcp-server-security" },

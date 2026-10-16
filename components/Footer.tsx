@@ -149,6 +149,7 @@ export default function Footer() {
             <ul>
               <li><Link href="/faq">FAQ</Link></li>
               <li><Link href="/ai-coding-agent-governance">Coding agent governance</Link></li>
+              <li><Link href="/ai-agent-policy-enforcement">AI agent policy enforcement</Link></li>
               <li><Link href="/air-gapped-ai-coding-agent">Air-gapped AI coding agent</Link></li>
               <li><Link href="/on-premise-ai-coding-assistant">On-premise AI coding assistant</Link></li>
               <li><Link href="/mcp-server-security">MCP server security</Link></li>

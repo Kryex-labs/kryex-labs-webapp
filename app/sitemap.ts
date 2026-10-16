@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/faq`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/air-gapped-ai-coding-agent`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/ai-coding-agent-governance`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${BASE_URL}/ai-agent-policy-enforcement`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/on-premise-ai-coding-assistant`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/mcp-server-security`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/shadow-ai-coding-agents`, changeFrequency: "monthly", priority: 0.85 },

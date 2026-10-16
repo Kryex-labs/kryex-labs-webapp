@@ -46,7 +46,8 @@ export default function Page() {
             <p>
               Use these six questions with any vendor. Under each is how{" "}
               <Link href="/kryex-code">Kryex</Link> answers it. For fully disconnected environments, see{" "}
-              <Link href="/air-gapped-ai-coding-agent">running an AI coding agent air-gapped</Link>.
+              <Link href="/air-gapped-ai-coding-agent">running an AI coding agent air-gapped</Link>; for how
+              to judge any vendor's controls, see <Link href="/ai-agent-policy-enforcement">where AI agent policy is enforced</Link>.
             </p>
           </>
         ),
@@ -72,7 +73,7 @@ export default function Page() {
           },
           {
             t: "What stops the agent before it acts?",
-            need: "Logs after the fact aren't control. Ask how a write to production by someone without write access is prevented.",
+            need: "Logs after the fact aren't control. Ask how a write to production by someone without write access is prevented — and whether the rule lives on a server or in a file a developer can edit.",
             how: "Every governed action is checked against the person's live READ, WRITE or ADMIN grant on the server before it runs. Default is deny.",
           },
           {

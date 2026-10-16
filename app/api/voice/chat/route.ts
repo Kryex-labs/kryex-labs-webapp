@@ -47,6 +47,7 @@ const STATIC_PAGES: { path: string; label: string }[] = [
   { path: "/faq", label: "FAQ" },
   { path: "/air-gapped-ai-coding-agent", label: "Air-gapped AI coding agent guide" },
   { path: "/ai-coding-agent-governance", label: "AI coding agent governance guide" },
+  { path: "/ai-agent-policy-enforcement", label: "AI agent policy enforcement guide" },
   { path: "/on-premise-ai-coding-assistant", label: "Choosing an on-premise AI coding assistant" },
   { path: "/mcp-server-security", label: "Securing MCP servers in the enterprise" },
   { path: "/shadow-ai-coding-agents", label: "Shadow AI coding agents, and how to replace them" },

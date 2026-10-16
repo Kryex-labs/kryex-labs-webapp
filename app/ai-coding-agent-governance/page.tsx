@@ -138,7 +138,9 @@ export default function GovernancePage() {
               <p>
                 The controls below are what security teams ask for before they approve a coding agent
                 for engineers, with how <Link href="/kryex-admin">Kryex Admin</Link> and{" "}
-                <Link href="/kryex-code">Kryex Code</Link> provide each one.
+                <Link href="/kryex-code">Kryex Code</Link> provide each one. Before you compare
+                vendors, check <Link href="/ai-agent-policy-enforcement">where each one enforces its policy</Link> — on a server,
+                or in a file on the laptop.
               </p>
             </div>
           </div>

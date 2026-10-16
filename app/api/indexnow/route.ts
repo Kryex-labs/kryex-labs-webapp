@@ -23,6 +23,7 @@ const ALL_URLS = [
   `${BASE_URL}/faq`,
   `${BASE_URL}/air-gapped-ai-coding-agent`,
   `${BASE_URL}/ai-coding-agent-governance`,
+  `${BASE_URL}/ai-agent-policy-enforcement`,
   `${BASE_URL}/on-premise-ai-coding-assistant`,
   `${BASE_URL}/mcp-server-security`,
   `${BASE_URL}/shadow-ai-coding-agents`,

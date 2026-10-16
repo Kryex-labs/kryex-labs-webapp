@@ -13,3 +13,6 @@ build
 npm-debug.log*
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Internal working documents (competitive research etc.) — never published
+/internal/

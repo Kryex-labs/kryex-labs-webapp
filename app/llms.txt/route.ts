@@ -33,6 +33,7 @@ Key facts:
 - [FAQ](${SITE_URL}/faq)
 - [Running an AI coding agent air-gapped](${SITE_URL}/air-gapped-ai-coding-agent)
 - [Governing AI coding agents in the enterprise](${SITE_URL}/ai-coding-agent-governance)
+- [Where AI agent policy is actually enforced: server-side vs client-side](${SITE_URL}/ai-agent-policy-enforcement)
 - [Choosing an on-premise AI coding assistant](${SITE_URL}/on-premise-ai-coding-assistant)
 - [Securing MCP servers in the enterprise](${SITE_URL}/mcp-server-security)
 - [Shadow AI coding agents, and how to replace them](${SITE_URL}/shadow-ai-coding-agents)
