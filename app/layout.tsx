@@ -108,12 +108,12 @@ const organizationSchema = {
     {
       "@type": "Person",
       name: "Deepak Khimavath",
-      jobTitle: "Co-founder, Kryex Labs",
+      jobTitle: "Founder & Co-CEO, CTO",
     },
     {
       "@type": "Person",
       name: "Pranav Anurag",
-      jobTitle: "Co-founder, Kryex Labs",
+      jobTitle: "Founder & Co-CEO, CFO",
     },
   ],
   contactPoint: {

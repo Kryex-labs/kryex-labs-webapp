@@ -75,6 +75,8 @@
 .bl-toc nav { display: grid; gap: 2px; border-left: 1px solid var(--line); }
 .bl-toc nav a { padding: 6px 0 6px 14px; margin-left: -1px; border-left: 1px solid transparent; font-size: 13.5px; line-height: 1.4; color: var(--text-3); text-decoration: none; }
 .bl-toc nav a:hover { color: var(--text-1); border-left-color: var(--accent); }
+.bl-toc nav a.active { color: var(--text-1); border-left-color: var(--accent); }
+.bl-toc nav a { transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out); }
 .bl-share { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .bl-share .bl-toc-h { flex-basis: 100%; }
 .bl-share a { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--text-2); }

@@ -90,12 +90,12 @@ export default function Founder() {
           <div className={`founder-person reveal reveal-up ${deepak.shown ? "shown" : ""}`} ref={deepak.ref}>
             <div className={`founder-person-photo reveal-clip ${deepak.shown ? "shown" : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/deepak-khimavath.jpg" alt="Deepak Khimavath, co-founder of Kryex Labs" />
+              <img src="/deepak-khimavath.jpg" alt="Deepak Khimavath, Founder & Co-CEO and CTO of Kryex Labs" />
             </div>
             <div className="founder-person-info">
               <h3>Deepak Khimavath</h3>
               <span className="founder-person-role">
-                Co-founder, Kryex Labs
+                Founder &amp; Co-CEO, CTO
                 <a
                   className="founder-person-linkedin"
                   href="https://www.linkedin.com/in/deepak-khimavath-338074219/"
@@ -107,8 +107,8 @@ export default function Founder() {
                 </a>
               </span>
               <p>
-                Built Kryex end-to-end — the governance engine, the policy model, and the
-                infrastructure it runs on. Before Kryex, he built and shipped production AI agents
+                Built Kryex's governance engine, policy model and the infrastructure it runs
+                on. Before Kryex, he built and shipped production AI agents
                 at Eton Solutions: a PR review agent rolled out across multiple engineering teams
                 that cut review turnaround time and kept the team&apos;s standards consistent, and
                 a debugging agent developers used directly against their own tickets to track down
@@ -127,7 +127,7 @@ export default function Founder() {
             </div>
             <div className="founder-person-info">
               <h3>Pranav Anurag</h3>
-              <span className="founder-person-role">Co-founder, Kryex Labs</span>
+              <span className="founder-person-role">Founder &amp; Co-CEO, CFO</span>
               <p>
                 Previously Chief Growth &amp; Strategy Officer at a sponge iron manufacturer and
                 its parent company, where he led its turnaround after acquisition. At Kryex, his

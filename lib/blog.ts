@@ -27,8 +27,8 @@ export const AUTHORS: Record<AuthorId, Author> = {
   deepak: {
     id: "deepak",
     name: "Deepak Khimavath",
-    role: "Co-founder, Kryex Labs",
-    bio: "Built Kryex end-to-end — the governance engine, the policy model and the infrastructure it runs on. Before Kryex, he built and shipped production AI agents for code review and debugging.",
+    role: "Founder & Co-CEO, CTO",
+    bio: "Built Kryex's governance engine, policy model and the infrastructure it runs on. Before Kryex, he built and shipped production AI agents for code review and debugging.",
     photo: "/deepak-khimavath.jpg",
     initials: "DK",
     linkedin: "https://www.linkedin.com/in/deepak-khimavath-338074219/",
@@ -36,7 +36,7 @@ export const AUTHORS: Record<AuthorId, Author> = {
   pranav: {
     id: "pranav",
     name: "Pranav Anurag",
-    role: "Co-founder, Kryex Labs",
+    role: "Founder & Co-CEO, CFO",
     bio: "Leads Kryex's research into the market and what enterprises need from a governed coding agent. Previously Chief Growth & Strategy Officer, where he led a company's turnaround after acquisition.",
     initials: "PA",
   },

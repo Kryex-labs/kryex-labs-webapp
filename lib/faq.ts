@@ -118,7 +118,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Who makes Kryex?",
-        a: "Kryex is built by Kryex Labs, an enterprise software company founded in 2026 by Deepak Khimavath and Pranav Anurag. Kryex Labs builds governance for AI coding agents.",
+        a: "Kryex is built by Kryex Labs, an enterprise software company founded in 2026 by Deepak Khimavath (Founder & Co-CEO, CTO) and Pranav Anurag (Founder & Co-CEO, CFO). Kryex Labs builds governance for AI coding agents.",
         link: { href: "/about", label: "About Kryex Labs" },
       },
       {

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
 import JsonLd from "@/components/JsonLd";
 import ReadingProgress from "@/components/blog/ReadingProgress";
+import TocNav from "@/components/blog/TocNav";
 import { Avatar, Byline, PostCard } from "@/components/blog/BlogParts";
 import * as I from "@/components/Icons";
 import * as BI from "@/components/BrandIcons";
@@ -86,11 +87,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           <div className="bl-layout wrap">
             <aside className="bl-toc" aria-label="Contents">
               <span className="bl-toc-h">Contents</span>
-              <nav>
-                {post.toc.map((t) => (
-                  <a key={t.id} href={`#${t.id}`}>{t.label}</a>
-                ))}
-              </nav>
+              <TocNav items={post.toc} />
               <div className="bl-share">
                 <span className="bl-toc-h">Share</span>
                 <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${share}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"><BI.LinkedIn className="ico" /></a>
