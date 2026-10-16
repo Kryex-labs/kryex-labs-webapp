@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { ALL_DOC_PAGES } from "@/lib/docs-nav";
+import { visiblePosts } from "@/lib/blog";
 
 /* This deploy replaces the old kryexlabs.com agency site (services/about/
    contact + per-service pages) with the product site — same domain, a
@@ -37,5 +38,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...docPages];
+  /* Published posts only — drafts never reach the sitemap in production. */
+  const posts = visiblePosts();
+  const blogPages: MetadataRoute.Sitemap = posts.length
+    ? [
+        { url: `${BASE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
+        ...posts.map((p) => ({ url: `${BASE_URL}/blog/${p.slug}`, lastModified: p.date, changeFrequency: "monthly" as const, priority: 0.7 })),
+      ]
+    : [];
+
+  return [...staticPages, ...docPages, ...blogPages];
 }

@@ -1,5 +1,6 @@
 import { ALL_DOC_PAGES } from "@/lib/docs-nav";
 import { SITE_URL } from "@/lib/seo";
+import { visiblePosts } from "@/lib/blog";
 
 /* /llms.txt — the plain-text summary AI assistants and agents read to
    understand a site (llmstxt.org format): what Kryex is, then links to
@@ -8,6 +9,10 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export function GET() {
+  const posts = visiblePosts();
+  const blog = posts.length
+    ? `\n## Blog\n${posts.map((p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.dek}`).join("\n")}\n`
+    : "";
   const docs = ALL_DOC_PAGES.map((p) => `- [${p.title}](${SITE_URL}/docs/en/${p.slug})`).join("\n");
   const body = `# Kryex
 
@@ -40,7 +45,7 @@ Key facts:
 
 ## Docs
 ${docs}
-
+${blog}
 ## Company
 - [About Kryex Labs](${SITE_URL}/about)
 - [Book a demo](${SITE_URL}/demo)
