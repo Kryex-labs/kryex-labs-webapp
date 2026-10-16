@@ -88,6 +88,9 @@
   transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
 .nav-item-wrap.open .nav-mega { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+@media (min-width: 901px) and (max-width: 1140px) {
+  .nav-item-end .nav-mega { left: auto; right: -16px; transform-origin: top right; }
+}
 @media (prefers-reduced-motion: reduce) {
   .nav-mega { transform: none; transition: opacity var(--dur-2) var(--ease-out); }
 }

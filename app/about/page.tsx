@@ -10,7 +10,7 @@ import RevealText from "@/components/RevealText";
 export const metadata: Metadata = pageMeta({
   title: "About Kryex Labs — Governance for AI Coding Agents",
   description:
-    "Kryex Labs builds the governed, self-hosted AI coding agent for enterprises that can't send their code, data or infrastructure to someone else's cloud.",
+    "Kryex Labs is an enterprise software company building the governed, self-hosted AI coding agent for organizations that can't send their code, data or infrastructure to someone else's cloud.",
   path: "/about",
   card: "Built for the enterprises everyone else locks out.",
   kicker: "About",

@@ -27,6 +27,12 @@ const NAV_LINKS = [
    items specifically). */
 const MOBILE_LINKS = NAV_LINKS.map(({ href, label }) => ({ href, label }));
 
+/* The right-most dropdown (Docs) is wide; on mid-size screens it would run
+   past the viewport edge — even while hidden, which made the whole page
+   scroll sideways — so between the mobile breakpoint and ~1140px it opens
+   leftward from its trigger instead (site.css .nav-item-end). */
+const LAST_MENU = [...NAV_LINKS].reverse().find((l) => l.menu);
+
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -80,7 +86,7 @@ export default function Nav() {
             l.menu ? (
               <div
                 key={l.href}
-                className={`nav-item-wrap ${openMenu === l.label ? "open" : ""}`}
+                className={`nav-item-wrap ${l === LAST_MENU ? "nav-item-end" : ""} ${openMenu === l.label ? "open" : ""}`}
                 onMouseEnter={() => openNow(l.label)}
                 onMouseLeave={scheduleClose}
               >

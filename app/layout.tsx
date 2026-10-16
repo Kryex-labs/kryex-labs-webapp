@@ -97,9 +97,13 @@ const organizationSchema = {
   "@type": "Organization",
   name: "Kryex Labs",
   url: BASE_URL,
+  alternateName: "Kryex",
   logo: `${BASE_URL}/kryex-logo.png`,
   foundingDate: "2026",
-  description: DESCRIPTION,
+  description:
+    "Kryex Labs is an enterprise software company that builds Kryex, the governed, self-hosted AI coding agent. Kryex Code is the desktop coding agent, Kryex Server authorizes every action before it runs, and Kryex Admin is the control plane for coding agents.",
+  slogan: "The control plane for coding agents.",
+  knowsAbout: ["AI coding agents", "AI agent governance", "Self-hosted AI", "Air-gapped deployment", "Model Context Protocol (MCP)", "Policy enforcement", "Audit logging"],
   founder: [
     {
       "@type": "Person",
