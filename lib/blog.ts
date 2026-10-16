@@ -85,7 +85,6 @@ export const POSTS: PostMeta[] = [
       { id: "when-it-changes", label: "When the fingerprint changes" },
       { id: "takeaways", label: "What to ask of any MCP setup" },
     ],
-    draft: true,
   },
   {
     slug: "live-checks-not-cached-tokens",
@@ -102,7 +101,6 @@ export const POSTS: PostMeta[] = [
       { id: "clear-answers", label: "Refusals that explain themselves" },
       { id: "takeaways", label: "The principle" },
     ],
-    draft: true,
   },
   {
     slug: "questions-security-teams-ask-ai-coding-agents",
@@ -123,7 +121,6 @@ export const POSTS: PostMeta[] = [
       { id: "q7", label: "7. How fine-grained is access?" },
       { id: "using-them", label: "Using these questions" },
     ],
-    draft: true,
   },
 ];
 

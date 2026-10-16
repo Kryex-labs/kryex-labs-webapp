@@ -45,6 +45,7 @@ const STATIC_PAGES: { path: string; label: string }[] = [
   { path: "/kryex-code", label: "Kryex Code" },
   { path: "/kryex-admin", label: "Kryex Admin" },
   { path: "/faq", label: "FAQ" },
+  { path: "/blog", label: "Blog" },
   { path: "/air-gapped-ai-coding-agent", label: "Air-gapped AI coding agent guide" },
   { path: "/ai-coding-agent-governance", label: "AI coding agent governance guide" },
   { path: "/ai-agent-policy-enforcement", label: "AI agent policy enforcement guide" },
