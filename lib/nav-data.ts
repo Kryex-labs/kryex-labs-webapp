@@ -102,10 +102,24 @@ function catGroup(id: string): NavMegaGroup {
   return { heading: c.label, items: c.pages.map((p) => ({ label: p.short, href: `/docs/en/${p.slug}` })) };
 }
 
+/* Answer guides and the FAQ — the pages written for the questions
+   security teams search for. */
+const GUIDES_GROUP: NavMegaGroup = {
+  heading: "Guides",
+  items: [
+        { label: "FAQ", href: "/faq" },
+        { label: "Coding agent governance", href: "/ai-coding-agent-governance" },
+        { label: "Air-gapped AI coding agent", href: "/air-gapped-ai-coding-agent" },
+        { label: "On-premise AI coding assistant", href: "/on-premise-ai-coding-assistant" },
+        { label: "MCP server security", href: "/mcp-server-security" },
+        { label: "Shadow AI coding agents", href: "/shadow-ai-coding-agents" },
+  ],
+};
+
 export const DOCS_MENU: NavMegaMenu = {
   columns: [
     { groups: [catGroup("getting-started"), catGroup("agent-intelligence")] },
-    { groups: [catGroup("architecture"), catGroup("models")] },
+    { groups: [catGroup("architecture"), catGroup("models"), GUIDES_GROUP] },
     { groups: [catGroup("deployment-modes"), catGroup("grants-identity"), catGroup("connectors"), catGroup("whats-new"), catGroup("reference")] },
   ],
   footer: [

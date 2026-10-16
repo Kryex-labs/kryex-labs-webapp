@@ -47,8 +47,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Deployment and models",
     items: [
       {
-        q: "Can Kryex run self-hosted or fully air-gapped?",
-        a: "Yes. In an Enterprise deployment, Kryex Code, Kryex Server and Kryex Admin all run in your own infrastructure — in your VPC or fully air-gapped — and nothing requires Kryex Labs' servers to be reachable. Enterprise runs only the models you connect, inside your walls.",
+        q: "Can Kryex run self-hosted, on-premise or fully air-gapped?",
+        a: "Yes. In an Enterprise deployment, Kryex Code, Kryex Server and Kryex Admin all run in your own infrastructure — on-premise, in your VPC or fully air-gapped — and nothing requires Kryex Labs' servers to be reachable. Enterprise runs only the models you connect, inside your walls.",
         link: { href: "/air-gapped-ai-coding-agent", label: "Running an AI coding agent air-gapped" },
       },
       {

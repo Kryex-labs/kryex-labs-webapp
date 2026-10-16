@@ -77,7 +77,7 @@ export default function Nav() {
     <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap nav-inner">
         <Link className="brand" href="/">
-          <I.KryexMark className="brand-mark" />
+          <I.KryexMark className="brand-mark" alt="" />
           Kryex
         </Link>
 

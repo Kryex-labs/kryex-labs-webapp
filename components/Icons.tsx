@@ -230,6 +230,6 @@ export const Building = (p: P) => (
    the Deployment mode source-logo list) once the real file was
    supplied — same export name and call signature everywhere on
    purpose, so every existing call site picked it up with no changes. */
-export const KryexMark = ({ className }: { className?: string }) => (
-  <img src="/kryex-mark.png" alt="Kryex" className={className} style={{ objectFit: "contain" }} />
+export const KryexMark = ({ className, alt = "Kryex" }: { className?: string; alt?: string }) => (
+  <img src="/kryex-mark.png" alt={alt} className={className} style={{ objectFit: "contain" }} />
 );

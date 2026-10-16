@@ -107,13 +107,13 @@ export default function Footer() {
               >
                 <BI.LinkedIn className="ico" />
               </a>
-              <span className="foot-social-icon" aria-label="X (Twitter)">
+              <span className="foot-social-icon" role="img" aria-label="X (Twitter)">
                 <BI.XTwitter className="ico" />
               </span>
-              <span className="foot-social-icon" aria-label="YouTube">
+              <span className="foot-social-icon" role="img" aria-label="YouTube">
                 <BI.YouTube className="ico" />
               </span>
-              <span className="foot-social-icon" aria-label="GitHub">
+              <span className="foot-social-icon" role="img" aria-label="GitHub">
                 <BI.GitHub className="ico" />
               </span>
             </div>
@@ -128,8 +128,6 @@ export default function Footer() {
               <li><Link href="/#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
               <li><Link href="/docs/en/mcp-connectors">MCP connectors</Link></li>
-              <li><Link href="/air-gapped-ai-coding-agent">Air-gapped AI coding agent</Link></li>
-              <li><Link href="/ai-coding-agent-governance">Coding agent governance</Link></li>
               <li><Link href="/download">Download</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>
             </ul>
@@ -147,12 +145,23 @@ export default function Footer() {
           </div>
 
           <div className="foot-col">
+            <h3>Guides</h3>
+            <ul>
+              <li><Link href="/faq">FAQ</Link></li>
+              <li><Link href="/ai-coding-agent-governance">Coding agent governance</Link></li>
+              <li><Link href="/air-gapped-ai-coding-agent">Air-gapped AI coding agent</Link></li>
+              <li><Link href="/on-premise-ai-coding-assistant">On-premise AI coding assistant</Link></li>
+              <li><Link href="/mcp-server-security">MCP server security</Link></li>
+              <li><Link href="/shadow-ai-coding-agents">Shadow AI coding agents</Link></li>
+            </ul>
+          </div>
+
+          <div className="foot-col">
             <h3>Company</h3>
             <ul>
               <li><Link href="/about">About</Link></li>
               <li><Link href="/demo">Contact</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
-              <li><Link href="/faq">FAQ</Link></li>
               <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
               <li className="foot-soon"><span>Blog<em className="foot-soon-tag">Soon</em></span></li>
             </ul>
@@ -184,7 +193,7 @@ export default function Footer() {
       <div className="foot-bottom">
         <div className="wrap foot-bottom-inner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/kryex-logo.png" alt="Kryex Labs" className="foot-bottom-logo" />
+          <img src="/kryex-logo.png" alt="Kryex Labs" className="foot-bottom-logo" width={760} height={232} loading="lazy" decoding="async" />
           <div className="foot-bottom-meta">
             <div className="foot-main">Kryex Labs · Bangalore, India</div>
             <p className="foot-legal">

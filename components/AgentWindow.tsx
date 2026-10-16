@@ -846,6 +846,7 @@ export default function AgentWindow() {
                 <button
                   type="button"
                   className={`kx-chip pick mode ${menu === "mode" ? "open" : ""}`}
+                  aria-label={`Permission mode: ${activeMode.label}`}
                   data-mode={mode}
                   onClick={() => setMenu((m) => (m === "mode" ? null : "mode"))}
                   aria-haspopup="menu"

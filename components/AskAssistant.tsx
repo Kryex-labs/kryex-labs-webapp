@@ -291,6 +291,7 @@ export default function AskAssistant({ pageLabel, docsPages }: { pageLabel: stri
         role="dialog"
         aria-label="Assistant"
         aria-hidden={!open}
+        inert={!open}
       >
         <div
           className="ask-resize-handle"
