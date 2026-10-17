@@ -3031,3 +3031,33 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
 }
 /* Text mark for tools without an official icon shape (ToolConnectors). */
 .tcx-wordmark { display: inline-flex; align-items: center; width: auto !important; font: 700 16px/1 var(--font-display); letter-spacing: -0.02em; }
+
+/* ── Product video (components/LaunchVideo.tsx) ───────────────────── */
+.lv { padding: 88px 0; }
+.lv-head { max-width: 760px; margin: 0 auto 32px; text-align: center; }
+.lv-eyebrow { display: block; margin-bottom: 14px; font: 600 11.5px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lv-h2 { font-family: var(--font-display); font-size: clamp(28px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.028em; line-height: 1.14; color: var(--text-1); text-wrap: balance; }
+.lv-muted { color: var(--text-3); }
+.lv-frame {
+  position: relative; max-width: 1080px; margin: 0 auto; aspect-ratio: 16 / 9;
+  border-radius: 14px; overflow: hidden; background: #000;
+  box-shadow: var(--ring-strong), var(--shadow-pop);
+}
+.lv-frame iframe, .lv-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.lv-sound {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: var(--r-pill);
+  font: 600 14.5px/1 var(--font-ui); color: #fff;
+  background: rgba(10, 12, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px); cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.lv-sound:hover { background: rgba(10, 12, 16, 0.88); }
+.lv-sound:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lv-sound .ico { width: 15px; height: 15px; }
+@media (max-width: 760px) {
+  .lv { padding: 64px 0; }
+  .lv-frame { border-radius: 10px; }
+  .lv-sound { bottom: 14px; height: 40px; font-size: 13.5px; }
+}

@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMeta({
 });
 import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
+import LaunchVideo from "@/components/LaunchVideo";
 import CapabilityReveal from "@/components/CapabilityReveal";
 import SystemDiagram from "@/components/SystemDiagram";
 import Enforcement from "@/components/Enforcement";
@@ -27,6 +28,7 @@ export default function Home() {
       <Nav />
       <Hero />
       <ModelMarquee />
+      <LaunchVideo />
       <CapabilityReveal />
 
       <section className="proof" id="product">

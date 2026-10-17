@@ -6,7 +6,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Memory & Project Instructions — Kryex Docs",
+  title: "Memory and Project Instructions for Kryex Code — Kryex Docs",
   description:
     "Standing rules loaded every turn, corrections that outlive the session that gave them, and a real record of what's already been tried and failed.",
   path: "/docs/en/memory",

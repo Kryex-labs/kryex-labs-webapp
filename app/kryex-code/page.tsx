@@ -9,6 +9,7 @@ import AskAssistant from "@/components/AskAssistant";
 import AgentWindow from "@/components/AgentWindow";
 import Capabilities from "@/components/Capabilities";
 import AgentAtWork from "@/components/AgentAtWork";
+import LaunchVideo from "@/components/LaunchVideo";
 import { WorkspaceMap, ModePicker } from "@/components/product/ProductFigures";
 import * as I from "@/components/Icons";
 import * as BI from "@/components/BrandIcons";
@@ -94,6 +95,8 @@ export default function KryexCodePage() {
             </div>
           </div>
         </header>
+
+        <LaunchVideo id="video" />
 
         <section className="pd-sec" id="workspace">
           <div className="wrap">

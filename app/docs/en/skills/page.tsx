@@ -5,7 +5,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Skills — Kryex Docs",
+  title: "Skills: Reusable Instructions for Kryex Code — Kryex Docs",
   description:
     "A saved, reusable procedure the agent finds and follows on its own — how a team deploys staging, how commit messages are written here — created by a form, an upload, or by just asking.",
   path: "/docs/en/skills",

@@ -6,7 +6,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Governed Web Research — Kryex Docs",
+  title: "Governed Web Research for Kryex Code — Kryex Docs",
   description:
     "A dedicated search-fetch-extract tool for the open web, governed through the exact same connection, grant, and audit system as a database or the browser.",
   path: "/docs/en/governed-web-research",

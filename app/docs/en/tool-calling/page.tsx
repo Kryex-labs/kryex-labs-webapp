@@ -6,7 +6,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Tool Calling & Governed Actions — Kryex Docs",
+  title: "Tool Calling and Governed Actions in Kryex Code — Kryex Docs",
   description:
     "How a SQL query, a shell command, or a browser action gets classified and intercepted before it ever executes.",
   path: "/docs/en/tool-calling",

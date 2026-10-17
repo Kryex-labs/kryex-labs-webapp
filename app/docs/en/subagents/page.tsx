@@ -7,7 +7,7 @@ import DocsCaseStudy from "@/components/DocsCaseStudy";
 import SubagentParallel from "@/components/SubagentParallel";
 
 export const metadata: Metadata = pageMeta({
-  title: "Subagents & Parallel Delegation — Kryex Docs",
+  title: "Subagents: Parallel Work in Kryex Code — Kryex Docs",
   description:
     "Multiple delegate_task calls in one turn now genuinely run at the same time, on separate worker threads, with the locking that makes that safe.",
   path: "/docs/en/subagents",

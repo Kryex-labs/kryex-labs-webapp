@@ -6,7 +6,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Grants & Identity — Kryex Docs",
+  title: "Access Grants and Identity in Kryex — Kryex Docs",
   description:
     "The capability ladder, the grant formula, delegation, and the identity-federation roadmap.",
   path: "/docs/en/grants-identity",

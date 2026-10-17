@@ -5,7 +5,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 import DocsCaseStudy from "@/components/DocsCaseStudy";
 
 export const metadata: Metadata = pageMeta({
-  title: "Context Intelligence — Kryex Docs",
+  title: "Context Management for Long Coding Sessions — Kryex Docs",
   description:
     "Auto-compression, editable working memory, cross-model context migration, and finding each model's real context limit instead of guessing.",
   path: "/docs/en/context-intelligence",
