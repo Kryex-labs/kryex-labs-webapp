@@ -113,9 +113,15 @@ export default function Footer() {
               <span className="foot-social-icon" role="img" aria-label="YouTube">
                 <BI.YouTube className="ico" />
               </span>
-              <span className="foot-social-icon" role="img" aria-label="GitHub">
+              <a
+                className="foot-social-icon"
+                href="https://github.com/Kryex-labs"
+                target="_blank"
+                rel="me noopener noreferrer"
+                aria-label="Kryex Labs on GitHub"
+              >
                 <BI.GitHub className="ico" />
-              </span>
+              </a>
             </div>
           </div>
 
