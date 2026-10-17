@@ -44,8 +44,8 @@ export default function GettingStarted() {
 
       <h2 id="what-kryex-is">What Kryex actually is</h2>
       <p>
-        Kryex is a self-hosted execution and governance platform for autonomous AI software
-        engineering. It lets an agent actually execute — run commands, edit files, query
+        Kryex is a secure, self-hosted AI coding agent for the enterprise. Kryex Code actually
+        executes — run commands, edit files, query
         databases, open pull requests — without your source code, your data, or your
         infrastructure credentials ever leaving your own walls. Most &ldquo;AI governance&rdquo;
         products on the market today govern the <strong>model call</strong>: the prompt going out,

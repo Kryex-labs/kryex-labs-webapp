@@ -12,7 +12,7 @@ import { useReducedMotion, useReveal } from "./useReveal";
 const PIECES = [
   { label: "Kryex Code", sub: "the client", icon: I.Terminal },
   { label: "Kryex Server", sub: "the fulcrum", icon: I.Shield },
-  { label: "Kryex Admin", sub: "the control plane", icon: I.BarChart },
+  { label: "Kryex Admin", sub: "the admin console", icon: I.BarChart },
 ];
 
 export default function ComponentFlow() {

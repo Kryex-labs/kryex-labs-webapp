@@ -50,7 +50,7 @@ const ENTERPRISE_FEATURES = [
   "Read / Write / Admin capability control",
   "Approve-first human sign-off",
   "Live per-user & per-model quotas",
-  "Admin control plane",
+  "Kryex Admin console",
   "Customer-owned audit trail (append-only)",
   "Governed tools (SQL, shell, browser, infra, MCP)",
   "Priority support & onboarding",

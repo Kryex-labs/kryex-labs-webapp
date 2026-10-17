@@ -16,7 +16,7 @@ export function GET() {
   const docs = ALL_DOC_PAGES.map((p) => `- [${p.title}](${SITE_URL}/docs/en/${p.slug})`).join("\n");
   const body = `# Kryex
 
-> Kryex is a governed, self-hosted AI coding agent for enterprises, built by Kryex Labs, an enterprise software company. Kryex Code is the desktop coding agent (Windows and macOS); Kryex Server authorizes every governed action before it runs and writes a hash-chained audit log; Kryex Admin is the control plane where an organization decides who can do what, on which system, with which model. Enterprise deployments run in your VPC or fully air-gapped.
+> Kryex is a secure, self-hosted AI coding agent for enterprises — the agent itself, not a gateway or a policy layer added to other tools — built by Kryex Labs, an enterprise software company. Kryex Code is the desktop coding agent (Windows and macOS); Kryex Server authorizes every governed action before it runs and writes a hash-chained audit log; Kryex Admin is the admin console for Kryex Code, where an organization decides who can do what, on which system, with which model. Enterprise deployments run in your VPC or fully air-gapped.
 
 Key facts:
 - Kryex Code plans, edits code, runs commands, drives a browser, delegates to subagents and remembers the project, on the model you choose.
@@ -29,7 +29,7 @@ Key facts:
 
 ## Product
 - [Kryex Code — governed AI coding agent](${SITE_URL}/kryex-code)
-- [Kryex Admin — control plane for coding agents](${SITE_URL}/kryex-admin)
+- [Kryex Admin — the admin console for Kryex Code](${SITE_URL}/kryex-admin)
 - [Security](${SITE_URL}/security)
 - [Pricing](${SITE_URL}/pricing)
 - [Download](${SITE_URL}/download)

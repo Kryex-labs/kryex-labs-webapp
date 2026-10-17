@@ -93,7 +93,7 @@ const HUBS = [
     id: "admin",
     icon: I.BarChart,
     title: "Kryex Admin",
-    role: "THE CONTROL PLANE",
+    role: "THE ADMIN CONSOLE",
     body: "One console where an administrator manages the whole organization — who can do what, to which system.",
     left: 750 / 900,
     top: 90 / 460,

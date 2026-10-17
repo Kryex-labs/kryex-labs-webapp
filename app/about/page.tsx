@@ -26,9 +26,9 @@ export default function AboutPage() {
             <div className="about-hero-inner">
               <RevealText as="h1" lines={["Built for the enterprises everyone else locks out."]} />
               <p className="about-hero-sub">
-                Kryex Labs builds the self-hosted execution-governance layer for regulated
-                enterprises that can&apos;t send their code, their data, or their infrastructure
-                credentials to someone else&apos;s cloud.
+                Kryex Labs builds Kryex, the secure AI coding agent for regulated enterprises that
+                can&apos;t send their code, their data, or their infrastructure credentials to someone
+                else&apos;s cloud.
               </p>
             </div>
           </div>

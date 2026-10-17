@@ -13,11 +13,11 @@ import * as I from "@/components/Icons";
 import * as TI from "@/components/ToolIcons";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Admin — Control Plane and Audit Log for Coding Agents",
+  title: "Kryex Admin — The Admin Console for Kryex Code",
   description:
-    "One console to govern AI coding agents: an approvals inbox, per-person access to databases and MCP tools, shell command policy, model access and quotas, and a hash-chained audit log.",
+    "Kryex Admin is the admin console for Kryex Code: an approvals inbox, per-person access to databases and MCP tools, the command policy for every developer's agent, model access and quotas, and a hash-chained audit log.",
   path: "/kryex-admin",
-  card: "The control plane for coding agents.",
+  card: "The admin console for Kryex Code.",
   kicker: "Kryex Admin",
 });
 
@@ -57,11 +57,11 @@ export default function KryexAdminPage() {
             <div className="pd-hero-head">
               <span className="pd-kicker"><I.Shield className="ico" />Kryex Admin · console</span>
               <h1>
-                The control plane for coding agents.{" "}
+                The admin console for Kryex Code.{" "}
                 <span className="pd-muted">Who can do what, on which system, with which model.</span>
               </h1>
               <p className="pd-lede">
-                Kryex Admin is where your organization governs every coding agent. Approve requests,
+                Kryex Admin is where your organization runs Kryex Code. Approve requests,
                 grant exactly the access each person needs, set what the agent may do on every device,
                 choose the models, and keep a complete record of what happened.
               </p>

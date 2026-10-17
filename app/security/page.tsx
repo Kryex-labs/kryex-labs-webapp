@@ -18,7 +18,7 @@ import AskAssistant from "@/components/AskAssistant";
 export const metadata: Metadata = pageMeta({
   title: "Security — Self-Hosted, Air-Gapped AI Coding Agent | Kryex",
   description:
-    "How Kryex keeps AI coding agents inside your walls: self-hosted or fully air-gapped, credentials that never reach a laptop, authorization before execution, and an audit trail you own.",
+    "How Kryex Code stays inside your walls: self-hosted or fully air-gapped, credentials that never reach a laptop, authorization before execution, and an audit trail you own.",
   path: "/security",
   kicker: "Security",
 });

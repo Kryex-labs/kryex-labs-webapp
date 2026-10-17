@@ -40,8 +40,8 @@ const COMPATIBLE = [
 
 const FAQS: Faq[] = [
   {
-    q: "What is an AI gateway for coding agents?",
-    a: "An AI gateway sits between developers' tools and model providers. It authenticates every call, decides who may use which model and how much, holds the provider keys, and records usage. In Kryex this is the Model Gateway, part of Kryex Server.",
+    q: "What does the Kryex Model Gateway do?",
+    a: "It sits between Kryex Code and the model providers, inside Kryex Server. It authenticates every call, decides who may use which model and how much, holds the provider keys, and records usage — so developers never handle a provider key.",
   },
   {
     q: "Does the Kryex Model Gateway store prompts or completions?",
@@ -64,7 +64,7 @@ export default function ModelGateway() {
         icon={I.Brain}
         kicker="Model Gateway"
         title="Every model call, checked before it ever leaves."
-        lede="The Model Gateway is Kryex's governance layer for the brain. Every model call, from every developer, passes through it before reaching a provider: one API for your tools, your provider keys kept on the server, and per-person access, quotas and usage."
+        lede="The Model Gateway is the part of Kryex Server that every Kryex Code model call passes through before it reaches a provider: one API for your tools, your provider keys kept on the server, and per-person access, quotas and usage."
       />
 
       <h2 id="on-every-call">What happens on every call</h2>

@@ -26,7 +26,7 @@ const COMPONENTS = [
   {
     icon: I.BarChart,
     name: "Kryex Admin",
-    role: "The control plane",
+    role: "The admin console",
     body: "The governance console. An administrator defines the org structure, decides who can do what to which system, reviews access requests, and reads the audit trail here — but never enforces anything directly.",
   },
 ];

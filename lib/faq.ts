@@ -28,7 +28,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "What is Kryex Admin?",
-        a: "Kryex Admin is the control plane for coding agents. Admins approve access requests from one inbox, grant people READ, WRITE or ADMIN on each database and tool, set the command policy for every developer's agent, choose which models people can use and how much, and read a hash-chained audit log of every decision.",
+        a: "Kryex Admin is the admin console for Kryex Code. Admins approve access requests from one inbox, grant people READ, WRITE or ADMIN on each database and tool, set the command policy for every developer's agent, choose which models people can use and how much, and read a hash-chained audit log of every decision.",
         link: { href: "/kryex-admin", label: "Kryex Admin" },
       },
       {

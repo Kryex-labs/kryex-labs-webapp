@@ -94,7 +94,7 @@ export default function Footer() {
               Kryex Labs
             </Link>
             <p className="foot-tag">
-              Self-hosted execution governance for regulated enterprises — deployed in your VPC or
+              The secure AI coding agent for regulated enterprises — self-hosted in your VPC or
               fully air-gapped.
             </p>
             <div className="foot-social">

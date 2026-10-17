@@ -30,7 +30,7 @@ export const PRODUCT_MENU: NavMegaMenu = {
   featuredHeading: "Products",
   featured: [
     { label: "Kryex Code", href: "/kryex-code", desc: "The governed coding agent", icon: "Terminal" },
-    { label: "Kryex Admin", href: "/kryex-admin", desc: "Control plane for coding agents", icon: "BarChart" },
+    { label: "Kryex Admin", href: "/kryex-admin", desc: "Admin console for Kryex Code", icon: "BarChart" },
     { label: "Pricing", href: "/pricing", desc: "Free and Enterprise plans", icon: "Layers" },
   ],
   columns: [

@@ -73,7 +73,7 @@ export default function Founder() {
             </div>
             <div className="founder-stat">
               <span className="founder-stat-label">Focus</span>
-              <span className="founder-stat-value">Execution governance</span>
+              <span className="founder-stat-value">Secure AI coding agent</span>
             </div>
             <div className="founder-stat">
               <span className="founder-stat-label">Headquarters</span>

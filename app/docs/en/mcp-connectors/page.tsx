@@ -383,7 +383,7 @@ export default function McpConnectors() {
         <div className="docs-role"><h3>Human-approved, AI-assisted governance</h3><p>AI sorts hundreds of tools; a deterministic floor stops it understating risk; nothing runs until an admin approves.</p></div>
         <div className="docs-role"><h3>Drift protection</h3><p>A tool whose definition changes is pulled from use until it&apos;s re-approved.</p></div>
         <div className="docs-role"><h3>Least privilege at tool granularity</h3><p>READ / WRITE / ADMIN per person per tool, default deny, and approval holds that replay the exact call.</p></div>
-        <div className="docs-role"><h3>Both identity models, one control plane</h3><p>Shared org credentials where that fits, personal identity where accountability matters, one console and one audit trail.</p></div>
+        <div className="docs-role"><h3>Both identity models, one console</h3><p>Shared org credentials where that fits, personal identity where accountability matters, one console and one audit trail.</p></div>
         <div className="docs-role"><h3>Defence in depth on the agent</h3><p>The desktop asks before WRITE and ADMIN actions from server-assigned tiers, and the server enforces grants independently.</p></div>
       </div>
 

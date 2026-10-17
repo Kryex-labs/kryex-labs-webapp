@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
-    "AI execution governance",
+    "secure AI coding agent",
     "self-hosted AI infrastructure",
     "autonomous AI developers",
     "agentic AI security",
@@ -101,8 +101,8 @@ const organizationSchema = {
   logo: `${BASE_URL}/kryex-logo.png`,
   foundingDate: "2026",
   description:
-    "Kryex Labs is an enterprise software company that builds Kryex, the governed, self-hosted AI coding agent. Kryex Code is the desktop coding agent, Kryex Server authorizes every action before it runs, and Kryex Admin is the control plane for coding agents.",
-  slogan: "The control plane for coding agents.",
+    "Kryex Labs is an enterprise software company that builds Kryex, the governed, self-hosted AI coding agent. Kryex Code is the desktop coding agent, Kryex Server authorizes every action before it runs, and Kryex Admin is the admin console for Kryex Code.",
+  slogan: "The secure AI coding agent for the enterprise.",
   knowsAbout: ["AI coding agents", "AI agent governance", "Self-hosted AI", "Air-gapped deployment", "Model Context Protocol (MCP)", "Policy enforcement", "Audit logging"],
   founder: [
     {

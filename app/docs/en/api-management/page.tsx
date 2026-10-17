@@ -8,7 +8,7 @@ import DocsCaseStudy from "@/components/DocsCaseStudy";
 export const metadata: Metadata = pageMeta({
   title: "Kryex & API Management (APIM) — Kryex Docs",
   description:
-    "Kryex doesn't replace your API Management layer — it's the AI-native governance layer your existing APIM was never built to provide.",
+    "Kryex is a coding agent, not an API Management layer. It works alongside your APIM and governs what the agent actually does — the part APIM was never built to see.",
   path: "/docs/en/api-management",
   kicker: "Docs",
 });
@@ -19,8 +19,8 @@ export default function ApiManagement() {
       <DocsPageHead
         icon={I.Server}
         kicker="Models"
-        title="Kryex isn't your API Management layer. It's what APIM is missing."
-        lede="Most enterprises already run an API Management (APIM) gateway. Kryex doesn't replace it. It covers the part of AI governance a general-purpose APIM layer was never built to do, and can sit alongside whichever one you already run."
+        title="Kryex isn't an API Management layer. It works alongside yours."
+        lede="Most enterprises already run an API Management (APIM) gateway. Kryex is a coding agent, so it doesn't replace APIM: it governs what its own agent does — the part a general-purpose APIM layer was never built to see — and sits alongside whichever one you already run."
       />
 
       <h2 id="what-apim-is">What API Management actually is</h2>
