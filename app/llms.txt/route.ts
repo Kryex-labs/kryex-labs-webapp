@@ -25,7 +25,7 @@ Key facts:
 - Admins set Allow, Ask or Block per shell command category for every developer's agent, and can lock it on devices, even offline.
 - MCP tools stay quarantined until an admin approves them; a tool whose definition changes is re-quarantined.
 - Free plan: models included (GPT, Claude, Gemini, Qwen Coder, Mistral and more), no API key needed. Bring your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
-- Platforms: Windows 10/11 (64-bit) and macOS (early build). No Linux build.
+- Platforms: Windows 10/11 (64-bit) and macOS (one universal app for Apple Silicon and Intel). No Linux build.
 
 ## Product
 - [Kryex Code — governed AI coding agent](${SITE_URL}/kryex-code)

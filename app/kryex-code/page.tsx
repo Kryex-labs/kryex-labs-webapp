@@ -83,7 +83,6 @@ export default function KryexCodePage() {
                 <Link className="btn btn-outline" href="/download#mac">
                   <BI.Apple className="hero-platform-ico" />
                   Download for Mac
-                  <span className="hero-platform-tag">Early build</span>
                 </Link>
               </div>
               <p className="pd-note">Free models included — no API key needed.</p>
@@ -214,7 +213,7 @@ export default function KryexCodePage() {
               </div>
               <div className="pd-cell">
                 <BI.Apple className="pd-cell-ico" />
-                <span className="pd-cell-t">macOS · early build</span>
+                <span className="pd-cell-t">macOS</span>
                 <span className="pd-cell-d">One universal app for both Apple Silicon and Intel Macs.</span>
               </div>
               <div className="pd-cell">

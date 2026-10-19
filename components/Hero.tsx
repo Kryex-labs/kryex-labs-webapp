@@ -13,7 +13,7 @@ import type { Platform } from "@/lib/release";
 
 const PLATFORMS: { id: Platform; label: string; tag?: string; icon: (p: { className?: string }) => React.ReactElement }[] = [
   { id: "windows", label: "Windows", icon: BI.WindowsColor },
-  { id: "mac", label: "Mac", tag: "Early build", icon: BI.Apple },
+  { id: "mac", label: "Mac", icon: BI.Apple },
 ];
 
 if (typeof window !== "undefined") {

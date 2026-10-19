@@ -56,13 +56,13 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
     steps: [
       { title: "Download the installer", body: "Use the button above. The file is served from GitHub Releases." },
       { title: "Run it and accept the license", body: "The installer shows the End User License Agreement — read it, then agree to continue." },
-      { title: "If Windows says “unknown publisher”", body: "This early build isn't code-signed yet. Click More info, then Run anyway." },
+      { title: "If Windows says “unknown publisher”", body: "The installer isn't code-signed yet. Click More info, then Run anyway." },
     ],
   },
   mac: {
     label: "Mac",
     icon: BI.Apple,
-    ctaLabel: "Download for Mac (early build)",
+    ctaLabel: "Download for Mac",
     metaValue: (
       <>
         <span className="dl-nowrap">Apple Silicon &amp; Intel</span> <span className="dl-nowrap">(universal)</span>
@@ -75,7 +75,7 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
     steps: [
       { title: "Download the disk image", body: "Use the button above. The file is served from GitHub Releases." },
       { title: "Open it and drag to Applications", body: "Double-click the .dmg, then drag Kryex Code into the Applications folder." },
-      { title: "If macOS blocks the first launch", body: "This early build isn't notarized yet. Right-click the app, choose Open, then confirm Open." },
+      { title: "If macOS blocks the first launch", body: "The app isn't notarized yet. Right-click the app, choose Open, then confirm Open." },
     ],
   },
 };

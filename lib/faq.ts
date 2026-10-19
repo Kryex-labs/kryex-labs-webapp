@@ -63,7 +63,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Which operating systems does Kryex Code support?",
-        a: "Kryex Code runs on Windows 10 and 11 (64-bit) and on macOS as one universal app for Apple Silicon and Intel Macs; the Mac version is an early build. There is no Linux build.",
+        a: "Kryex Code runs on Windows 10 and 11 (64-bit) and on macOS as one universal app for Apple Silicon and Intel Macs. There is no Linux build.",
         link: { href: "/download", label: "Download Kryex Code" },
       },
       {
