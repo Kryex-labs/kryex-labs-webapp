@@ -85,7 +85,7 @@ export default function KryexCodePage() {
                   Download for Mac
                 </Link>
               </div>
-              <p className="pd-note">Free models included — no API key needed.</p>
+              <p className="pd-note">Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed.</p>
             </div>
             <div className="pd-stage">
               <div className="stage-window">
@@ -156,7 +156,8 @@ export default function KryexCodePage() {
               <span className="pd-eyebrow">Any model</span>
               <h2 className="pd-h2">Start on free models. <span className="pd-muted">Bring your own whenever you like.</span></h2>
               <p className="pd-sub">
-                Free models are included, with no API key needed. Or add your own key for 20+
+                Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free, plus GPT, Gemini, Qwen Coder, Mistral and more, with no API
+                key needed. Or add your own key for 20+
                 providers, point it at your company&apos;s endpoint, or run fully local with Ollama
                 or LM Studio. Kryex never marks up your provider&apos;s bill.
               </p>
@@ -227,7 +228,7 @@ export default function KryexCodePage() {
 
         <section className="pd-close">
           <div className="wrap">
-            <h2 className="pd-h2">Try it on your machine today. <span className="pd-muted">Free models included.</span></h2>
+            <h2 className="pd-h2">Try it on your machine today. <span className="pd-muted">Claude Opus 5.5 included free.</span></h2>
             <div className="pd-ctas">
               <Link className="btn btn-primary" href="/download">
                 <I.Download className="ico" />

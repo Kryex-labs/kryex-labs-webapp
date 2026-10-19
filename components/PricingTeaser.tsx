@@ -37,9 +37,9 @@ export default function PricingTeaser() {
               <strong>$0</strong>
             </div>
             <p>
-              The full agent on your own machine, with free models included — no API key needed.
+              The full agent on your own machine, with Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed.
             </p>
-            <div className="ptz-models" aria-label="Free models included: GPT, Claude, Gemini, Mistral, Qwen Coder and more">
+            <div className="ptz-models" aria-label="Free models included: Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5, plus GPT, Gemini, Mistral, Qwen Coder and more">
               {FREE_MODEL_MARKS.map(({ label, Logo }) => (
                 <span className="ptz-model" key={label}>
                   <Logo className="ptz-model-ico" />
