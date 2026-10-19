@@ -269,6 +269,28 @@ export default function DownloadPanel({
               </div>
             )}
 
+            {/* Plain-language privacy note for people unsure about an unsigned,
+                free app. Every line is verified against the desktop and cloud
+                code: no analytics, no project upload, gateway prompts not stored,
+                own key / local models go direct. Don't widen it without checking. */}
+            <div className="dl-notes dl-privacy">
+              <h3 className="dl-h3">Your code stays yours.</h3>
+              <ul className="dl-notes-list">
+                <li>
+                  <span className="dl-notes-dot" aria-hidden="true" />
+                  <span>Kryex Code runs on your machine. It doesn&apos;t upload your projects, and there&apos;s no tracking or analytics in the app.</span>
+                </li>
+                <li>
+                  <span className="dl-notes-dot" aria-hidden="true" />
+                  <span>On the included models, your prompt passes through Kryex to the model provider to get an answer. We don&apos;t store it, only usage counts.</span>
+                </li>
+                <li>
+                  <span className="dl-notes-dot" aria-hidden="true" />
+                  <span>With your own API key, Ollama or LM Studio, requests go straight from your machine to the provider.</span>
+                </li>
+              </ul>
+            </div>
+
             <p className="dl-help">
               Need help? Email{" "}
               <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>
