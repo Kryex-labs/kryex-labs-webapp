@@ -113,7 +113,8 @@ const organizationSchema = {
     {
       "@type": "Person",
       name: "Pranav Anurag",
-      jobTitle: "Founder & Co-CEO, CFO",
+      jobTitle: "Founder & Co-CEO, CSO",
+      sameAs: ["https://www.linkedin.com/in/pranav-anurag-4a6a01210/"],
     },
   ],
   contactPoint: {

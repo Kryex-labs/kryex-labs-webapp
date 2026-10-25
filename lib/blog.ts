@@ -36,9 +36,10 @@ export const AUTHORS: Record<AuthorId, Author> = {
   pranav: {
     id: "pranav",
     name: "Pranav Anurag",
-    role: "Founder & Co-CEO, CFO",
+    role: "Founder & Co-CEO, CSO",
     bio: "Leads Kryex's research into the market and what enterprises need from a governed coding agent. Previously Chief Growth & Strategy Officer, where he led a company's turnaround after acquisition.",
     initials: "PA",
+    linkedin: "https://www.linkedin.com/in/pranav-anurag-4a6a01210/",
   },
   team: {
     id: "team",

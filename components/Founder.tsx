@@ -127,7 +127,18 @@ export default function Founder() {
             </div>
             <div className="founder-person-info">
               <h3>Pranav Anurag</h3>
-              <span className="founder-person-role">Founder &amp; Co-CEO, CFO</span>
+              <span className="founder-person-role">
+                Founder &amp; Co-CEO, CSO
+                <a
+                  className="founder-person-linkedin"
+                  href="https://www.linkedin.com/in/pranav-anurag-4a6a01210/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pranav Anurag on LinkedIn"
+                >
+                  <BI.LinkedIn className="ico" />
+                </a>
+              </span>
               <p>
                 Previously Chief Growth &amp; Strategy Officer at a sponge iron manufacturer and
                 its parent company, where he led its turnaround after acquisition. At Kryex, his
