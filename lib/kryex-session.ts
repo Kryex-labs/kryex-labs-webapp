@@ -77,7 +77,8 @@ export async function signInWithKryex(): Promise<KryexSession> {
   const popup = window.open("about:blank", "kryex-sign-in", "popup,width=480,height=760");
   let state = "";
   try {
-    const r = await fetch(`${KRYEX_API}/auth/session/init?client=web`, { method: "POST" });
+    // An explicit empty body: Google's load balancer refuses a POST without a Content-Length (411).
+    const r = await fetch(`${KRYEX_API}/auth/session/init?client=web`, { method: "POST", body: "" });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.state) throw new Error(r.status === 429 ? "Too many sign-in attempts. Wait a minute and try again." : "");
     state = String(j.state);
