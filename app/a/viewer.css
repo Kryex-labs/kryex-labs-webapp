@@ -96,3 +96,6 @@
 .av-title { flex: 0 1 auto; min-width: 72px; }
 .av-meta { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .av-cta { display: none; } }
+
+/* Theme switch (components/ViewerThemeToggle.tsx): an icon-only square button. */
+.av-theme { width: 30px; padding: 0; justify-content: center; }

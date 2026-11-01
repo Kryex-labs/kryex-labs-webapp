@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ViewerThemeToggle from "@/components/ViewerThemeToggle";
 import { KRYEX_API, KryexSession, SignInError, clearSession, readSession, signInWithKryex, waitForSignIn } from "@/lib/kryex-session";
 
 /* www.kryexlabs.com/artifacts — the artifacts a signed-in person may open: their own live links, the ones shared
@@ -118,6 +119,7 @@ export default function ArtifactsList() {
         <span className="av-sep" aria-hidden="true" />
         <span className="av-title">Artifacts</span>
         <span className="av-spacer" />
+        <ViewerThemeToggle />
         {session ? <button type="button" className="av-link" onClick={signOut} title={`Signed in as ${session.email}`}>Sign out</button> : null}
         <Link href="/kryex-code" className="av-cta">Made with Kryex Code</Link>
       </header>

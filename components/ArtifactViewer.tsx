@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import ViewerThemeToggle from "@/components/ViewerThemeToggle";
 import { KRYEX_API, KryexSession, SignInError, clearSession, readSession, signInWithKryex, waitForSignIn } from "@/lib/kryex-session";
 import { download, fileName, htmlToMarkdown, standaloneHtml } from "@/lib/artifact-export";
 
@@ -216,6 +217,7 @@ export default function ArtifactViewer({ token }: { token: string }) {
             ) : null}
           </div>
         ) : null}
+        <ViewerThemeToggle />
         {session ? (
           <button type="button" className="av-link" onClick={signOut} title={`Signed in as ${session.email}`}>Sign out</button>
         ) : null}
