@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 
 /* ═══════════════════════════════════════════════════════════════════════
    Front door for the public API routes that spend a paid key or send
@@ -16,10 +16,18 @@ import { NextRequest, NextResponse } from "next/server";
       429s from a route's own rate limit, is shut out of every API route
       for 6 hours.
 
-   HONEST LIMITATION: like lib/rate-limit.ts, the penalty box lives in this
-   instance's memory, so it is per instance and resets on a cold start.
-   The hard, shared layer is the Vercel Firewall (rate-limit + block rules
-   in the dashboard). This file stops the cheap attacks for free.
+   4. Kryex's own guard (the shared layer). The checks above live in this
+      instance's memory, so on their own they're per instance. Every request
+      that passes them is also checked by Kryex's server (POST
+      /v1/edge/guard, app/edge_guard.py in kryex-cloud), which counts on
+      shared counters per IP, per network (/24), per client fingerprint
+      (TLS JA4 + user agent + language, hashed — it stays the same while a
+      script rotates addresses) and per route for everyone (the hard ceiling
+      on the bill). Refusals from 1–2 are reported there as strikes; enough
+      of them block the address for hours on Kryex's shared block list, the
+      same one Kryex's server uses. Off when KRYEX_EDGE_KEY isn't set; if
+      Kryex doesn't answer within GUARD_TIMEOUT_MS the request goes through
+      on the local checks alone (the site never breaks because of the guard).
    ═══════════════════════════════════════════════════════════════════════ */
 
 const GUARDED = /^\/api\/(contact|download-notify|chat|assistant|voice\/(chat|speak|transcribe))\/?$/;
@@ -27,9 +35,15 @@ const TOOL_UA = /\b(curl|wget|python|aiohttp|httpx|go-http-client|okhttp|java\/|
 const ALLOWED_HOSTS = new Set(["www.kryexlabs.com", "kryexlabs.com"]);
 const PENALTY_MS = 6 * 60 * 60 * 1000;
 const STRIKES_TO_PENALTY = 3;
+const KRYEX_API = (process.env.KRYEX_API || "https://auth.kryexlabs.com").replace(/\/$/, "");
+const EDGE_KEY = process.env.KRYEX_EDGE_KEY || "";
+const GUARD_TIMEOUT_MS = 1500;
+const MAX_PENALTY_MS = PENALTY_MS;
 
 const penalty = new Map<string, number>();            // ip -> blocked until (ms)
 const strikes = new Map<string, { n: number; first: number }>();
+const reported = new Map<string, number>();         // ip -> last strike sent to Kryex from the penalty box (ms)
+const REPORT_EVERY_MS = 20_000;
 let lastSweep = 0;
 
 function sweep(now: number) {
@@ -37,7 +51,9 @@ function sweep(now: number) {
   lastSweep = now;
   for (const [ip, until] of penalty) if (until <= now) penalty.delete(ip);
   for (const [ip, s] of strikes) if (now - s.first > PENALTY_MS) strikes.delete(ip);
+  for (const [ip, t] of reported) if (now - t > REPORT_EVERY_MS) reported.delete(ip);
   if (penalty.size > 20_000) penalty.clear();
+  if (reported.size > 20_000) reported.clear();
   if (strikes.size > 20_000) strikes.clear();
 }
 
@@ -69,6 +85,40 @@ function sameOrigin(req: NextRequest): boolean {
   return false;
 }
 
+/* Which of Kryex's guard routes a path counts against. */
+function guardRoute(path: string): string {
+  if (path.startsWith("/api/voice/")) return "voice";
+  if (path.startsWith("/api/contact")) return "contact";
+  if (path.startsWith("/api/download-notify")) return "notify";
+  return "chat";                                  // /api/chat, /api/assistant
+}
+
+async function fingerprint(req: NextRequest): Promise<string> {
+  const h = req.headers;
+  const raw = [h.get("x-vercel-ja4-digest") || "", h.get("user-agent") || "", h.get("accept-language") || ""].join("|");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+type Verdict = { ok: boolean; code?: string; retry_after?: number };
+
+async function askKryex(req: NextRequest, ip: string, event: "call" | "refused"): Promise<Verdict> {
+  if (!EDGE_KEY || ip === "unknown") return { ok: true };
+  try {
+    const r = await fetch(`${KRYEX_API}/v1/edge/guard`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Kryex-Edge-Key": EDGE_KEY },
+      body: JSON.stringify({ route: guardRoute(req.nextUrl.pathname), ip, fp: await fingerprint(req), event }),
+      signal: AbortSignal.timeout(GUARD_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!r.ok) return { ok: true };
+    return (await r.json()) as Verdict;
+  } catch {
+    return { ok: true };                          // Kryex unreachable or slow: local checks only
+  }
+}
+
 function refuse(status: number, retryAfterSec?: number) {
   return NextResponse.json(
     { error: status === 429 ? "Too many requests. Try again later." : "Not allowed." },
@@ -76,29 +126,53 @@ function refuse(status: number, retryAfterSec?: number) {
   );
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const path = req.nextUrl.pathname;
   if (!GUARDED.test(path)) return NextResponse.next();
   const now = Date.now();
   sweep(now);
   const ip = clientIp(req);
 
+  // Refused here: tell Kryex (a strike) without making the caller wait for it.
+  const report = () => {
+    reported.set(ip, now);
+    event.waitUntil(askKryex(req, ip, "refused"));
+  };
+  const refuseAndReport = (status: number) => {
+    report();
+    return refuse(status);
+  };
+
   const until = penalty.get(ip);
-  if (until && until > now) return refuse(429, Math.ceil((until - now) / 1000));
+  if (until && until > now) {
+    // Still hammering from the penalty box: a strike now and then (not on every hit, so a flood can't flood Kryex).
+    if (now - (reported.get(ip) ?? 0) > REPORT_EVERY_MS) report();
+    return refuse(429, Math.ceil((until - now) / 1000));
+  }
 
   if (req.method === "OPTIONS") return NextResponse.next();
   if (req.method !== "POST") {
     strike(ip, now);
-    return refuse(405);
+    return refuseAndReport(405);
   }
   const ua = req.headers.get("user-agent") || "";
   if (!ua || TOOL_UA.test(ua)) {
     strike(ip, now, STRIKES_TO_PENALTY);        // a scanner: straight into the penalty box
-    return refuse(403);
+    return refuseAndReport(403);
   }
   if (!sameOrigin(req)) {
     strike(ip, now, 2);
-    return refuse(403);
+    return refuseAndReport(403);
+  }
+
+  const v = await askKryex(req, ip, "call");
+  if (!v.ok) {
+    const retry = Math.max(1, Math.min(v.retry_after || 60, MAX_PENALTY_MS / 1000));
+    if (v.code === "blocked") {
+      penalty.set(ip, now + retry * 1000);       // remember it here too: no round trip for the next one
+      return refuse(403);
+    }
+    return refuse(429, retry);
   }
   return NextResponse.next();
 }
