@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ViewerThemeToggle from "@/components/ViewerThemeToggle";
-import { KRYEX_API, KryexSession, SignInError, clearSession, readSession, signInWithKryex, waitForSignIn } from "@/lib/kryex-session";
+import { KRYEX_API, KryexSession, clearSession, readSession } from "@/lib/kryex-session";
+import KryexSignInOptions from "@/components/KryexSignInOptions";
 import { download, fileName, htmlToMarkdown, standaloneHtml } from "@/lib/artifact-export";
 
 /* Viewer for a shared Kryex Artifact (/artifact/<token>, and the older /a/<token>).
@@ -25,7 +26,7 @@ type Shared = {
 type State =
   | { kind: "loading" }
   | { kind: "ready"; data: Shared }
-  | { kind: "sign_in"; access: string; error?: string; blockedUrl?: string; waiting?: boolean }
+  | { kind: "sign_in"; access: string; error?: string }
   | { kind: "denied"; message: string }
   | { kind: "missing"; message: string }
   | { kind: "expired"; message: string }
@@ -136,33 +137,6 @@ export default function ArtifactViewer({ token }: { token: string }) {
     setTimeout(() => setToast(""), 2200);
   }
 
-  async function signIn() {
-    setState((s) => (s.kind === "sign_in" ? { ...s, error: undefined, blockedUrl: undefined, waiting: true } : s));
-    try {
-      await signInWithKryex();
-      setState({ kind: "loading" });
-      await load();
-    } catch (e) {
-      const err = e as SignInError;
-      if (err.kind === "blocked" && err.url) {
-        setState((s) => (s.kind === "sign_in" ? { ...s, waiting: false, blockedUrl: err.url } : s));
-        return;
-      }
-      setState((s) => (s.kind === "sign_in" ? { ...s, waiting: false, error: err.kind === "cancelled" ? undefined : err.message } : s));
-    }
-  }
-
-  async function continueBlocked(url: string) {
-    setState((s) => (s.kind === "sign_in" ? { ...s, waiting: true } : s));
-    try {
-      await waitForSignIn(url);
-      setState({ kind: "loading" });
-      await load();
-    } catch (e) {
-      setState((s) => (s.kind === "sign_in" ? { ...s, waiting: false, blockedUrl: undefined, error: (e as Error).message } : s));
-    }
-  }
-
   function signOut() {
     clearSession();
     setSession(null);
@@ -218,6 +192,7 @@ export default function ArtifactViewer({ token }: { token: string }) {
           </div>
         ) : null}
         <ViewerThemeToggle />
+        {session ? <Link href="/artifacts" className="av-link" title="Everything shared with you">Artifacts</Link> : null}
         {session ? (
           <button type="button" className="av-link" onClick={signOut} title={`Signed in as ${session.email}`}>Sign out</button>
         ) : null}
@@ -248,20 +223,7 @@ export default function ArtifactViewer({ token }: { token: string }) {
                   ? "It's shared with the people in an organization. Sign in with your Kryex account to open it."
                   : "It's shared with the people its owner invited. Sign in with the Kryex account for the email you were invited with."}
               </p>
-              {state.blockedUrl ? (
-                <>
-                  <p className="av-small">Your browser blocked the sign-in window.</p>
-                  <a className="btn btn-primary" href={state.blockedUrl} target="_blank" rel="noopener" onClick={() => continueBlocked(state.blockedUrl!)}>
-                    Open Kryex sign-in
-                  </a>
-                </>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={signIn} disabled={state.waiting}>
-                  {state.waiting ? "Waiting for sign-in…" : "Sign in with Kryex"}
-                </button>
-              )}
-              {state.error ? <div className="av-err" role="alert">{state.error}</div> : null}
-              <p className="av-small">Google, Microsoft, GitHub, email or your company&apos;s SSO. No account yet? <Link href="/download">Get Kryex Code</Link>.</p>
+              <KryexSignInOptions initialError={state.error} onSignedIn={() => { setState({ kind: "loading" }); load(); }} />
             </div>
           </div>
         ) : (
@@ -273,10 +235,15 @@ export default function ArtifactViewer({ token }: { token: string }) {
               </h1>
               <p>{"message" in state ? state.message : ""}</p>
               {state.kind === "denied" && session ? (
-                <button type="button" className="btn" onClick={signOut}>Sign in with a different account</button>
+                <button type="button" className="btn btn-primary" onClick={signOut}>Sign in with a different account</button>
               ) : state.kind === "error" ? (
-                <button type="button" className="btn" onClick={() => { setState({ kind: "loading" }); load(); }}>Try again</button>
+                <button type="button" className="btn btn-primary" onClick={() => { setState({ kind: "loading" }); load(); }}>Try again</button>
               ) : null}
+              {/* Never a dead end: somewhere to go from every "can't open it" screen. */}
+              <div className="av-next">
+                <Link href="/artifacts" className="btn">Your artifacts</Link>
+                <Link href="/" className="btn btn-ghost">Kryex home</Link>
+              </div>
             </div>
           </div>
         )}

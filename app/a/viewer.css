@@ -99,3 +99,20 @@
 
 /* Theme switch (components/ViewerThemeToggle.tsx): an icon-only square button. */
 .av-theme { width: 30px; padding: 0; justify-content: center; }
+
+/* Sign-in choices (components/KryexSignInOptions.tsx) and next steps on "can't open it" screens. */
+.kx-signin { display: flex; flex-direction: column; gap: var(--s-2); }
+.kx-signin-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 40px; padding: 0 var(--s-3);
+  border: 0; border-radius: var(--r-ctl); background: var(--surface-2); box-shadow: var(--ring-strong);
+  color: var(--text-1); font: 500 var(--fs-body)/1 var(--font-ui); cursor: pointer;
+}
+.kx-signin-btn:hover:not(:disabled) { background: var(--surface-1); box-shadow: 0 0 0 1px var(--accent-line); }
+.kx-signin-btn:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.kx-signin-btn:disabled { opacity: .6; cursor: default; }
+.kx-signin-ico { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.kx-signin-wait { height: 40px; border-radius: var(--r-ctl); background: var(--surface-2); box-shadow: var(--ring); }
+.kx-signin .btn { justify-content: center; text-decoration: none; }
+.av-next { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-1); }
+.av-next .btn { flex: 1 1 auto; justify-content: center; text-decoration: none; }
+a.av-link { text-decoration: none; }

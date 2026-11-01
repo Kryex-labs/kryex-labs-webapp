@@ -71,9 +71,24 @@ async function pollOnce(state: string): Promise<string> {
   }
 }
 
+export type Provider = { id: "google" | "github" | "microsoft"; label: string };
+
+/** The sign-in providers Kryex has switched on (GET /auth/providers). Email + password / email code is always there. */
+export async function enabledProviders(): Promise<Provider[]> {
+  try {
+    const r = await fetch(`${KRYEX_API}/auth/providers`, { cache: "no-store" });
+    const j = await r.json();
+    return (j.providers || []).filter((p: { enabled?: boolean; id?: string }) => p.enabled && ["google", "github", "microsoft"].includes(String(p.id)));
+  } catch {
+    return [];
+  }
+}
+
 /** Opens Kryex's sign-in in a popup and resolves with the session once the person has signed in. Call it straight
-    from a click (the popup opens before any network call, so browsers don't block it). */
-export async function signInWithKryex(): Promise<KryexSession> {
+    from a click (the popup opens before any network call, so browsers don't block it). With a provider the popup
+    goes straight to Google / GitHub / Microsoft; without one, to Kryex's sign-in page (email + password, email code,
+    every provider, SSO). Either way the session is minted by Kryex Server for a Kryex account. */
+export async function signInWithKryex(provider?: Provider["id"]): Promise<KryexSession> {
   const popup = window.open("about:blank", "kryex-sign-in", "popup,width=480,height=760");
   let state = "";
   try {
@@ -86,7 +101,18 @@ export async function signInWithKryex(): Promise<KryexSession> {
     popup?.close();
     throw new SignInError((e as Error).message || "Couldn't reach Kryex. Check your connection and try again.", "failed");
   }
-  const loginUrl = `${KRYEX_API}/auth/login?state=${encodeURIComponent(state)}`;
+  let loginUrl = `${KRYEX_API}/auth/login?state=${encodeURIComponent(state)}`;
+  if (provider) {
+    try {
+      const r = await fetch(`${KRYEX_API}/auth/oauth/init`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider, state }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && typeof j.authorize_url === "string" && /^https:\/\//.test(j.authorize_url)) loginUrl = j.authorize_url;
+    } catch {
+      /* falls back to Kryex's sign-in page, which offers the same provider */
+    }
+  }
   if (!popup || popup.closed) throw new SignInError("Your browser blocked the sign-in window.", "blocked", loginUrl);
   popup.location.href = loginUrl;
 
@@ -111,7 +137,9 @@ export async function signInWithKryex(): Promise<KryexSession> {
 
 /** For a sign-in window the browser blocked: the person opens it from a real link, and this keeps polling. */
 export async function waitForSignIn(loginUrl: string): Promise<KryexSession> {
-  const state = new URL(loginUrl).searchParams.get("state") || "";
+  const u = new URL(loginUrl);
+  // Kryex's own page carries ?state=; a provider's page carries it too (OAuth `state`), or inside redirect_to.
+  const state = u.searchParams.get("state") || new URL(u.searchParams.get("redirect_to") || "https://x/").searchParams.get("state") || "";
   const started = Date.now();
   while (Date.now() - started < GIVE_UP_MS) {
     await wait(POLL_MS);
