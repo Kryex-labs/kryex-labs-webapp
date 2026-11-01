@@ -90,7 +90,26 @@ function buildNotificationHTML(name: string, email: string, company: string, mes
       enough for "bot hitting the endpoint in a loop"; a persistent
       attacker needs a real store, which isn't set up on this deploy. */
 const MIN_FILL_TIME_MS = 2500;
-const RATE_POLICY = { perIp: [{ max: 5, windowMs: 10 * 60_000 }], global: windows.perHour(40) };
+const RATE_POLICY = { perIp: [{ max: 3, windowMs: 10 * 60_000 }, { max: 6, windowMs: 24 * 60 * 60_000 }], global: windows.perHour(40) };
+
+/* The confirmation goes to whatever address was typed, from our own mailbox,
+   so it is the part a bot could use to send mail to strangers. It is skipped
+   for addresses that can't be real (RFC 2606 / test domains — the 1 Nov 2026
+   scanner used example.com) and sent at most once a day per address. The
+   notification to us is unaffected. */
+const NO_CONFIRM_DOMAIN = /(^|\.)(example\.(com|net|org)|test|invalid|localhost|local|example)$/i;
+const CONFIRM_ONCE_MS = 24 * 60 * 60_000;
+const confirmedAt = new Map<string, number>();
+function shouldConfirm(email: string): boolean {
+  const domain = email.split("@").pop()?.toLowerCase() || "";
+  if (!domain || NO_CONFIRM_DOMAIN.test(domain)) return false;
+  const now = Date.now();
+  if (confirmedAt.size > 5000) confirmedAt.clear();
+  const last = confirmedAt.get(email.toLowerCase());
+  if (last && now - last < CONFIRM_ONCE_MS) return false;
+  confirmedAt.set(email.toLowerCase(), now);
+  return true;
+}
 const MAX_BODY_BYTES = 32 * 1024;
 
 /* Every value below ends up inside an HTML email, and the confirmation is
@@ -157,13 +176,16 @@ export async function POST(req: NextRequest) {
 
     const transport = makeTransporter();
 
+    const confirm = shouldConfirm(email);
     const results = await Promise.allSettled([
-      transport.sendMail({
-        from: '"Kryex Labs" <deepak@kryexlabs.com>',
-        to: email,
-        subject: "We received your request — Kryex Labs",
-        html: buildConfirmationHTML(escapeHtml(name)),
-      }),
+      confirm
+        ? transport.sendMail({
+            from: '"Kryex Labs" <deepak@kryexlabs.com>',
+            to: email,
+            subject: "We received your request — Kryex Labs",
+            html: buildConfirmationHTML(escapeHtml(name)),
+          })
+        : Promise.resolve(null),
       transport.sendMail({
         from: '"Kryex Labs" <deepak@kryexlabs.com>',
         to: "deepak@kryexlabs.com",
