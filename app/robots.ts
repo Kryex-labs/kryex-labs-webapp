@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/a/"],
+        disallow: ["/api/", "/a/", "/artifact/", "/artifacts"],
       },
     ],
     sitemap: "https://www.kryexlabs.com/sitemap.xml",

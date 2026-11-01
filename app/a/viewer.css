@@ -43,3 +43,56 @@
 @keyframes av-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .av-spin { animation: none; } }
 @media (max-width: 560px) { .av-meta, .av-cta, .av-sep { display: none; } }
+
+/* Export menu, expiry, sign-in icon, toast (1 Nov 2026). Rounded rectangles only, never pills. */
+.av-exp { color: var(--text-3); }
+.av-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--text-2);
+  font: inherit; cursor: pointer; box-shadow: var(--ring);
+}
+.av-btn:hover, .av-btn[aria-expanded="true"] { color: var(--text-1); box-shadow: var(--ring-strong); background: var(--surface-2); }
+.av-btn:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.av-menu { position: relative; flex: none; }
+.av-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 232px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  border-radius: 10px; background: var(--surface-2); box-shadow: var(--ring-strong), 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+.av-pop button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font: inherit; text-align: left; cursor: pointer;
+}
+.av-pop button:hover, .av-pop button:focus-visible { background: var(--accent-soft); outline: none; }
+.av-pop b { font-weight: 600; font-size: var(--fs-ui); }
+.av-pop small { color: var(--text-3); font-size: var(--fs-caption); }
+.av-ico {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.av-card a.btn { justify-content: center; text-decoration: none; }
+.av-toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30;
+  padding: 8px 14px; border-radius: 8px; background: var(--surface-2); color: var(--text-1);
+  box-shadow: var(--ring-strong), 0 8px 24px rgba(0, 0, 0, 0.25); font-size: var(--fs-ui);
+}
+@media (max-width: 560px) { .av-exp, .av-btn span { display: none; } }
+
+/* Artifacts list (components/ArtifactsList.tsx). */
+.al-main { overflow-y: auto; }
+.al-wrap { width: min(760px, 100%); margin: 0 auto; padding: var(--s-6) max(16px, env(safe-area-inset-left, 0px)) var(--s-7, 64px); display: flex; flex-direction: column; gap: var(--s-6); }
+.al-who { margin: 0; color: var(--text-3); font-size: var(--fs-ui); }
+.al-sec h2 { margin: 0 0 var(--s-3); font: 600 15px/1.3 var(--font-ui); color: var(--text-1); }
+.al-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: var(--r-ovl); background: var(--surface-1); box-shadow: var(--ring); overflow: hidden; }
+.al-list li + li { border-top: 1px solid var(--line); }
+.al-row { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; color: inherit; text-decoration: none; }
+.al-row:hover { background: var(--surface-2); }
+.al-row:focus-visible { outline: none; box-shadow: inset var(--ring-focus); }
+.al-name { font-weight: 600; font-size: var(--fs-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-3); font-size: var(--fs-caption); }
+.al-empty { margin: 0; padding: 14px 16px; border-radius: var(--r-ovl); box-shadow: var(--ring); color: var(--text-3); font-size: var(--fs-ui); }
+
+/* Narrow windows: the title keeps its place; the owner line shortens first, then the extras go. */
+.av-title { flex: 0 1 auto; min-width: 72px; }
+.av-meta { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .av-cta { display: none; } }

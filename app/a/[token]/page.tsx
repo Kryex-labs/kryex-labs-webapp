@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Shared artifact · Kryex",
   description: "A live artifact made in Kryex Code.",
   robots: { index: false, follow: false },
+  referrer: "no-referrer",
 };
 
 export default async function SharedArtifactPage({ params }: { params: Promise<{ token: string }> }) {
