@@ -69,13 +69,15 @@ const PLATFORM_COPY: Record<Platform, PlatformCopy> = {
       </>
     ),
     warnTitle: "Not notarized yet.",
-    warnBody: "macOS will say Kryex Code is from an unidentified developer — right-click (or Control-click) the app, choose Open, then confirm Open in the dialog.",
+    // macOS 15 (Sequoia) removed the right-click → Open shortcut for apps that aren't notarized: the only way in is
+    // System Settings → Privacy & Security → Open Anyway (or clearing the download flag in Terminal).
+    warnBody: "The first time you open it, macOS says it couldn't verify Kryex Code. Click Done, then open System Settings › Privacy & Security, scroll down to “Kryex Code was blocked”, click Open Anyway and confirm. You do this once per new version.",
     verifyLabel: "macOS command (Terminal)",
     verifyCommand: (fileName) => `shasum -a 256 "${fileName}"`,
     steps: [
       { title: "Download the disk image", body: "Use the button above. The file is served from GitHub Releases." },
       { title: "Open it and drag to Applications", body: "Double-click the .dmg, then drag Kryex Code into the Applications folder." },
-      { title: "If macOS blocks the first launch", body: "The app isn't notarized yet. Right-click the app, choose Open, then confirm Open." },
+      { title: "If macOS blocks the first launch", body: "The app isn't notarized yet. Open it once, click Done, then go to System Settings › Privacy & Security and click Open Anyway next to “Kryex Code was blocked”. Or run in Terminal: xattr -dr com.apple.quarantine \"/Applications/Kryex Code.app\"" },
     ],
   },
 };
