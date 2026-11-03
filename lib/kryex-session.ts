@@ -61,13 +61,17 @@ export class SignInError extends Error {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function pollOnce(state: string): Promise<string> {
+/** One look at the sign-in: the session once it has arrived, or the reason it failed (the server keeps the reason a
+    sign-in was refused -- e.g. a suspended account -- so this page can say it instead of waiting for nothing). */
+async function pollOnce(state: string): Promise<{ token: string; error: string }> {
   try {
     const r = await fetch(`${KRYEX_API}/auth/oauth/poll?state=${encodeURIComponent(state)}`, { cache: "no-store" });
     const j = await r.json().catch(() => ({}));
-    return j && j.ok && typeof j.access_token === "string" ? j.access_token : "";
+    if (j && j.ok && typeof j.access_token === "string") return { token: j.access_token, error: "" };
+    if (j && j.final && typeof j.error === "string") return { token: "", error: j.error };
+    return { token: "", error: "" };
   } catch {
-    return "";
+    return { token: "", error: "" };
   }
 }
 
@@ -119,15 +123,18 @@ export async function signInWithKryex(provider?: Provider["id"]): Promise<KryexS
   const started = Date.now();
   while (Date.now() - started < GIVE_UP_MS) {
     await wait(POLL_MS);
-    const token = await pollOnce(state);
-    if (token) {
+    const got = await pollOnce(state);
+    if (got.token) {
       try { popup.close(); } catch {}
-      return saveSession(token);
+      return saveSession(got.token);
     }
+    // Refused (the popup shows the same reason): say it here too; the popup can stay for the person to read.
+    if (got.error) throw new SignInError(got.error, "failed");
     if (popup.closed) {
       // The finish page closes itself right after the session is stored: one last look before calling it cancelled.
       const late = await pollOnce(state);
-      if (late) return saveSession(late);
+      if (late.token) return saveSession(late.token);
+      if (late.error) throw new SignInError(late.error, "failed");
       throw new SignInError("Sign-in was closed before it finished.", "cancelled");
     }
   }
@@ -143,8 +150,9 @@ export async function waitForSignIn(loginUrl: string): Promise<KryexSession> {
   const started = Date.now();
   while (Date.now() - started < GIVE_UP_MS) {
     await wait(POLL_MS);
-    const token = await pollOnce(state);
-    if (token) return saveSession(token);
+    const got = await pollOnce(state);
+    if (got.token) return saveSession(got.token);
+    if (got.error) throw new SignInError(got.error, "failed");
   }
   throw new SignInError("Sign-in took too long. Try again.", "failed");
 }
