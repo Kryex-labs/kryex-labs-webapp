@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kryex Artifact</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .kx-building { display: flex; align-items: center; gap: 10px; color: var(--kx-text-3); font-size: 13px; padding: 40px 0; justify-content: center; }
+  .kx-building i { width: 8px; height: 8px; border-radius: 50%; background: var(--kx-accent); animation: kxp 1s infinite ease-in-out; }
+  @keyframes kxp { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<div id="kx-root"><div class="kx-building"><i></i>Building…</div></div>
+<script src="kit.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

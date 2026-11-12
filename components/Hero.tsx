@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AgentWindow from "./AgentWindow";
+import KryexCodeLive from "./KryexCodeLive";
 import HeroBackground from "./HeroBackground";
 import * as I from "./Icons";
 import * as BI from "./BrandIcons";
@@ -153,12 +153,12 @@ export default function Hero() {
         <div className="stage" ref={stageRef}>
           <div className="stage-plinth" />
           <div className="stage-window">
-            <AgentWindow />
+            <KryexCodeLive />
           </div>
           <p className="stage-caption">
             <I.Shield className="ico" />
-            Pick a task to watch it plan, write, and run the fix. Anything risky waits for your
-            approval — nothing runs silently.
+            A real session: Kryex Code finds a one-cent rounding bug, fixes it and runs the tests,
+            then hands the review to a sub-agent and writes a page you can share.
           </p>
         </div>
       </div>

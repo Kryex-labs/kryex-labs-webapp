@@ -1,0 +1,478 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX CODE — Design Tokens  ·  one system, two themes
+   Principles: calm chrome / dense data · neutrals + one accent ·
+   borders over shadows · six states everywhere · motion felt not seen
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  --font-ui:   "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+
+  --fs-caption: 11.5px;   /* meta, telemetry, badges     */
+  --fs-ui:      12.5px;   /* chrome, buttons, sidebar    */
+  --fs-body:    13.5px;   /* stream text                 */
+  --fs-title:   15px;     /* section titles              */
+  --fs-display: 19px;     /* overlay headers, empty state*/
+
+  --lh: 1.55;
+
+  /* ── Space (base-4) ───────────────────────────────────────────────── */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* ── Radius ───────────────────────────────────────────────────────── */
+  --r-ctl: 6px;      /* buttons, chips        */
+  --r-in:  8px;      /* inputs, composer      */
+  --r-card: 10px;    /* cells, cards          */
+  --r-ovl: 14px;     /* popovers, overlays    */
+  /* Chips, badges, tags, counters, status labels: a rounded RECTANGLE, never a capsule (design rule, 2026-10-29:
+     capsules look cheap; rounded rectangles look premium). Thin bars, resize handles and scrollbar thumbs that use it
+     still get fully rounded ends (a radius above half their height is clamped), and tiny counters stay round. */
+  --r-pill: 6px;
+  --r-round: 999px;  /* the one true capsule: on/off switch tracks (a square track with a round knob looks broken) */
+
+  /* ── Motion ───────────────────────────────────────────────────────── */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io:   cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-1: 110ms;  /* hover feedback   */
+  --dur-2: 170ms;  /* toggles, fades   */
+  --dur-3: 260ms;  /* overlays, panes  */
+
+  /* ── Z ────────────────────────────────────────────────────────────── */
+  --z-dock: 10; --z-popover: 40; --z-palette: 60; --z-overlay: 80; --z-toast: 100;
+
+  /* ── Syntax highlighting — ONE palette everywhere code is shown (the light theme overrides it below)
+     (file-viewer, chat code fences, diffs, split view, the run_command
+     chip), not a per-theme alias. Real user instruction: "wherever we show
+     code in the whole kryex application... use the same new design...
+     that's a must" — before this, --tok-kw etc. aliased onto the semantic
+     theme palette (--accent/--ok/--warn/--info), so a keyword rendered
+     app-accent-blue in most surfaces and only matched this VS-Code-dark
+     purple/orange/green set in the few components that had locally
+     scoped their own copy of it (.tcode, the approval-card diff). Fixed,
+     theme-independent hex closes that gap everywhere at once — every
+     consumer of var(--tok-*) now agrees, with no per-surface duplication
+     needed. */
+  --tok-kw:  #C586C0;
+  --tok-str: #CE9178;
+  --tok-com: #6A9955;
+  --tok-num: #B5CEA8;
+  --tok-fn:  #DCDCAA;
+  --tok-br-0: #C586C0;
+  --tok-br-1: #6A9955;
+  --tok-br-2: #B5CEA8;
+  --tok-br-3: #F87171;
+  --tok-br-4: #DCDCAA;
+  --tok-br-5: #D4D4D4;
+}
+
+/* ═══ DARK (default) ══════════════════════════════════════════════════ */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface ramp — warm-neutral near-black, 5 steps */
+  --bg:        #0A0A0C;
+  --surface-1: #101013;
+  --surface-2: #151519;
+  --surface-3: #1B1B21;
+  --surface-4: #23232B;
+
+  /* Hairlines & rings */
+  --line:        rgba(255,255,255,0.065);
+  --line-strong: rgba(255,255,255,0.11);
+  --ring:        0 0 0 1px var(--line);
+  --ring-strong: 0 0 0 1px var(--line-strong);
+  --ring-focus:  0 0 0 2px rgba(97,144,255,0.60);
+
+  /* Text */
+  --text-1: #F5F5F8;
+  --text-2: #B6B6BF;
+  --text-3: #7B7B86;
+  --text-4: #55555E;
+
+  /* Accent — spent sparingly */
+  --accent:        #6190FF;
+  --accent-hover:  #7AA2FF;
+  --accent-active: #4E7DEC;
+  --accent-text:   #0A0A0C;
+  --accent-soft:   rgba(97,144,255,0.13);
+  --accent-line:   rgba(97,144,255,0.38);
+
+  /* Semantic (each: base / soft) */
+  --ok:        #3FB950;  --ok-soft:     rgba(63,185,80,0.12);
+  --warn:      #F2B33D;  --warn-soft:   rgba(242,179,61,0.12);
+  --danger:    #F85149;  --danger-soft: rgba(248,81,73,0.12);
+  --fi-folder: #7F92AE;  --fi-folder-back: #5F7290;   /* file-icons.js folders */
+  /* Code canvas (file panel, code blocks, read_file view, diffs, split view) — follows the theme. */
+  --code-bg: #151519; --code-gutter: #131313; --code-line: #2B2B2B; --code-num: #858585;
+  --code-text: #D4D4D4; --code-muted: #A0A0A0; --code-icon: #727272; --code-hover-bg: #232323; --code-hover: #E7E7E7;
+  --code-add: #3FB950; --code-del: #F85149; --code-add-bg: #193427; --code-del-bg: #3A2023; --code-empty: #1A1A1A;
+  --code-stage: #1C1C21; --code-check: #24242A;
+  /* Terminal & command output (command chip, run output, tool results, approval blocks), per theme. */
+  --term-surface: #181818; --term-line: #292929; --term-soft: #232323; --term-hover-row: #202020;
+  --term-chip: #262626; --term-border: #2B2B2B; --term-border-2: #2E2E2E; --term-gutter: #131313;
+  --term-num: #858585; --term-faint: #525252; --term-guide: #3D3D3D; --term-icon: #727272;
+  --term-hover: #E7E7E7; --term-text: #C8C8C8; --term-code: #D4D4D4; --term-cmd: #D6D6D6;
+  --term-arg: #D8D8DE; --term-bright: #EDEDED; --term-text-dim: #A6A6A6; --term-muted: #737373;
+  --term-muted-2: #8A8A8A; --term-muted-3: #6B6B6B; --term-err: #F85149; --term-ok: #3FB950;
+  --term-warn: #E3A740; --term-orange: #F0883E; --ansi-red: #FF3A30; --ansi-red-b: #FF5047;
+  --ansi-green: #32D74B; --ansi-yellow: #FFD014; --ansi-blue: #0099FF; --ansi-blue-b: #0087EE;
+  --ansi-magenta: #FF2C56; --ansi-purple: #B796FF;
+  --info:      #63C3E8;  --info-soft:   rgba(99,195,232,0.12);
+
+  /* Diff — real user feedback: the previous mint/coral pair read as pale
+     and dated next to the rest of the UI. Pure, saturated green/red
+     (same family as GitHub's own dark-mode diff colors, a well-tested
+     reference point for exactly this use case) reads as more decisive
+     at a glance, which is the whole point of a +/- count. */
+  --added: #3FB950; --modified: #F2B33D; --deleted: #F85149;
+
+  /* Categorical chart series — fixed hue order, CVD-validated (ΔE ≥ 8 OKLab)
+     against a dark surface; a 7th series folds into "Other" rather than
+     cycling. Shared with kryex-admin's --s1..--s6 so both apps read the
+     same model consistently if a user has both open. */
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+  --s4: #c98500; --s5: #d55181; --s6: #008300;
+
+  /* Long-running indicator — desaturated, easy on the eyes for hours */
+  --run: #7C8DB5;
+
+  /* Overlay shadows (only two levels, low alpha) */
+  --shadow-pop: 0 8px 28px rgba(0,0,0,0.50), 0 0 0 1px var(--line-strong);
+  --shadow-ovl: 0 24px 72px rgba(0,0,0,0.60), 0 0 0 1px var(--line-strong);
+
+  --scrim: rgba(6,6,8,0.62);
+  --term-bg: #0C0C0F;
+}
+
+/* ═══ LIGHT — same tokens, inverted ramp ══════════════════════════════ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:        #F4F4F6;
+  --surface-1: #FBFBFC;
+  --surface-2: #FFFFFF;
+  --surface-3: #F1F1F4;
+  --surface-4: #E8E8EC;
+
+  --line:        rgba(20,20,30,0.09);
+  --line-strong: rgba(20,20,30,0.15);
+  --ring:        0 0 0 1px var(--line);
+  --ring-strong: 0 0 0 1px var(--line-strong);
+  --ring-focus:  0 0 0 2px rgba(59,105,229,0.55);
+
+  --text-1: #17171C;
+  --text-2: #43434D;
+  --text-3: #6A6A74;   /* ~5:1 on the light surfaces (was #83838D, ~3.6:1) */
+  --text-4: #8E8E98;   /* hints and icons, ~3.2:1 (was #ABABB4, ~2.2:1: unreadable) */
+
+  --accent:        #3B69E5;
+  --accent-hover:  #2F5BD4;
+  --accent-active: #274FC0;
+  --accent-text:   #FFFFFF;
+  --accent-soft:   rgba(59,105,229,0.10);
+  --accent-line:   rgba(59,105,229,0.35);
+
+  --ok:        #1A7F37;  --ok-soft:     rgba(26,127,55,0.11);
+  --warn:      #B87A14;  --warn-soft:   rgba(184,122,20,0.11);
+  --danger:    #CF222E;  --danger-soft: rgba(207,34,46,0.10);
+  --fi-folder: #8C9DB8;  --fi-folder-back: #6F83A3;
+  /* Code canvas, light: a white page, GitHub-light diff greens/reds, One-Light syntax colours. */
+  --code-bg: #FFFFFF; --code-gutter: #F7F7F9; --code-line: #E4E4E9; --code-num: #9A9AA4;
+  --code-text: #24292F; --code-muted: #6B6B75; --code-icon: #8A8A94; --code-hover-bg: #EDEDF1; --code-hover: #1F1F24;
+  --code-add: #1A7F37; --code-del: #CF222E; --code-add-bg: #E6FFEC; --code-del-bg: #FFEBE9; --code-empty: #F6F6F8;
+  --code-stage: #F4F4F7; --code-check: #E9E9EE;
+  /* Terminal & command output, light: a white page with GitHub-light text and ANSI colours. */
+  --term-surface: #FFFFFF; --term-line: #E1E4E8; --term-soft: #EEF0F3; --term-hover-row: #F3F4F6;
+  --term-chip: #EEF0F3; --term-border: #E1E4E8; --term-border-2: #D8DBE0; --term-gutter: #F6F8FA;
+  --term-num: #8C959F; --term-faint: #A0A6AE; --term-guide: #C9CED6; --term-icon: #6E7781;
+  --term-hover: #1F2328; --term-text: #24292F; --term-code: #24292F; --term-cmd: #1F2328;
+  --term-arg: #24292F; --term-bright: #1F2328; --term-text-dim: #57606A; --term-muted: #6E7781;
+  --term-muted-2: #6E7781; --term-muted-3: #8C959F; --term-err: #CF222E; --term-ok: #1A7F37;
+  --term-warn: #9A6700; --term-orange: #BC4C00; --ansi-red: #CF222E; --ansi-red-b: #A40E26;
+  --ansi-green: #1A7F37; --ansi-yellow: #9A6700; --ansi-blue: #0969DA; --ansi-blue-b: #0550AE;
+  --ansi-magenta: #BF3989; --ansi-purple: #8250DF;
+  --tok-kw:  #A626A4; --tok-str: #50A14F; --tok-com: #8E9099; --tok-num: #986801; --tok-fn: #4078F2;
+  --tok-br-0: #A626A4; --tok-br-1: #50A14F; --tok-br-2: #986801; --tok-br-3: #E45649; --tok-br-4: #4078F2; --tok-br-5: #383A42;
+  --info:      #2288B4;  --info-soft:   rgba(34,136,180,0.10);
+
+  /* Same pure-green/pure-red pair as the dark theme (GitHub's own
+     light-mode diff colors), kept distinct from the dark values only
+     because light mode needs a darker shade for contrast on a white
+     background — same hue family, same "decisive, not pastel" intent. */
+  --added: #1A7F37; --modified: #B87A14; --deleted: #CF222E;
+
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+
+  --run: #8391B3;
+
+  --shadow-pop: 0 8px 28px rgba(25,25,35,0.14), 0 0 0 1px var(--line-strong);
+  --shadow-ovl: 0 24px 72px rgba(25,25,35,0.22), 0 0 0 1px var(--line-strong);
+
+  --scrim: rgba(240,240,244,0.60);
+  --term-bg: #FFFFFF;   /* terminals and command output follow the theme (light page in light mode) */
+}
+
+/* ═══ Base ════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh);
+  color: var(--text-1);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv05", "cv11"; /* Inter: open digits, curved l */
+  overflow: hidden;
+  /* Selectable by default — text is content, and the user should be able to
+     select and copy anything they can read, not just the specific handful
+     of classes someone remembered to opt in one at a time (which is what
+     this was before: dozens of individual `user-select: text` rules
+     scattered across components.css, each one a place selection could be
+     silently missing). Interactive CHROME opts back OUT below instead —
+     buttons, switches, tabs, resize handles — so dragging one doesn't
+     paint a text-highlight artifact, but nothing about actually operating
+     them depends on user-select (that's mousedown/mousemove/pointer-events,
+     completely unrelated), so this is a purely cosmetic exclusion, not a
+     functional one — no drag/resize/click behavior changes either way. */
+  user-select: text;
+}
+button, .btn, [role="switch"], [role="tab"], [role="menuitem"],
+input[type="range"], .switch,
+.sidebar-resizer, .dock-resizer, .dock-col-resizer, .row-resizer,
+.sess-item, .tab, .seg-btn, .pop-item, .ico {
+  user-select: none;
+}
+
+::selection { background: var(--accent-soft); }
+
+.mono { font-family: var(--font-mono); }
+.num  { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Scrollbars — hairline, chrome-invisible until needed */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--text-4); background-clip: content-box; }
+
+/* Focus — always visible, ring style (WCAG 2.2) */
+:focus { outline: none; }
+:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--r-ctl); }
+
+/* ═══ Primitives ══════════════════════════════════════════════════════ */
+
+/* Buttons — six states designed: default/hover/focus/active/disabled/loading */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  height: 28px; padding: 0 var(--s-3);
+  font: 500 var(--fs-ui)/1 var(--font-ui);
+  color: var(--text-2);
+  background: transparent;
+  border: none; border-radius: var(--r-ctl);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out),
+              color      var(--dur-1) var(--ease-out),
+              box-shadow var(--dur-1) var(--ease-out),
+              transform  var(--dur-1) var(--ease-out);
+}
+.btn:hover        { background: var(--surface-3); color: var(--text-1); }
+.btn:active       { background: var(--surface-4); transform: translateY(0.5px); }
+.btn:disabled     { opacity: 0.42; pointer-events: none; }
+.btn.is-loading   { pointer-events: none; }
+.btn.is-loading .btn-label { opacity: 0.5; }
+
+.btn-primary {
+  color: var(--accent-text);
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+}
+.btn-primary:hover  { background: var(--accent-hover); color: var(--accent-text); }
+.btn-primary:active { background: var(--accent-active); }
+
+.btn-outline { box-shadow: var(--ring-strong); background: var(--surface-2); }
+.btn-outline:hover { background: var(--surface-3); box-shadow: var(--ring-strong); }
+
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+.btn-icon { width: 28px; padding: 0; justify-content: center; color: var(--text-3); }
+.btn-icon:hover { color: var(--text-1); }
+.btn-icon svg { width: 15px; height: 15px; }
+
+.btn-sm { height: 24px; padding: 0 var(--s-2); font-size: var(--fs-caption); }
+.btn-sm.btn-icon { width: 24px; }
+
+/* Inputs */
+.input {
+  height: 30px; width: 100%;
+  padding: 0 var(--s-3);
+  font: 400 var(--fs-ui)/1 var(--font-ui);
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: none; border-radius: var(--r-in);
+  box-shadow: var(--ring);
+  transition: box-shadow var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.input::placeholder { color: var(--text-4); }
+.input:hover { box-shadow: var(--ring-strong); }
+.input:focus-visible { box-shadow: var(--ring-focus); background: var(--surface-2); }
+
+/* Badges & chips */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 18px; padding: 0 7px;
+  font: 600 10.5px/1 var(--font-ui);
+  letter-spacing: 0.03em;
+  border-radius: var(--r-pill);
+  color: var(--text-3);
+  box-shadow: var(--ring);
+}
+.badge-accent { color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+.badge-ok     { color: var(--ok);     background: var(--ok-soft);     box-shadow: none; }
+.badge-warn   { color: var(--warn);   background: var(--warn-soft);   box-shadow: none; }
+.badge-danger { color: var(--danger); background: var(--danger-soft); box-shadow: none; }
+
+/* Keyboard hint */
+kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 17px; height: 17px; padding: 0 4.5px;
+  font: 500 10px/1 var(--font-ui);
+  color: var(--text-3);
+  background: var(--surface-3);
+  border-radius: 4px;
+  box-shadow: var(--ring);
+}
+
+/* Status dots — long-running states stay CALM: muted tone, slow soft pulse,
+   no glow spread. Bright color is reserved for moments, not for hours. */
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot-run    { background: var(--run); animation: pulse 2.8s var(--ease-io) infinite; }
+.dot-attn   { background: var(--warn); }
+.dot-done   { background: var(--text-4); }
+.dot-ok     { background: var(--ok); }
+.dot-err    { background: var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* Streaming asterisk — the signature */
+.spark {
+  display: inline-block;
+  color: var(--accent);
+  animation: spark 1.4s var(--ease-io) infinite;
+  font-weight: 700;
+}
+@keyframes spark {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.88); }
+}
+
+/* Shimmer for loading rows */
+.shimmer {
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-4) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: var(--r-ctl);
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Toggle switch */
+.switch {
+  /* Explicit, not relied on via a flex-container "blockifying" this span —
+     confirmed live: a switch dropped into a plain (non-flex) .set-ctl
+     silently ignored width/height entirely (inline elements don't respect
+     them) and rendered as a tiny unstyled dot. Every switch must work
+     regardless of what its container happens to do. */
+  display: inline-block;
+  position: relative; width: 32px; height: 18px; flex: none;
+  background: var(--surface-4); border-radius: var(--r-round);
+  cursor: pointer;
+  box-shadow: var(--ring);
+  transition: background var(--dur-2) var(--ease-out);
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text-2);
+  /* --sw-dot-x lets a caller force the dot position via inline style
+     (JS: element.style.setProperty('--sw-dot-x', …)) — inline styles
+     always win over any external stylesheet, so a switch whose managed
+     JS doesn't fully trust the [aria-checked] attribute selector to be
+     applying (cascade/specificity is invisible from the DOM alone) can
+     paint itself unambiguously regardless. Defaults to 0px, i.e. no-op,
+     for every switch that doesn't set it — pure attribute-selector
+     styling below is untouched for all of those. */
+  transform: translateX(var(--sw-dot-x, 0px));
+  transition: transform var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(var(--sw-dot-x, 14px)); background: #fff; }
+
+/* ── Reduce motion (Settings → Appearance → Preferences) ────────────────
+   Deliberately blunt and global — auditing every individual animation in
+   the app to add its own reduced-motion variant risks silently missing
+   one, which is worse than one rule that can't miss anything. Near-zero
+   duration, not `none`: some code waits on transitionend/animationend,
+   and a genuinely 0-duration animation can skip firing that event in some
+   engines — this still reads as instant while keeping those callbacks
+   intact. prototype.js sets data-reduce-motion="on" for both an explicit
+   "On" choice AND "System" while the OS itself asks for reduced motion. */
+html[data-reduce-motion="on"] *, html[data-reduce-motion="on"] *::before, html[data-reduce-motion="on"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── Pointer cursor (Settings → Appearance → Preferences) ───────────────
+   Scoped to the app's actual interactive-affordance surfaces (buttons,
+   links, tabs, switches, nav/menu items) — not a blanket `*`, which would
+   also flatten a text input's caret cursor and a resize handle's own
+   directional cursor into "default", both of which carry real meaning
+   this preference was never meant to touch. Won't catch every last
+   bespoke clickable <div> in the app, but covers the real surfaces. */
+html[data-pointer-cursor="off"] button,
+html[data-pointer-cursor="off"] a,
+html[data-pointer-cursor="off"] [role="button"],
+html[data-pointer-cursor="off"] [role="tab"],
+html[data-pointer-cursor="off"] [role="switch"],
+html[data-pointer-cursor="off"] .btn,
+html[data-pointer-cursor="off"] .switch,
+html[data-pointer-cursor="off"] .pop-item,
+html[data-pointer-cursor="off"] .settings-nav-item,
+html[data-pointer-cursor="off"] .theme-card,
+html[data-pointer-cursor="off"] .term-tab,
+html[data-pointer-cursor="off"] .seg3-btn {
+  cursor: default !important;
+}
+
+/* Divider */
+.hr { height: 1px; background: var(--line); border: none; }
+
+/* ═══ Icon system — stroke SVGs, inherit currentColor ═════════════════ */
+.ico {
+  width: 15px; height: 15px; flex: none;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -2px;
+}
+.ico-sm { width: 13px; height: 13px; stroke-width: 1.9; }
+.ico-xs { width: 11px; height: 11px; stroke-width: 2.1; }
+.ico-lg { width: 20px; height: 20px; stroke-width: 1.6; }
+.ico-fill { fill: currentColor; stroke: none; }
+
+/* Tooltip-ish helper (title attr is fine for prototype) */
+[data-tip] { position: relative; }

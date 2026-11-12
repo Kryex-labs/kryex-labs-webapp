@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024">
+  <title>Kreyx premium dual-tone logo</title>
+  <desc>
+    Exact geometric Kreyx mark based on the supplied reference:
+    dark filled left section, bronze filled upper diagonal, and bronze outlined lower section.
+    Transparent background.
+  </desc>
+
+  <!-- LEFT / PRIMARY K FORM
+       Matches the reference silhouette: vertical stem into the inward-pointing arm. -->
+  <path
+    d="M336 272
+       H419
+       V421
+       L498 492
+       L336 643
+       Z"
+    fill="#15181D"/>
+
+  <!-- UPPER DIAGONAL
+       This is the exact standalone parallelogram/chevron accent from the reference.
+       It is intentionally separated from the dark stem by the same negative-space gap. -->
+  <path
+    d="M468 432
+       L634 271
+       H732
+       L516 475
+       Z"
+    fill="#927154"/>
+
+  <!-- LOWER / SECONDARY K FORM
+       Kept open/unfilled with a controlled bronze outline. -->
+  <path
+    d="M328 687
+       H436
+       L553 577
+       L672 687
+       H784
+       L553 475
+       Z"
+    fill="none"
+    stroke="#927154"
+    stroke-width="17"
+    stroke-linejoin="miter"
+    stroke-linecap="square"/>
+</svg>

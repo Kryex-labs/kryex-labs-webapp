@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<script src="replay-host.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<!-- Content-Security-Policy: no inline or remote script can run in the app window (an
+     injected <script> or onerror= in rendered content is refused). Styles stay inline-
+     friendly; images may come from anywhere; the browser pane (<webview>) is unaffected. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; media-src 'self' data: blob:; connect-src 'self' blob: data: http://127.0.0.1:* http://localhost:* https: wss:; frame-src 'self' blob: data: kryex-artifact:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Kryex Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Cache-bust every local asset — bump this on any CSS/JS change. Same
+     discipline the extension's panel.html used (WebView2/Chromium disk-cache
+     a plain path indefinitely; without a version query, an edit can silently
+     not apply until a hard reload). -->
+<link rel="stylesheet" href="css/tokens.css?v=12">
+<link rel="stylesheet" href="css/shell.css?v=40">
+<link rel="stylesheet" href="css/components.css?v=355">
+<link rel="stylesheet" href="css/palette.css?v=2">
+<link rel="stylesheet" href="vendor/xterm/xterm.css?v=1">
+</head>
+<body>
+
+<!-- ═══ SVG ICON SPRITE (lucide-style, stroke, currentColor) ═══ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></symbol>
+    <symbol id="i-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 6 10 12 4 18"/><line x1="13" y1="18" x2="20" y2="18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 4a3.7 3.7 0 0 1 5.2 5.2L10 17.4a1.85 1.85 0 0 1-2.6-2.6L15 7.2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <!-- Two-track toggle-switches glyph — "Manage models" row in the
+         redesigned model picker. Deliberately distinct from i-settings
+         (plain gear): a row of model on/off toggles reads more precisely
+         as "manage which models you have" than a generic gear does. -->
+    <symbol id="i-toggles" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="15" cy="8" r="2" fill="currentColor" stroke="none"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="9" cy="16" r="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13.5 13.5 0 0 1 0 18a13.5 13.5 0 0 1 0-18z"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 2l1.88 1.88"/><path d="M14.12 3.88L16 2"/><path d="M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></symbol>
+    <symbol id="i-lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 9.17l4.24-4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M9.17 14.83l-4.24 4.24"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2.4-2.7 4"/><line x1="12" y1="17.5" x2="12" y2="17.51"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="20" x2="7" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="17" y1="20" x2="17" y2="15"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><line x1="4.5" y1="6" x2="4.51" y2="6"/><line x1="4.5" y1="12" x2="4.51" y2="12"/><line x1="4.5" y1="18" x2="4.51" y2="18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12" y2="17.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 22 8.5 12 15 2 8.5"/><polyline points="2 15.5 12 22 22 15.5"/></symbol>
+    <!-- Change Ledger: a DOCUMENT carrying +/-, not the stacked-planes glyph
+         (which reads as "database/layers"). This is about edited files. -->
+    <symbol id="i-file-diff" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="18.5" x2="15" y2="18.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+    <symbol id="i-inline" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.9 6.1a2 2 0 0 0 1.3 1.3L21 11.3a.75.75 0 0 1 0 1.4l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21.7a.75.75 0 0 1-1.4 0l-1.9-5.8a2 2 0 0 0-1.3-1.3L1.6 12.7a.75.75 0 0 1 0-1.4l5.8-1.9a2 2 0 0 0 1.3-1.3L10.6 2a.75.75 0 0 1 1.4 0z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+    <!-- Quote marks — filled rather than stroked (the sprite's usual style)
+         because at ico-xs a stroked glyph this small reads as noise. -->
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 5.5C6.5 6.9 4.5 9.6 4.5 13v5.5h6.2V13H7.6c0-2.1 1-3.7 2.9-4.7zm10 0c-3 1.4-5 4.1-5 7.5v5.5h6.2V13h-3.1c0-2.1 1-3.7 2.9-4.7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cleanup" viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v5a1 1 0 0 0 1 1h3a2 2 0 0 1 2 2v1H4v-1a2 2 0 0 1 2-2h3a1 1 0 0 0 1-1z"/><path d="M5 13h14l1.5 7a1 1 0 0 1-1 1.2H4.5a1 1 0 0 1-1-1.2z"/><path d="M9 21.2l.8-3.7"/><path d="M15 21.2l-.8-3.7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="4 7 20 7"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><polyline points="3 8 12 13 21 8"/><line x1="12" y1="13" x2="12" y2="22"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.4 17.4A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.6 18.6 0 0 1 4.7-5.4M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a18.7 18.7 0 0 1-2.2 3.1"/><path d="M9.5 9.8a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3.5 6 12 13 20.5 6"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0V7z"/><path d="M12 17v5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 18"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l7 3v5c0 4.5-3 8.3-7 9.5-4-1.2-7-5-7-9.5v-5l7-3z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 15.3c.5 1 1.5 1.6 2.9 1.6 1.8 0 3.2-1 3.2-2.4 0-3.1-6-1.5-6-4.6 0-1.4 1.4-2.4 3.2-2.4 1.4 0 2.4.6 2.9 1.6"/><line x1="12" y1="6" x2="12" y2="18"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18.5a9 9 0 1 1 15 0"/><line x1="12" y1="14" x2="16.2" y2="8.6"/><circle cx="12" cy="14" r="1.4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="14" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="8" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.37-4.1-1L3 20l1-5.4A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="i-git-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="7.5" r="2.5"/><line x1="6" y1="8" x2="6" y2="16"/><path d="M18 10a6 6 0 0 1-6 6H8.4"/></symbol>
+    <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><line x1="6" y1="8.6" x2="6" y2="15.4"/><path d="M13 6h2.5A2.5 2.5 0 0 1 18 8.5v6.9"/><polyline points="15.5 3.5 13 6 15.5 8.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/></symbol>
+    <symbol id="i-more-vert" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-more-horiz" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <!-- Solid pin silhouette — exact path data from the user-supplied
+         reference (pin-svgrepo-com.svg), replacing the old stroke-outline
+         pin used for the sent-prompt "Pin" action (.uact-pin). Hardcoded
+         fill="#1C274C" from the source file stripped in favor of
+         fill="currentColor" (theme-aware, same as #i-more-vert above) —
+         this is a filled-silhouette design, not a stroke-drawn line icon,
+         so it opts out of the shared .ico class's fill:none/stroke rule
+         the same way #i-more-vert already does, rather than rendering
+         invisible under it. -->
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19.1835 7.80516L16.2188 4.83755C14.1921 2.8089 13.1788 1.79457 12.0904 2.03468C11.0021 2.2748 10.5086 3.62155 9.5217 6.31506L8.85373 8.1381C8.59063 8.85617 8.45908 9.2152 8.22239 9.49292C8.11619 9.61754 7.99536 9.72887 7.86251 9.82451C7.56644 10.0377 7.19811 10.1392 6.46145 10.3423C4.80107 10.8 3.97088 11.0289 3.65804 11.5721C3.5228 11.8069 3.45242 12.0735 3.45413 12.3446C3.45809 12.9715 4.06698 13.581 5.28476 14.8L6.69935 16.2163L2.22345 20.6964C1.92552 20.9946 1.92552 21.4782 2.22345 21.7764C2.52138 22.0746 3.00443 22.0746 3.30236 21.7764L7.77841 17.2961L9.24441 18.7635C10.4699 19.9902 11.0827 20.6036 11.7134 20.6045C11.9792 20.6049 12.2404 20.5358 12.4713 20.4041C13.0192 20.0914 13.2493 19.2551 13.7095 17.5825C13.9119 16.8472 14.013 16.4795 14.2254 16.1835C14.3184 16.054 14.4262 15.9358 14.5468 15.8314C14.8221 15.593 15.1788 15.459 15.8922 15.191L17.7362 14.4981C20.4 13.4973 21.7319 12.9969 21.9667 11.9115C22.2014 10.826 21.1954 9.81905 19.1835 7.80516Z"/></symbol>
+    <!-- Premium pin, real replacement for the sidebar's "Pinned" section
+         (the plain straight #i-pin above stays wherever else it was
+         already used) — exact path data from the user-supplied reference
+         (pin-list-svgrepo-com.svg), not a guessed redraw. Hardcoded
+         stroke color/width stripped from the source file's paths (it
+         shipped with stroke="#1C274C" stroke-width="1.5" per path) so
+         this follows the SAME convention every other icon in this sprite
+         already does — color and width come from the shared .ico/.ico-xs/
+         .ico-sm CSS classes, never fixed inline, so it recolors correctly
+         everywhere it's used instead of only matching one hardcoded
+         color. The accent lines' opacity="0.5" is a real design detail
+         from the source, kept as-is. -->
+    <symbol id="i-pick" viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2" stroke-dasharray="3 2"/><path d="M12 12l8.5 3.2-3.8 1.5-1.5 3.8z"/></symbol>
+    <symbol id="i-pen-draw" viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11a2.1 2.1 0 0 0 0-3L16 4.5a2.1 2.1 0 0 0-3 0l-11 11z"/><path d="M12 6.5l5.5 5.5"/><path d="M3 21c5-1 7-1 10 0"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r="0.8" fill="currentColor"/><circle cx="7" cy="17" r="0.8" fill="currentColor"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7 21h10"/><path d="M5.5 14.5 14 6a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8l-7.5 7.5a2 2 0 0 1-1.4.6H7.6a2 2 0 0 1-1.4-.6l-.7-.7a2 2 0 0 1 0-2.8z"/><path d="M11 9.5 17.5 16"/></symbol>
+    <symbol id="i-pin-tack" viewBox="0 0 24 24"><path d="M13.6315 8.22382L13.2651 7.85744C11.735 6.32736 10.97 5.56232 10.1406 5.56299C9.86971 5.56321 9.60165 5.61847 9.35273 5.72542C8.59071 6.05283 8.19063 7.05807 7.39047 9.06855L7.33256 9.21406C7.10572 9.78403 6.9923 10.069 6.81015 10.2989C6.67197 10.4733 6.50565 10.6235 6.31804 10.7431C6.07076 10.9009 5.77568 10.9846 5.18554 11.1521C4.27042 11.4118 3.81287 11.5417 3.60981 11.8186C3.4589 12.0244 3.3924 12.2802 3.42392 12.5334C3.46633 12.8742 3.80265 13.2105 4.47529 13.8832L7.60579 17.0137C8.27843 17.6863 8.61475 18.0226 8.95553 18.065C9.20879 18.0966 9.46451 18.03 9.67033 17.8791C9.94727 17.6761 10.0771 17.2185 10.3369 16.3034C10.5044 15.7133 10.5881 15.4182 10.7458 15.1709C10.8655 14.9833 11.0156 14.817 11.19 14.6788C11.4199 14.4967 11.7049 14.3832 12.2749 14.1564L12.4204 14.0985C14.4309 13.2983 15.4361 12.8982 15.7635 12.1362C15.8705 11.8873 15.9257 11.6192 15.926 11.3483C15.9266 10.5189 15.1616 9.7539 13.6315 8.22382Z"/><path opacity="0.5" d="M3.34679 18.142L6.04053 15.4482"/><path opacity="0.5" d="M22 8H17"/><path opacity="0.5" d="M22 12.5H18"/><path opacity="0.5" d="M22 17H13"/></symbol>
+    <!-- Compression/memory brain — replaces the generic #i-layers icon
+         specifically where it means "compression history" / "agent
+         memory" (the titlebar button, the pane header, and the inline
+         compaction banners in the transcript). #i-layers itself is left
+         untouched everywhere else it's used for unrelated things (the
+         file-viewer explorer toggle, the design-card header, the "Merge"
+         button) — a shared icon swap would have silently changed all of
+         those too. Exact path data from the user-supplied reference
+         (kryex-agent-memory.svg); already used currentColor throughout
+         with no hardcoded color, so nothing needed stripping. Two paints
+         intentionally kept as authored: the hemisphere/neural-path
+         group is stroked, the four synapse dots are filled — that mixed
+         stroke+fill design is why this can't just rely on the shared
+         .ico class's single fill:none/stroke rule the way most icons do
+         (see #i-pin above for that normal case); both groups set their
+         own paint explicitly instead. -->
+    <symbol id="i-agent-memory" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M11.8 4.1c-.9-1.05-2.15-1.6-3.45-1.6-1.1 0-2.1.4-2.85 1.05-.85.05-1.6.4-2.15 1.05-.6.7-.85 1.55-.75 2.4-.7.65-1.05 1.5-1.05 2.4 0 .75.25 1.45.7 2.05-.25.45-.4.95-.4 1.5 0 1.45.95 2.7 2.3 3.15.25 1.35 1.45 2.35 2.9 2.35.75 0 1.45-.25 1.95-.7.55.3 1.2.45 1.85.45.55 0 1.05-.1 1.5-.3"/>
+        <path d="M12.2 4.1c.9-1.05 2.15-1.6 3.45-1.6 1.1 0 2.1.4 2.85 1.05.85.05 1.6.4 2.15 1.05.6.7.85 1.55.75 2.4.7.65 1.05 1.5 1.05 2.4 0 .75-.25 1.45-.7 2.05.25.45.4.95.4 1.5 0 1.45-.95 2.7-2.3 3.15-.25 1.35-1.45 2.35-2.9 2.35-.75 0-1.45-.25-1.95-.7-.55.3-1.2.45-1.85.45-.55 0-1.05-.1-1.5-.3"/>
+        <path d="M12 4.1v15.3"/>
+        <path d="M4.25 7.2h2.2l1.05 1.35h2.05"/>
+        <path d="M4.55 13.1h2.15l1.1-1.45h1.75"/>
+        <path d="M19.75 7.2h-2.2L16.5 8.55h-2.05"/>
+        <path d="M19.45 13.1H17.3l-1.1-1.45h-1.75"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <circle cx="9.55" cy="8.55" r="1"/>
+        <circle cx="9.55" cy="11.65" r="1"/>
+        <circle cx="14.45" cy="8.55" r="1"/>
+        <circle cx="14.45" cy="11.65" r="1"/>
+      </g>
+    </symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="4"/><line x1="12" y1="8" x2="12" y2="4"/><circle cx="12" cy="3" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/><line x1="9.5" y1="17.5" x2="14.5" y2="17.5"/><line x1="2" y1="13" x2="4" y2="13"/><line x1="20" y1="13" x2="22" y2="13"/></symbol>
+    <!-- Double-chevron "jump to bottom" glyph — exact path data from the
+         user-supplied reference (jump-to-bottom-svgrepo-com.svg), replacing
+         the generic #i-chevron-down previously used for #jump-bottom-btn.
+         Hardcoded fill="#000000" from the source's root <svg> stripped for
+         fill="currentColor" (theme-aware, same convention as #i-pin/
+         #i-agent-memory above) — this is a filled-silhouette design, not a
+         stroke-drawn line icon, so like those it opts out of the shared
+         .ico class's fill:none/stroke rule. Original viewBox (0 0 52 52)
+         kept as-is rather than rescaled — a symbol's viewBox only sets its
+         internal coordinate system, so it renders correctly at whatever
+         size .ico/.ico-sm give it regardless of these being larger raw
+         numbers than this sprite's other 24×24 icons. -->
+    <symbol id="i-jump-bottom" viewBox="0 0 52 52">
+      <path fill="currentColor" d="M40.6,30.4L27.1,44c-0.6,0.6-1.6,0.6-2.2,0L11.4,30.4c-0.6-0.6-0.6-1.6,0-2.2l2.2-2.2
+        c0.6-0.6,1.6-0.6,2.2,0l9.1,9.4c0.6,0.6,1.6,0.6,2.2,0l9.1-9.3c0.6-0.6,1.6-0.6,2.2,0l2.2,2.2C41.1,28.9,41.1,29.8,40.6,30.4z"/>
+      <path fill="currentColor" d="M40.6,12.3L27.1,26.1c-0.6,0.6-1.6,0.6-2.2,0L11.4,12.3c-0.6-0.6-0.6-1.6,0-2.2l2.2-2.2
+        c0.6-0.6,1.6-0.6,2.2,0l9.1,9.4c0.6,0.6,1.6,0.6,2.2,0L36.2,8c0.6-0.6,1.6-0.6,2.2,0l2.2,2.2C41.1,10.8,41.1,11.8,40.6,12.3z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ═══ TITLEBAR ═══ -->
+  <header class="titlebar">
+    <!-- Single row: sidebar toggle, session identity, search, feature buttons, window controls -->
+    <div class="tb-row tb-row-1">
+      <button class="btn btn-icon" id="app-menu-btn" title="Menu" data-i18n-title="tb.menu" data-i18n-aria="tb.menu" aria-label="Application menu" aria-haspopup="menu" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <button class="btn btn-icon" id="toggle-sidebar" title="Toggle sidebar (Ctrl+B)" data-i18n-title="tb.toggleSidebar"><svg class="ico"><use href="#i-panel-left"/></svg></button>
+
+      <!-- Session identity — shows the active session name (ellipsizes
+           responsively) and the workspace it's running in. Sits directly
+           beside the sidebar toggle, sharing row-1 space with the search
+           pill and window controls, so it actually shrinks/collapses under
+           real space pressure instead of a window-width guess. -->
+      <div class="session-id" id="session-id" title="New session">
+        <span class="session-name">New session</span>
+        <!-- title="" deliberately: without it, hovering a child that has no
+             title of its own falls back to THIS ANCESTOR's title, so the
+             native browser tooltip ("New session"/whatever the session name
+             is) rendered on top of the custom data-tip tooltip below — two
+             tooltips stacked at once. An explicit empty title stops that
+             fallback without needing to touch .session-id's own title. -->
+        <button class="ws-badge" id="ws-badge" title="" data-tip="Workspace: AtlasFive — click to switch"><svg class="ico ico-xs ws-folder"><use href="#i-folder"/></svg><span class="ws-name">AtlasFive</span> <svg class="ico ico-xs chev"><use href="#i-chevron-down"/></svg></button>
+      </div>
+
+      <button class="search-pill" id="open-palette">
+        <svg class="ico ico-sm"><use href="#i-search"/></svg><span data-i18n="tb.search">Search or run a command…</span><kbd>Ctrl</kbd><kbd>K</kbd>
+      </button>
+
+      <!-- Feature buttons — same row as the window controls, directly to
+           their left (was a separate second titlebar row). -->
+      <div class="titlebar-right">
+        <div class="tb-feature-group">
+          <button class="btn btn-icon" id="open-compression-panel" data-i18n-tip="tb.compression" data-tip="Compression history — past summarizations for this conversation, what got compressed and when" data-tip-pos="bottom" data-tip-js="1"><svg class="ico"><use href="#i-agent-memory"/></svg></button>
+          <button class="btn btn-icon" id="toggle-terminal" data-i18n-tip="tb.terminal" data-tip="Terminal — open the built-in shell (Ctrl+J)" data-tip-pos="bottom" data-tip-js="1"><svg class="ico"><use href="#i-terminal"/></svg></button>
+          <button class="btn btn-icon" id="toggle-files" data-i18n-tip="tb.files" data-tip="Files — browse and open this session's project files" data-tip-pos="bottom" data-tip-js="1"><svg class="ico"><use href="#i-folder"/></svg></button>
+          <button class="btn btn-icon" id="toggle-changes" data-tip="Changes — what this branch changes against the branch it merges into (git)" data-tip-pos="bottom" data-tip-js="1"><svg class="ico ico-fill"><use href="#i-github"/></svg></button>
+          <button class="btn btn-icon" id="toggle-browser" data-i18n-tip="tb.browser" data-tip="Browser — preview a local dev server or any URL (Ctrl+Shift+B)" data-tip-pos="bottom" data-tip-js="1"><svg class="ico"><use href="#i-globe"/></svg></button>
+          <button class="btn btn-icon" id="dock-menu-btn" data-i18n-tip="tb.more" data-tip="More — files, background tasks, sub-agents, plan, and side chat" data-tip-pos="bottom" data-tip-js="1"><svg class="ico"><use href="#i-more-vert"/></svg></button>
+        </div>
+      </div>
+
+      <div class="win-controls">
+        <button title="Minimize" data-i18n-title="tb.minimize" id="win-min"><svg class="ico ico-sm"><use href="#i-minus"/></svg></button>
+        <button title="Maximize" data-i18n-title="tb.maximize" id="win-max"><svg class="ico ico-xs"><use href="#i-square"/></svg></button>
+        <button class="close" title="Close" data-i18n-title="tb.close" id="win-close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+
+    <!-- ── Sidebar ── -->
+    <nav class="sidebar">
+      <div class="sidebar-top">
+        <!-- Chat / Code / PR switcher: hidden in the release build (this product is Code-only;
+             Chat and PR had no view behind them). Markup kept so it can be restored by
+             removing the two hiding attributes below. -->
+        <div class="seg-control" role="tablist" aria-label="Mode" hidden style="display:none">
+          <button class="seg-btn" data-mode="ask" role="tab"><svg class="ico ico-sm"><use href="#i-chat"/></svg> Chat</button>
+          <button class="seg-btn active running" data-mode="code" role="tab"><svg class="ico ico-sm"><use href="#i-code"/></svg> Code<span class="dot dot-run"></span></button>
+          <button class="seg-btn" data-mode="pr" role="tab" title="Pull Request"><svg class="ico ico-sm"><use href="#i-pr"/></svg> PR</button>
+        </div>
+        <button class="new-session-btn" id="new-session-btn"><svg class="ico ico-sm plus" style="color:var(--accent)"><use href="#i-plus"/></svg> <span data-i18n="sb.newSession">New session</span> <kbd>Ctrl</kbd><kbd>N</kbd></button>
+        <div class="sidebar-search">
+          <svg class="ico ico-sm lens"><use href="#i-search"/></svg>
+          <input class="input" id="session-filter" placeholder="Filter sessions…" data-i18n-placeholder="sb.filter">
+          <button type="button" class="sess-view-btn" id="sess-view-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Group, sort and filter" data-i18n-aria="sb.groupSort" data-tip="Group, sort and filter" data-tip-pos="bottom" data-tip-js="1"><svg class="ico ico-sm"><use href="#i-sliders"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Real content — sessions.js's render() replaces this entirely,
+           gated behind the real kryex:backend-ready event. Until then this
+           is a plain shimmer skeleton, not fake session data — a static
+           mock list here was visible verbatim for however long the backend
+           actually took to come up, which read as real (wrong) data, not
+           a loading state. -->
+      <div class="session-scroll">
+        <div class="sess-skel-group">
+          <div class="sess-skel-label"></div>
+          <div class="sess-skel-item" style="width:88%"></div>
+          <div class="sess-skel-item" style="width:64%"></div>
+        </div>
+        <div class="sess-skel-group">
+          <div class="sess-skel-label"></div>
+          <div class="sess-skel-item" style="width:72%"></div>
+          <div class="sess-skel-item" style="width:92%"></div>
+          <div class="sess-skel-item" style="width:56%"></div>
+        </div>
+      </div>
+
+      <hr class="hr">
+      <div class="account-row">
+      <button class="account-chip" id="account-chip">
+        <span class="avatar"></span>
+        <span>
+          <div class="acc-name">Sign in</div>
+          <div class="acc-tier"></div>
+        </span>
+        <svg class="ico ico-xs chev"><use href="#i-chevron-down"/></svg>
+      </button>
+      <button class="acc-report" id="account-report" type="button" title="Report a bug or share an idea (Ctrl+Shift+F)" aria-label="Report a problem"><svg class="ico ico-sm"><use href="#i-bug"/></svg></button>
+      </div>
+
+      <!-- Account menu popover -->
+      <div class="popover account-menu" id="account-menu">
+        <div class="menu-head">
+          <div class="acc-name">Sign in</div>
+          <div class="email"></div>
+        </div>
+        <!-- Only real, discoverable path to sign-in for a first-time,
+             signed-out user before this — otherwise it was buried in
+             Settings → Account, findable only by already knowing it's
+             there. data.js's renderAccount() toggles this away once
+             signed in. Reuses the exact data-open-settings="account"
+             mechanism the Settings item below already uses, so it's
+             wired for free — no new plumbing. -->
+        <button class="pop-item pop-item-accent" id="menu-signin" data-open-settings="account"><svg class="ico ico-sm"><use href="#i-user"/></svg> Sign in <span class="pop-item-badge">Free models</span></button>
+        <hr class="hr" style="margin:4px 0" id="menu-signin-sep">
+        <button class="pop-item" data-open-settings="account"><svg class="ico ico-sm"><use href="#i-settings"/></svg> <span data-i18n="c.settings">Settings</span> <span class="p-cat" style="margin-left:auto">Ctrl+,</span></button>
+        <!-- Language: the same picker as Settings → Appearance → Language, reachable from here so nobody has to know
+             where it lives; the current language sits at the right like a value. -->
+        <button class="pop-item" id="menu-language"><svg class="ico ico-sm"><use href="#i-globe"/></svg> <span data-i18n="lang.title">Language</span> <span class="p-cat" style="margin-left:auto" id="menu-language-current">English (United States)</span></button>
+        <button class="pop-item" id="menu-help"><svg class="ico ico-sm"><use href="#i-help"/></svg> <span data-i18n="acc.getHelp">Get help</span> <span class="p-cat" style="margin-left:auto">Ctrl+Shift+F</span></button>
+        <hr class="hr" style="margin:4px 0">
+        <button class="pop-item" data-open-settings="usage"><svg class="ico ico-sm"><use href="#i-chart"/></svg> <span data-i18n="acc.usagePlans">View usage &amp; plans</span></button>
+        <button class="pop-item" id="menu-changelog"><svg class="ico ico-sm"><use href="#i-list"/></svg> <span data-i18n="acc.changelog">View changelog</span></button>
+        <button class="pop-item" id="menu-check-updates"><svg class="ico ico-sm"><use href="#i-download"/></svg> <span data-i18n="menu.updates" data-i18n-plain="1">Check for updates</span></button>
+        <hr class="hr" style="margin:4px 0">
+        <button class="pop-item" id="menu-signout"><svg class="ico ico-sm"><use href="#i-logout"/></svg> <span data-i18n="acc.logout">Log out</span></button>
+      </div>
+    </nav>
+
+    <div class="sidebar-resizer" id="sidebar-resizer"></div>
+
+    <!-- ── Center: agent pane ── -->
+    <section class="center">
+
+      <!-- Prompt rail — one tick per user turn, current turn highlighted as
+           you scroll, hover magnifies nearby ticks + shows a preview, click
+           jumps to that turn. Owned entirely by prompt-rail.js.
+
+           MUST be a sibling of #stream, never a child: activate() calls
+           streamEl.replaceChildren(cv.inner) on every session switch, which
+           deletes every child of #stream — a rail living inside it was
+           silently destroyed the first time any session opened. #stream also
+           masks its own top 28px to transparent (the scroll fade), so
+           anything parked up there would be invisible anyway. Living in
+           .center sidesteps both. -->
+      <div class="prompt-rail" id="prompt-rail"></div>
+
+      <!-- Stream -->
+      <div class="stream" id="stream">
+        <!-- Boot-time skeleton — sits here in static markup until either
+             kryex:backend-ready (stream.js) creates a real empty ConvState
+             and calls streamEl.replaceChildren(...), or a real conversation
+             activates. A full, real-looking fake conversation used to sit
+             here instead — genuinely useful as a design reference while
+             styling .approval/.todo-card/.tool-group (kept below, now inert
+             inside an HTML comment, for exactly that purpose), but showing
+             it verbatim for however long the backend took to boot read as
+             real stale data, not a loading state.
+
+             NOT a bespoke skeleton, deliberately — this is the exact same
+             markup showEmptyState()+__kryexRenderHomeDashboard's own
+             skeletonHtml() (home-dashboard.js) already builds for a brand
+             new conversation, byte-for-byte (same classes: .empty-state
+             .home-dash-mode > .home-dash > .home-top [greeting + 2 session
+             rows] + .home-activity-sec > .home-card [x8 .use-tile + heatmap bar]).
+             That JS path replaces this exact static HTML the instant the
+             real dashboard mounts, so matching it here means that swap is
+             invisible — no second, different-looking skeleton flashing in
+             partway through boot. The greeting is a shimmer here (static
+             markup can't know the time of day or the account name); the JS
+             skeleton fills it in the moment it mounts. -->
+        <div class="empty-state home-dash-mode" aria-hidden="true">
+          <div class="home-dash">
+            <div class="home-top" id="home-top-boot">
+              <header class="home-hero"><h1 class="home-greeting"><span class="shimmer" style="display:inline-block;width:200px;height:18px"></span></h1><p class="home-context">&nbsp;</p></header>
+              <section class="home-sec"><div class="home-sess-list">
+                <div class="home-sess home-sess-skel"><div class="shimmer" style="width:55%;height:11px"></div><div class="shimmer" style="width:35%;height:9px;margin-top:8px"></div></div>
+                <div class="home-sess home-sess-skel"><div class="shimmer" style="width:55%;height:11px"></div><div class="shimmer" style="width:35%;height:9px;margin-top:8px"></div></div>
+              </div></section>
+            </div>
+            <section class="home-sec home-activity-sec">
+              <div class="home-sec-head"><span class="home-sec-toggle"><svg class="ico ico-xs home-sec-chev"><use href="#i-chevron-right"/></svg><span class="home-sec-title" data-i18n="home.activity">Your activity</span></span></div>
+              <div class="home-stats-body">
+                <div class="home-card">
+                  <div class="use-tiles home-tiles">
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                    <div class="use-tile"><div class="shimmer" style="width:60%;height:10px"></div><div class="shimmer" style="width:40%;height:16px;margin-top:7px"></div></div>
+                  </div>
+                  <div class="home-activity"><div class="shimmer" style="width:218px;height:75px"></div></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <!-- DESIGN REFERENCE ONLY — never rendered (commented out). Real
+             markup shape for .cell-user/.cell-assistant/.tool-group/
+             .todo-card/.approval/.turn-meta, kept for CSS work. Add class
+             "running" to a .tool-group-head to preview its text shimmer.
+        <div class="stream-inner">
+          <div class="cell-user">
+            <div class="user-wrap">
+              <div class="bubble">The FX gain/loss calc is using the settlement amount instead of the base amount when the trade currency differs from book currency. Find it and fix it — it's somewhere in the ledger engine.</div>
+              <div class="user-actions">
+                <button class="uact uact-pin" title="Pin — survives compression"><svg class="ico ico-xs"><use href="#i-pin"/></svg></button>
+                <button class="uact uact-copy" title="Copy"><svg class="ico ico-xs"><use href="#i-copy"/></svg></button>
+                <button class="uact uact-edit" title="Edit"><svg class="ico ico-xs"><use href="#i-pencil"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="cell-assistant">
+            <div class="tool-group">
+              <button class="tool-group-head">
+                <span class="summary">Read 2 files, searched twice</span>
+                <span class="count num">4 tool calls · 12.4s</span>
+                <svg class="ico ico-xs chev"><use href="#i-chevron-right"/></svg>
+              </button>
+              <div class="tool-group-body">
+                <div class="tool-row"><button class="trow-head"><span class="t-verb">Searched</span><span class="t-target">"GainLoss"</span><span class="t-counts"></span><span class="trow-fill"></span><svg class="ico ico-xs t-chev"><use href="#i-chevron-right"/></svg></button></div>
+                <div class="tool-row"><button class="trow-head"><span class="t-verb">Read</span><span class="t-target t-path" title="src/Ledger/FxGainLossCalculator.cs">FxGainLossCalculator.cs</span><span class="t-counts"></span><span class="trow-fill"></span><svg class="ico ico-xs t-chev"><use href="#i-chevron-right"/></svg></button></div>
+                <div class="tool-row"><button class="trow-head"><span class="t-verb">Read</span><span class="t-target t-path" title="src/Ledger/Models/TradeLeg.cs">TradeLeg.cs</span><span class="t-counts"></span><span class="trow-fill"></span><svg class="ico ico-xs t-chev"><use href="#i-chevron-right"/></svg></button></div>
+                <div class="tool-row"><button class="trow-head"><span class="t-verb">Searched</span><span class="t-target">"SettlementAmount"</span><span class="t-counts"></span><span class="trow-fill"></span><svg class="ico ico-xs t-chev"><use href="#i-chevron-right"/></svg></button></div>
+              </div>
+            </div>
+            <div class="md">
+              <p>Found it. In <code>FxGainLossCalculator.cs:117</code>, <code>ComputeRealizedGainLoss</code> multiplies the FX rate delta by <code>leg.SettlementAmount</code> — but when <code>TradeCurrency != BookCurrency</code> the basis must be <code>leg.BaseAmount</code> (the amount already converted at trade-date rate). Settlement amount double-applies the settlement-date rate.</p>
+              <p>I'll fix the calculation and update the two unit tests that encoded the wrong expectation.</p>
+            </div>
+            <div class="todo-card">
+              <div class="todo-head"><svg class="ico ico-sm"><use href="#i-list"/></svg> Plan · 2/3</div>
+              <div class="todo-item done"><span class="box"><svg class="ico" style="width:9px;height:9px;stroke-width:3"><use href="#i-check"/></svg></span> Locate FX gain/loss calculation site</div>
+              <div class="todo-item done"><span class="box"><svg class="ico" style="width:9px;height:9px;stroke-width:3"><use href="#i-check"/></svg></span> Fix basis amount in ComputeRealizedGainLoss</div>
+              <div class="todo-item now"><span class="box"></span> Update LedgerTests expectations &amp; run suite</div>
+            </div>
+            <div class="approval">
+              <div class="approval-head">
+                <div class="approval-title">Allow Kryex to run this command?</div>
+                <div class="approval-reason"><span>Manual mode asks before every action.</span></div>
+              </div>
+              <div class="approval-body">
+                <code class="cmd">dotnet test tests/LedgerTests --filter "FxGainLoss" --nologo</code>
+              </div>
+              <div class="approval-actions">
+                <div class="approval-group">
+                  <button class="apv-btn" data-act="deny"><span class="apv-lbl">Deny</span><kbd class="apv-key">Esc</kbd></button>
+                  <button class="apv-btn" data-act="revise"><svg class="ico ico-xs"><use href="#i-pencil"/></svg><span class="apv-lbl">Revise</span></button>
+                </div>
+                <div class="approval-group">
+                  <button class="apv-btn" data-act="session"><span class="apv-lbl apv-full">Allow for session</span><span class="apv-lbl apv-short">Session</span><kbd class="apv-key">⇧⏎</kbd></button>
+                  <button class="apv-btn apv-btn-primary" data-act="once"><span class="apv-lbl apv-full">Allow once</span><span class="apv-lbl apv-short">Allow</span><kbd class="apv-key">⏎</kbd></button>
+                </div>
+              </div>
+            </div>
+            <div class="turn-meta">
+              <span class="spark"><svg class="ico ico-sm ico-fill"><use href="#i-spark"/></svg></span>
+              <span class="num" id="live-timer">Working · 34s</span>
+              <span class="sep">·</span>
+              <span class="num" id="live-tokens">18.2k tokens</span>
+              <div class="turn-actions">
+                <button class="btn btn-icon btn-sm" title="Copy"><svg class="ico ico-sm"><use href="#i-copy"/></svg></button>
+                <button class="btn btn-icon btn-sm" title="Retry"><svg class="ico ico-sm"><use href="#i-refresh"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        -->
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <!-- Jump-to-latest — appears whenever the user has scrolled away
+             from the bottom (see stream.js's isNearBottom/scroll listener),
+             sitting right at the seam between the scrollable transcript and
+             the composer, same placement as the Claude Code reference this
+             was modeled on. Reuses the existing #i-chevron-down glyph, just
+             given a round card background here — not a new icon. -->
+        <button class="jump-bottom-btn" id="jump-bottom-btn" data-tip="Jump to latest" data-tip-js="1" data-tip-pos="top">
+          <svg class="ico ico-sm"><use href="#i-jump-bottom"/></svg>
+        </button>
+        <div class="queue-chip" id="queue-chip" style="display:none"></div>
+        <!-- Background-task status row used to live here, pinned above the
+             composer — real user feedback: that's a "permanent place" and
+             it isn't one. It's now rendered INLINE in the conversation
+             transcript itself, right below the most recently completed
+             turn's own meta line, so it scrolls away with the rest of the
+             conversation instead of sitting fixed in one spot. Built
+             dynamically by stream.js's __kryexSyncBgTaskInline — no static
+             markup needed here anymore. -->
+        <!-- The input bar is its OWN bordered box — text + send only. -->
+        <div class="composer">
+          <div class="composer-input-row">
+            <textarea id="composer-input" placeholder="Describe a task, / for attachment…" data-i18n-placeholder="cp.placeholder" rows="1"></textarea>
+            <button class="send-btn" id="send-btn" title="Send (Enter)"><svg class="ico ico-sm ico-fill"><use href="#i-send"/></svg></button>
+          </div>
+          <!-- Live "you're typing structured content" preview — a short
+               label only (e.g. "SQL detected", "3 structured fields"),
+               never a rewrite of the textarea itself. Built/shown by
+               stream.js from the exact same parser the sent message uses
+               (splitUserContentBlocks), so what this says matches what
+               Send will actually render. Hidden whenever nothing
+               structured is detected — plain messages show nothing here. -->
+          <div class="composer-structure-hint" id="composer-structure-hint" style="display:none"></div>
+        </div>
+        <!-- Controls sit BELOW the box on the plain background — no section, no
+             border. Context meter goes in the middle, between model and mode. -->
+        <div class="composer-bar">
+          <button class="btn btn-icon btn-sm" data-tip="Attach files, folders, or images to this message" data-tip-pos="top" data-tip-js="1"><svg class="ico ico-sm"><use href="#i-paperclip"/></svg></button>
+          <!-- Voice dictation — hidden by default via inline style; stream.js
+               only reveals it after feature-detecting SpeechRecognition, so a
+               renderer that somehow lacks it (never expected in Electron's own
+               Chromium, but checked rather than assumed) never shows a button
+               that can't work. -->
+          <button class="btn btn-icon btn-sm mic-btn" id="mic-btn" style="display:none" data-tip="Dictate — click to start, click again to stop" data-tip-pos="top" data-tip-js="1"><svg class="ico ico-sm"><use href="#i-mic"/></svg></button>
+          <button class="model-chip" id="model-chip">
+            <span class="model-mark"></span><span class="model-name">claude-opus-4-8</span><span class="model-effort" hidden></span> <svg class="ico ico-xs chev"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="spacer"></div>
+          <button class="ctx-chip" id="ctx-chip"><span class="meter"><i style="width:0%"></i></span> <span class="num">0 / 200k</span></button>
+          <button class="mode-chip" id="mode-chip" data-mode="manual">
+            <svg class="ico ico-sm mode-ico"><use href="#i-shield"/></svg>
+            <span class="mode-label">Manual</span>
+            <svg class="ico ico-xs chev"><use href="#i-chevron-down"/></svg>
+          </button>
+        </div>
+
+        <!-- Model picker popover — content rendered and bound by models.js
+             (single owner for host AND prototype modes), anchored to #model-chip -->
+        <div class="popover" id="model-menu"></div>
+
+        <!-- Context window breakdown — anchored to #ctx-chip. Categories are
+             OUR agent's actual accounting. Real Skills/MCP rows were added
+             later, once the backend actually computed real per-category
+             numbers for them (handle_memory_state's system_prompt_tokens/
+             system_tools_tokens/mcp_tools_tokens/system_tools_deferred_tokens)
+             — the objection below was about FAKE categories with no real
+             data behind them, not categories in general; it no longer
+             applies now that the numbers are real. -->
+        <!-- Real numbers only — the backend gives us a single aggregate
+             input_tokens figure per turn, not a per-category breakdown, so
+             this shows Used/Free honestly instead of fabricated categories
+             (Conversation/Tool results/System/... were fake precision). -->
+        <!-- Context breakdown — filled by stream.js from /code/memory/state:
+             model window, current usage split into active / pinned / working
+             summary, available headroom, and the compress-at threshold. Each
+             tier row carries a mini proportion bar. Collapsed view (below)
+             is UNCHANGED from before this comment — the detailed,
+             categorized view (Messages/System tools/System tools deferred/
+             System prompt/Skills/MCP tools/Free space) lives in
+             #ctx-breakdown-detail, hidden until the dropdown toggle is
+             clicked, so nobody who never touches it sees anything different. -->
+        <div class="popover ctx-popover" id="context-menu">
+          <div class="ctx-pop-head">
+            <span class="ctx-pop-title">Context breakdown</span>
+            <span class="ctx-pop-pct num" id="ctx-pop-pct">0%</span>
+          </div>
+          <button type="button" class="ctxb-expand-btn" id="ctxb-expand-btn" aria-expanded="false">
+            <svg class="ico ico-xs ctxb-expand-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Full breakdown</span>
+          </button>
+          <div class="ctx-breakdown-detail" id="ctx-breakdown-detail" hidden></div>
+          <div class="ctx-breakdown" id="ctx-breakdown"></div>
+          <!-- Compress now (chat-actions.js paintCompress / stream.js __kryexCompressNow). Always there; the yellow
+               warning appears from 80% full. Outside #ctx-breakdown so the 1.5 s refresh never resets its state. -->
+          <div class="ctx-compress" id="ctx-compress">
+            <div class="ctx-compress-warn" id="ctx-compress-warn" hidden>
+              <svg class="ico ico-sm"><use href="#i-alert"/></svg>
+              <span>Context is <b id="ctx-compress-pct">80%</b> full. Compress now to free up room and keep going smoothly.</span>
+              <button type="button" class="ctx-compress-warn-x" id="ctx-compress-warn-x" aria-label="Dismiss this warning" title="Dismiss">
+                <svg class="ico ico-xs"><use href="#i-x"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline ctx-compress-btn" id="ctx-compress-btn">
+              <svg class="ico ico-sm"><use href="#i-agent-memory"/></svg><span class="ctx-compress-label">Compress now</span>
+            </button>
+            <div class="ctx-compress-note" id="ctx-compress-note"></div>
+          </div>
+        </div>
+
+        <!-- Permission-mode menu — anchored to #mode-chip, rendered/bound by
+             permissions.js (single owner, host + prototype). Governs whether
+             the agent asks before acting; the backend enforces the chosen
+             mode per turn (frontend can't be the only gate). -->
+        <div class="popover mode-popover" id="mode-menu"></div>
+      </div>
+    </section>
+
+    <!-- ── Utility dock ── one shared docked area for everything that can be
+         shown alongside the agent: Browser, Terminal, Memory (compression
+         history), Processes. Each toggles independently in the titlebar;
+         whichever are "on" stack inside THIS single dock (resizers inserted
+         dynamically between whichever panes are actually visible) — never a
+         separate floating panel covering content on top of it. -->
+    <div class="dock-resizer" id="dock-resizer"></div>
+    <aside class="dock" id="dock">
+
+      <!-- Browser pane — content/behavior owned by browser.js -->
+      <div class="pane" id="pane-browser" data-pane="browser" style="display:none">
+        <!-- Row 1: tabs. Row 2: navigation. Row 3 (optional): device bar. Then the page.
+             Design: calm chrome, rounded rectangles, every control in one of two places (the nav row or the ⋯ menu). -->
+        <div class="pane-head browser-head">
+          <div class="browser-tabstrip" id="br-tabstrip"></div>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" id="br-servers-btn" title="Dev servers in this session"><svg class="ico ico-sm"><use href="#i-server"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="br-menu-btn" title="More"><svg class="ico ico-sm"><use href="#i-more-vert"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-expand-pane="browser" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="browser" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="browser-nav">
+          <button class="btn btn-icon btn-sm" id="br-back" title="Back" disabled><svg class="ico ico-sm"><use href="#i-arrow-left"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="br-fwd" title="Forward" disabled><svg class="ico ico-sm"><use href="#i-arrow-right"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="br-reload" title="Reload" disabled><svg class="ico ico-sm"><use href="#i-refresh"/></svg></button>
+          <!-- Select an element to comment on it (the most-used tool gets its own button, like Claude Code). -->
+          <button class="btn btn-icon btn-sm br-tool-btn" id="br-select-btn" data-tool="select" title="Select an element and tell Kryex what to change"><svg class="ico ico-sm"><use href="#i-pick"/></svg></button>
+          <form class="url-bar" id="br-url-form" autocomplete="off">
+            <button type="button" class="url-bar-site" id="br-site-btn" title="Site information"><svg class="ico ico-xs lock" id="br-lock" style="color:var(--text-4)"><use href="#i-globe"/></svg></button>
+            <input class="url-input" id="br-url" type="text" placeholder="Search or enter a URL" spellcheck="false">
+            <button type="button" class="url-bar-ext-btn" id="br-open-external" title="Open in your default browser"><svg class="ico ico-xs"><use href="#i-external"/></svg></button>
+          </form>
+          <button class="btn btn-icon btn-sm br-tool-btn" id="br-edit-btn" data-tool="edit" title="Edit text and styles on the page, then ask Kryex to apply them"><svg class="ico ico-sm"><use href="#i-pencil"/></svg></button>
+          <button class="btn btn-icon btn-sm br-tool-btn" id="br-draw-btn" data-tool="draw" title="Draw on the page"><svg class="ico ico-sm"><use href="#i-pen-draw"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="br-send" title="Send this page to the chat"><svg class="ico ico-sm ico-fill" style="color:var(--accent)"><use href="#i-spark"/></svg></button>
+        </div>
+        <!-- Device bar: shown while a tab emulates a device (or from ⋯ → Viewport → Show device bar). -->
+        <div class="browser-devbar" id="br-devbar" hidden>
+          <span class="br-devbar-label">Dimensions:</span>
+          <button type="button" class="br-devbar-pick" id="br-dev-pick" aria-haspopup="menu"><span id="br-dev-name">Responsive</span><svg class="ico ico-xs"><use href="#i-chevron-down"/></svg></button>
+          <input class="br-devbar-num" id="br-dev-w" type="number" min="200" max="3840" aria-label="Width"><span class="br-devbar-x">×</span><input class="br-devbar-num" id="br-dev-h" type="number" min="200" max="4320" aria-label="Height">
+          <button type="button" class="btn btn-icon btn-sm" id="br-dev-rotate" title="Rotate"><svg class="ico ico-xs"><use href="#i-refresh"/></svg></button>
+          <span class="br-devbar-meta" id="br-dev-meta"></span>
+          <span class="spacer"></span>
+          <button type="button" class="br-devbar-pick" id="br-zoom-pick" aria-haspopup="menu"><span id="br-zoom-name">100%</span><svg class="ico ico-xs"><use href="#i-chevron-down"/></svg></button>
+          <button type="button" class="btn btn-icon btn-sm" id="br-devbar-close" title="Back to responsive"><svg class="ico ico-xs"><use href="#i-x"/></svg></button>
+        </div>
+        <!-- Tool bar: appears while Select / Edit / Draw is on (drawing options, pending edits, add to chat). -->
+        <div class="browser-toolbar" id="br-toolbar" hidden></div>
+        <div class="pane-body">
+          <div class="browser-view" id="br-view">
+            <div class="device-res-label" id="br-device-label" style="display:none"></div>
+            <div class="empty" id="br-empty">
+              <div class="empty-glow"><svg class="ico" style="width:34px;height:34px"><use href="#i-globe"/></svg></div>
+              <div class="big">Kryex Browser</div>
+              <div class="sub">Open a local dev server or any site. Kryex can see, test and change what you build here.</div>
+              <div class="empty-go">
+                <input class="url-input" id="br-empty-url" type="text" placeholder="localhost:5173 or a URL" spellcheck="false">
+                <button class="btn btn-primary btn-sm" id="br-empty-go">Open</button>
+              </div>
+              <div class="br-server-list" id="br-server-list" style="display:none"></div>
+            </div>
+            <div class="br-denied" id="br-denied" style="display:none">
+              <svg class="ico" style="width:30px;height:30px"><use href="#i-shield"/></svg>
+              <div class="br-denied-title">Blocked by your organization's browser policy</div>
+              <div class="br-denied-reason" id="br-denied-reason"></div>
+              <button class="btn btn-outline btn-sm" id="br-denied-dismiss">Dismiss</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- File viewer pane — content/behavior owned by fileviewer.js -->
+      <div class="pane" id="pane-fileviewer" data-pane="fileviewer" style="display:none">
+        <div class="pane-head">
+          <button class="btn btn-icon btn-sm" id="fv-sidebar-btn" title="Explorer — this session's project files">
+            <svg class="ico ico-sm"><use href="#i-layers"/></svg>
+          </button>
+          <!-- Real per-language logo (python/java/db/…), injected by
+               fileviewer.js from the shared __kryexFileIcon so one file never
+               wears two different icons in two different panels. -->
+          <span class="pane-title fv-title">
+            <span class="fv-title-ico" id="fv-title-ico"></span>
+            <span id="fv-path" class="fv-path-text" title="Click to copy full path">No file open</span>
+            <span class="fv-dirty" id="fv-dirty" title="Unsaved changes"></span>
+          </span>
+          <span class="spacer"></span>
+          <!-- Jump between the touched regions, DevOps-style. Hidden unless
+               the open file actually has agent changes. -->
+          <!-- This session's changes, or the file against the branch it merges into (git) — only for files with git changes. -->
+          <span class="fv-diffsrc" id="fv-diffsrc" style="display:none"></span>
+          <span class="fv-hunknav" id="fv-hunknav" style="display:none">
+            <span class="fv-hunkstat num" id="fv-hunkstat"></span>
+            <button class="btn btn-icon btn-sm" id="fv-hunk-prev" title="Previous change (Alt+↑)"><svg class="ico ico-xs" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button>
+            <button class="btn btn-icon btn-sm" id="fv-hunk-next" title="Next change (Alt+↓)"><svg class="ico ico-xs"><use href="#i-chevron-down"/></svg></button>
+          </span>
+          <!-- Force a full re-fetch — content AND diff, bypassing every cache —
+               a deliberate escape hatch, not buried in ⋯. If the comparison
+               ever looks wrong or stale, this is always one click away rather
+               than requiring the user to close and reopen the file. -->
+          <button class="btn btn-icon btn-sm" id="fv-reload-btn" title="Reload — re-fetch file &amp; diff from disk"><svg class="ico ico-sm"><use href="#i-refresh"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="fv-search-btn" title="Find in this file (Ctrl+F) — to search the whole project, use the box above the file list (Ctrl+P)"><svg class="ico ico-sm"><use href="#i-search"/></svg></button>
+          <!-- Everything else folds into one ⋯ so the header stays calm at any
+               pane width instead of a row of five competing glyphs. -->
+          <button class="btn btn-icon btn-sm" id="fv-more-btn" title="More"><svg class="ico ico-sm"><use href="#i-more-vert"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-expand-pane="fileviewer" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="fileviewer" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="fv-search-bar" id="fv-search-bar" style="display:none">
+          <input type="text" id="fv-search-input" class="fv-search-input" placeholder="Find in this file…">
+          <span class="fv-search-count" id="fv-search-count"></span>
+          <button class="btn btn-icon btn-sm" id="fv-search-prev" title="Previous match"><svg class="ico ico-xs" style="transform:rotate(180deg)"><use href="#i-chevron-down"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="fv-search-next" title="Next match"><svg class="ico ico-xs"><use href="#i-chevron-down"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="fv-search-close" title="Close find"><svg class="ico ico-xs"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body">
+          <!-- VS-Code-style shell: a persistent explorer sidebar (toggled by
+               #fv-sidebar-btn, never touches what's open) + a main column
+               with a tab strip so switching files or opening the explorer
+               never discards whatever was already open. -->
+          <div class="fv-shell">
+            <div class="fv-sidebar" id="fv-sidebar"></div>
+            <div class="fv-sidebar-resizer" id="fv-sidebar-resizer"></div>
+            <div class="fv-main">
+              <div class="fv-tabs" id="fv-tabs"></div>
+              <div class="fv-body" id="fv-body">
+                <div class="empty-state">
+                  <div class="glyph-lg"><svg class="ico ico-lg"><use href="#i-file"/></svg></div>
+                  <h3>No file open</h3>
+                  <p>Click a file path in the conversation to view it here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Changes pane — this branch against its base, from git (git-changes.js). Separate from Files. -->
+      <div class="pane" id="pane-changes" data-pane="changes" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm ico-fill"><use href="#i-github"/></svg> <span data-i18n="pane.changes">Changes</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" id="gc-branch-btn" title="New branch from here (your changes come along)"><svg class="ico ico-sm"><use href="#i-git-branch"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="gc-filter-btn" title="Filter changed files"><svg class="ico ico-sm"><use href="#i-search"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="gc-group-btn" title="Group by folder"><svg class="ico ico-sm"><use href="#i-list"/></svg></button>
+          <button class="btn btn-icon btn-sm" id="gc-refresh-btn" title="Refresh"><svg class="ico ico-sm"><use href="#i-refresh"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-expand-pane="changes" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="changes" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="gc-branchbar" id="gc-branchbar" hidden></div>
+        <div class="gc-filterbar" id="gc-filterbar" hidden><svg class="ico ico-sm"><use href="#i-search"/></svg><input type="text" id="gc-filter-input" placeholder="Filter changed files…" spellcheck="false"></div>
+        <div class="pane-body"><div class="gc-host" id="gc-host"></div></div>
+      </div>
+
+      <!-- Terminal pane — real shells via node-pty + xterm.js, see terminal.js -->
+      <div class="pane" id="pane-terminal" data-pane="terminal" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-terminal"/></svg> <span data-i18n="pane.terminal">Terminal</span></span>
+          <div class="term-tabs" id="term-tabs"></div>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" data-expand-pane="terminal" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="terminal" title="Close (Ctrl+J)"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body">
+          <div class="term-body" id="term-body">
+            <div class="term-empty" id="term-empty">
+              <svg class="ico ico-lg"><use href="#i-terminal"/></svg>
+              <div class="term-empty-title">No terminal open</div>
+              <button class="btn btn-outline btn-sm" id="term-empty-new">New Terminal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory / compression-history pane -->
+      <div class="pane" id="pane-memory" data-pane="memory" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-agent-memory"/></svg> <span data-i18n="pane.memory">Memory</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" data-expand-pane="memory" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="memory" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body"><div class="side-panel-body" id="cp-list"></div></div>
+      </div>
+
+      <!-- Background processes pane -->
+      <div class="pane" id="pane-processes" data-pane="processes" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-activity"/></svg> <span data-i18n="pane.processes">Background processes</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" data-expand-pane="processes" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="processes" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body"><div class="side-panel-body" id="pp-list"></div></div>
+      </div>
+
+      <!-- Sub-agents pane — live + recent delegate_task activity for this
+           session, see panels.js's "Sub-agents pane" section. Event-driven
+           (fed by stream.js's subagent_* SSE handling), not polled — a
+           sub-agent's full activity already exists in memory the instant it
+           happens, there's nothing to poll for. -->
+      <div class="pane" id="pane-subagents" data-pane="subagents" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-user"/></svg> <span data-i18n="pane.subagents">Sub-agents</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" data-expand-pane="subagents" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="subagents" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body"><div class="side-panel-body" id="sa-list"></div></div>
+      </div>
+
+      <!-- Plan pane — the full, rendered submit_plan document + live
+           manage_todo checklist for the active conversation's current
+           plan. See panels.js's "Plan pane" section. Same event-driven
+           pattern as sub-agents: fed by stream.js's plan_proposed/
+           todo_update SSE handling, not polled. -->
+      <div class="pane" id="pane-plan" data-pane="plan" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-list"/></svg> <span data-i18n="pane.plan">Plan</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn-icon btn-sm" data-expand-pane="plan" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="plan" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pane-body">
+          <div class="plan-pane-hint">You can comment on the plan in Plan mode, or when Kryex asks you to approve it.</div>
+          <div class="side-panel-body" id="plan-pane-body"></div>
+        </div>
+      </div>
+
+      <!-- Kryex Artifacts: live HTML pages the agent builds (js/artifacts.js).
+           The page runs in its own kryex-artifact:// origin with network
+           blocked (app/src/artifact-protocol.js), never in the app origin. -->
+      <div class="pane" id="pane-artifacts" data-pane="artifacts" style="display:none">
+        <div class="pane-head">
+          <span class="pane-title"><svg class="ico ico-sm"><use href="#i-layers"/></svg> <span id="art-title">Artifacts</span></span>
+          <select id="art-picker" class="art-picker" title="Artifacts in this conversation" hidden></select>
+          <span class="art-ver" hidden>
+            <button class="btn btn-icon btn-sm" data-art="prev" title="Previous version"><svg class="ico ico-sm"><use href="#i-arrow-left"/></svg></button>
+            <span id="art-ver-label" class="art-ver-label"></span>
+            <button class="btn btn-icon btn-sm" data-art="next" title="Next version"><svg class="ico ico-sm"><use href="#i-arrow-right"/></svg></button>
+          </span>
+          <span class="spacer"></span>
+          <span id="art-status" class="art-status" hidden></span>
+          <button class="btn btn-sm art-share-btn" data-art="share" title="Share a link to this artifact" disabled><svg class="ico ico-sm"><use href="#i-link"/></svg> <span>Share</span></button>
+          <button class="btn btn-sm art-edit-btn" data-art="edit" title="Edit the page yourself: text, layout, chart data, drawing" disabled><svg class="ico ico-sm"><use href="#i-pencil"/></svg> <span>Edit</span></button>
+          <button class="btn btn-icon btn-sm" data-art="copy" title="Copy HTML" disabled><svg class="ico ico-sm"><use href="#i-code"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-expand-pane="artifacts" title="Expand"><svg class="ico ico-sm"><use href="#i-expand"/></svg></button>
+          <button class="btn btn-icon btn-sm" data-close-pane="artifacts" title="Close"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="art-banner" id="art-banner" role="status" aria-live="polite" hidden><svg class="ico ico-sm"><use href="#i-alert"/></svg><span class="art-banner-text"></span></div>
+        <div class="pane-body art-body">
+          <div class="art-empty" id="art-empty">
+            <svg class="ico"><use href="#i-layers"/></svg>
+            <strong>No artifacts yet</strong>
+            <span>Ask Kryex for a report, a dashboard or a one-page tool, and it builds here live.</span>
+          </div>
+          <div class="art-share" id="art-share" hidden role="dialog" aria-label="Share artifact"></div>
+          <iframe id="art-frame" class="art-frame" title="Artifact" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
+        </div>
+      </div>
+
+      <!-- Side chat's DOCKED home. Empty on purpose: side-chat.js moves the
+           one live side-chat element in and out of here, so the thread is
+           never rebuilt (and never loses its messages) when you dock or pop
+           it back out — the same reattach-don't-rebuild rule the main
+           transcript uses. -->
+      <div class="pane" id="pane-sidechat" data-pane="sidechat" style="display:none">
+        <div class="pane-body sc-dock-host" id="sc-dock-host"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ═══ STATUS BAR ═══ -->
+  <footer class="statusbar">
+    <!-- Hidden, not deleted — bridge.js's setBackendStatus() keeps updating
+         this element's class/title on every real status change regardless,
+         harmlessly, so the wiring stays intact if this is ever wanted back. -->
+    <span class="backend-dot" id="backend-dot" title="Backend connected" style="display:none"></span>
+    <span class="spacer"></span>
+    <!-- Hidden, not deleted: these two were hard-coded sample numbers, not
+         this user's real usage (Settings > Usage has the real figures). -->
+    <span class="status-item clickable num" style="display:none"><svg class="ico ico-xs ico-fill" style="color:var(--accent)"><use href="#i-spark"/></svg> 142.6k tokens today</span>
+    <span class="status-item clickable" style="display:none"><span class="meter warn"><i style="width:82%"></i></span> <span class="num">Quota 82%</span></span>
+    <span class="status-item clickable"><svg class="ico ico-sm"><use href="#i-bell"/></svg></span>
+  </footer>
+</div>
+
+<!-- ═══ SETTINGS OVERLAY ═══ -->
+<div class="scrim" id="settings-scrim">
+  <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Settings">
+    <!-- A visible way out: clicking outside and Esc both close Settings, but people who don't know that were stuck. -->
+    <button type="button" class="btn btn-icon settings-close" id="settings-close" title="Close settings (Esc)" aria-label="Close settings"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+    <nav class="settings-nav">
+      <div class="settings-search">
+        <svg class="ico ico-sm"><use href="#i-search"/></svg>
+        <input type="text" id="settings-search-input" placeholder="Search settings…" data-i18n-placeholder="st.search" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="settings-nav-list" id="settings-nav-list">
+        <!-- Grouped by what each page is about. Order here must match
+             SETTINGS_SECTION_LABEL in js/prototype.js (search results use it). -->
+        <div class="nav-label" data-i18n="st.general">General</div>
+        <button class="settings-nav-item active" data-section="general"><svg class="ico ico-sm"><use href="#i-settings"/></svg> <span data-i18n="st.appearance">Appearance</span></button>
+        <button class="settings-nav-item" data-section="avatar"><svg class="ico ico-sm"><use href="#i-robot"/></svg> <span data-i18n="st.avatar">Avatar</span></button>
+        <button class="settings-nav-item" data-section="account"><svg class="ico ico-sm"><use href="#i-user"/></svg> <span data-i18n="st.account">Account</span></button>
+        <button class="settings-nav-item" data-section="usage"><svg class="ico ico-sm"><use href="#i-chart"/></svg> <span data-i18n="st.usage">Usage</span></button>
+        <button class="settings-nav-item" data-section="requests"><svg class="ico ico-sm"><use href="#i-bell"/></svg> <span data-i18n="st.requests">My requests</span></button>
+        <button class="settings-nav-item" data-section="reports"><svg class="ico ico-sm"><use href="#i-bug"/></svg> <span data-i18n="st.reports">My reports</span></button>
+        <div class="nav-label" data-i18n="st.agent">Agent</div>
+        <button class="settings-nav-item" data-section="models"><svg class="ico ico-sm"><use href="#i-box"/></svg> <span data-i18n="st.models">Models</span></button>
+        <button class="settings-nav-item" data-section="capabilities"><svg class="ico ico-sm"><use href="#i-sliders"/></svg> <span data-i18n="st.capabilities">Capabilities</span></button>
+        <button class="settings-nav-item" data-section="websearch"><svg class="ico ico-sm"><use href="#i-search"/></svg> <span data-i18n="st.websearch">Web search</span></button>
+        <button class="settings-nav-item" data-section="skills"><svg class="ico ico-sm"><use href="#i-spark"/></svg> <span data-i18n="st.skills">Skills</span></button>
+        <button class="settings-nav-item" data-section="memory"><svg class="ico ico-sm"><use href="#i-database"/></svg> <span data-i18n="st.memory">Memory</span></button>
+        <div class="nav-label" data-i18n="st.integrations">Integrations</div>
+        <button class="settings-nav-item" data-section="connections"><svg class="ico ico-sm"><use href="#i-link"/></svg> <span data-i18n="st.connections">Connections</span></button>
+        <button class="settings-nav-item" data-section="connectors"><svg class="ico ico-sm"><use href="#i-plug"/></svg> <span data-i18n="st.connectors">Connectors</span></button>
+        <button class="settings-nav-item" data-section="gateway"><svg class="ico ico-sm"><use href="#i-globe"/></svg> <span data-i18n="st.gateway">Gateway</span></button>
+        <div class="nav-label" data-i18n="st.computer">This computer</div>
+        <button class="settings-nav-item" data-section="terminal"><svg class="ico ico-sm"><use href="#i-terminal"/></svg> <span data-i18n="st.terminal">Terminal</span></button>
+        <button class="settings-nav-item" data-section="import"><svg class="ico ico-sm"><use href="#i-download"/></svg> <span data-i18n="st.import">Import sessions</span></button>
+      </div>
+      <div class="settings-search-results" id="settings-search-results" hidden></div>
+    </nav>
+    <div class="settings-content" id="settings-content">
+      <!-- populated by prototype.js -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMMAND PALETTE ═══ -->
+<div class="palette-wrap" id="palette">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Search or run a command">
+    <div class="palette-input">
+      <svg class="ico" style="color:var(--text-4)"><use href="#i-search"/></svg>
+      <input placeholder="Search commands, settings, sessions, messages, files…" id="palette-input"
+             autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
+             aria-controls="palette-list" aria-autocomplete="list">
+      <span class="palette-spinner" id="palette-spinner" hidden aria-hidden="true"></span>
+    </div>
+    <!-- Rendered by js/universal-search.js (every result is a direct action). -->
+    <div class="palette-list" id="palette-list" role="listbox" aria-label="Results"></div>
+    <div class="palette-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>Enter</kbd> open</span>
+      <span><kbd>Tab</kbd> next group</span>
+      <span><kbd>Esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EDIT COMPRESSED SUMMARY (modal) ═══ -->
+<div class="sp-edit-scrim" id="cp-edit-scrim">
+  <div class="sp-edit-card">
+    <h3>Edit compressed summary</h3>
+    <p>This is the working summary the agent uses in place of the turns it compressed. Edits apply immediately — the next message continues from what you write here.</p>
+    <textarea id="cp-edit-text" spellcheck="false"></textarea>
+    <div class="sp-edit-msg" id="cp-edit-msg"></div>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="cp-edit-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="cp-edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORKING NOTES — the agent's notes for a long task, kept word for word through compression ═══ -->
+<div class="sp-edit-scrim" id="cp-notes-scrim">
+  <div class="sp-edit-card">
+    <h3>Working notes</h3>
+    <p>Kryex keeps these for long tasks: the goal, your decisions, what's done and what's next. They're carried over word for word whenever older messages are compressed. Correct anything here and Kryex follows your version from the next message.</p>
+    <textarea id="cp-notes-text" spellcheck="false" maxlength="8000"></textarea>
+    <div class="sp-edit-msg" id="cp-notes-msg"></div>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="cp-notes-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="cp-notes-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMPRESSION ROUND — read-only snapshot of what a past round compressed ═══ -->
+<div class="sp-edit-scrim" id="cp-round-scrim">
+  <div class="sp-edit-card">
+    <h3 id="cp-round-title">Round</h3>
+    <p id="cp-round-meta"></p>
+    <textarea id="cp-round-text" spellcheck="false" readonly></textarea>
+    <div class="sp-edit-actions">
+      <button class="btn btn-primary btn-sm" id="cp-round-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORKSPACE OPTIONS (badge popover — content rendered by workspace.js) ═══ -->
+<div class="popover" id="ws-menu"></div>
+
+<!-- ═══ TERMINAL SETTINGS POPOVERS (Settings → Terminal — content rendered by prototype.js) ═══ -->
+<div class="popover" id="term-shell-menu"></div>
+<div class="popover" id="term-font-menu"></div>
+
+<!-- ═══ APPEARANCE SETTINGS POPOVER (Settings → Appearance → UI font family — content rendered by prototype.js) ═══ -->
+<div class="popover" id="ui-font-family-menu"></div>
+<div class="popover" id="code-font-family-menu"></div>
+
+<!-- ═══ SESSION OPTIONS (kebab popover — content rendered by sessions.js) ═══ -->
+<div class="popover" id="sess-menu"></div>
+<div class="popover" id="sess-view-menu" role="menu" aria-label="Group, sort and filter sessions"></div>
+
+<!-- ═══ BROWSER PANE OVERFLOW (kebab popover — content rendered by browser.js) ═══ -->
+<div class="popover" id="browser-menu"></div>
+<div class="popover" id="browser-servers-menu"></div>
+<div class="popover" id="browser-device-menu"></div>
+<div class="popover" id="browser-zoom-menu"></div>
+<div class="popover" id="browser-site-panel"></div>
+
+<!-- ═══ FILE VIEWER "Open in ___" (popover — content rendered by fileviewer.js) ═══ -->
+<div class="popover" id="fv-openin-menu"></div>
+<div class="popover" id="fv-more-menu"></div>
+<div class="popover fv-seltip" id="fv-seltip"></div>
+<div class="popover" id="dock-menu"></div>
+
+<!-- ═══ SESSION DETAILS (modal) ═══ -->
+<div class="sp-edit-scrim" id="sess-detail-scrim">
+  <div class="sp-edit-card sess-detail-card">
+    <h3 id="sess-detail-title">Session details</h3>
+    <div class="sess-detail-rows" id="sess-detail-rows"></div>
+    <div class="sp-edit-actions">
+      <button class="btn btn-primary btn-sm" id="sess-detail-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RENAME SESSION (modal) ═══ -->
+<div class="sp-edit-scrim" id="sess-rename-scrim">
+  <div class="sp-edit-card sess-rename-card">
+    <h3>Rename session</h3>
+    <input class="input" id="sess-rename-input" maxlength="140" spellcheck="false">
+    <div class="sp-edit-msg" id="sess-rename-msg"></div>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="sess-rename-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="sess-rename-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE SESSION (modal) ═══ -->
+<div class="sp-edit-scrim" id="sess-delete-scrim">
+  <div class="sp-edit-card sess-delete-card">
+    <h3>Delete session?</h3>
+    <p id="sess-delete-desc"></p>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="sess-delete-cancel">Cancel</button>
+      <button class="btn btn-danger-solid btn-sm" id="sess-delete-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TURN ON BYPASS PERMISSIONS (modal — gates entering Bypass mode) ═══ -->
+<div class="sp-edit-scrim" id="bypass-confirm-scrim">
+  <div class="sp-edit-card perm-bypass-card">
+    <h3 class="perm-bypass-title"><svg class="ico ico-lg"><use href="#i-alert"/></svg>Turn on Bypass permissions?</h3>
+    <p>Kryex Code will run commands, edit files, and use the internet on its own — without asking first. This includes but is not limited to:</p>
+    <div class="perm-bypass-rows">
+      <div class="perm-bypass-row">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-folder"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Files and folders</span>
+          <span class="perm-bypass-row-sub">Read, create, modify, or delete files anywhere in your project</span>
+        </span>
+      </div>
+      <div class="perm-bypass-row">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-terminal"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Terminal commands</span>
+          <span class="perm-bypass-row-sub">Run commands, install packages, and change project state</span>
+        </span>
+      </div>
+      <div class="perm-bypass-row">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-globe"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Internet and connected apps</span>
+          <span class="perm-bypass-row-sub">Access websites, send data, and use connected tools</span>
+        </span>
+      </div>
+    </div>
+    <p class="perm-bypass-risk">This comes with risks like unintended changes or data loss. You can turn this off anytime. <button type="button" class="perm-bypass-learn" id="bypass-confirm-learn">Learn more</button></p>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="bypass-confirm-cancel">Cancel</button>
+      <button class="btn btn-warn-solid btn-sm" id="bypass-confirm-confirm"><svg class="ico ico-sm"><use href="#i-alert"/></svg>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FULL AUTONOMY IN BYPASS MODE — confirm (opened from the approval card's "Turn on Full autonomy…") ═══ -->
+<div class="sp-edit-scrim" id="model-switch-scrim">
+  <div class="sp-edit-card model-switch-card" role="dialog" aria-modal="true" aria-labelledby="model-switch-title">
+    <h3 id="model-switch-title">Switch model?</h3>
+    <p id="model-switch-body"></p>
+    <p id="model-switch-cost" class="model-switch-cost"></p>
+    <p id="model-switch-wait" class="model-switch-wait"></p>
+    <label class="model-switch-dont"><input type="checkbox" id="model-switch-dont"><span id="model-switch-dont-label">Don't ask again</span></label>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="model-switch-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="model-switch-confirm">Switch model</button>
+    </div>
+  </div>
+</div>
+<div class="sp-edit-scrim" id="fullauto-confirm-scrim">
+  <div class="sp-edit-card perm-bypass-card">
+    <h3 class="perm-bypass-title"><svg class="ico ico-lg"><use href="#i-alert"/></svg>Turn on Full autonomy in Bypass mode?</h3>
+    <p>In Bypass mode, Kryex Code will stop asking before it:</p>
+    <div class="perm-bypass-rows">
+      <div class="perm-bypass-row">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-folder"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Leaves this project's folder</span>
+          <span class="perm-bypass-row-sub">Read, edit, or run things anywhere on this computer</span>
+        </span>
+      </div>
+      <div class="perm-bypass-row">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-terminal"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Runs destructive commands</span>
+          <span class="perm-bypass-row-sub">Deleting, formatting, and force-resetting, with no confirmation</span>
+        </span>
+      </div>
+    </div>
+    <p class="perm-bypass-risk">This applies to every Bypass session from now on, and can cause unintended changes or data loss. Turn it off anytime in Settings → Capabilities.</p>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="fullauto-confirm-cancel">Keep asking</button>
+      <button class="btn btn-warn-solid btn-sm" id="fullauto-confirm-confirm"><svg class="ico ico-sm"><use href="#i-alert"/></svg>Turn on</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FIRST-RUN WORKSPACE ONBOARDING (modal — asked once, remembered forever) ═══ -->
+<div class="sp-edit-scrim" id="onboarding-workspace-scrim">
+  <div class="sp-edit-card onboarding-workspace-card" role="dialog" aria-modal="true" aria-labelledby="onboarding-workspace-title">
+    <button type="button" class="btn btn-icon btn-sm onboarding-close" id="onboarding-close" title="Decide later (Esc)" aria-label="Decide later"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+    <h3 id="onboarding-workspace-title">Where should Kryex Code work?</h3>
+    <p>Pick a default for new conversations — you can always change it later from the workspace menu.</p>
+    <div class="perm-bypass-rows onboarding-workspace-rows">
+      <button type="button" class="perm-bypass-row onboarding-workspace-row" id="onboarding-opt-none">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-chat"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Continue without a project</span>
+          <span class="perm-bypass-row-sub">A private scratch space for each conversation — no folder needed. Temporary: cleared after 30 days of inactivity, so save anything that matters into a real project.</span>
+        </span>
+      </button>
+      <button type="button" class="perm-bypass-row onboarding-workspace-row" id="onboarding-opt-pick">
+        <span class="perm-bypass-row-ico"><svg class="ico ico-sm"><use href="#i-folder"/></svg></span>
+        <span class="perm-bypass-row-body">
+          <span class="perm-bypass-row-title">Open a project folder</span>
+          <span class="perm-bypass-row-sub">Point Kryex at a real codebase to start working in it right away.</span>
+        </span>
+      </button>
+    </div>
+    <div class="onboarding-later"><button type="button" class="btn btn-ghost btn-sm" id="onboarding-later">Decide later</button></div>
+  </div>
+</div>
+
+<!-- ═══ MANAGE NO-WORKSPACE SESSIONS (keep/delete before 30-day auto-clean) ═══ -->
+<div class="sp-edit-scrim" id="sandbox-manage-scrim">
+  <div class="sp-edit-card sandbox-manage-card">
+    <h3 id="sandbox-manage-title">Manage no-workspace sessions</h3>
+    <p id="sandbox-manage-desc">Each of these has its own private scratch space, cleared automatically 30 days after its last activity. Keep the ones you still need.</p>
+    <div class="sandbox-manage-list" id="sandbox-manage-list"></div>
+    <div class="sp-edit-actions sandbox-manage-actions">
+      <button class="btn btn-outline btn-sm" id="sandbox-manage-close">Close</button>
+      <button class="btn btn-outline btn-sm" id="sandbox-manage-keep-btn" disabled>Keep selected</button>
+      <button class="btn btn-danger-solid btn-sm" id="sandbox-manage-delete-btn" disabled>Delete selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MOVE SESSION TO WORKSPACE (kebab menu — any session, any target) ═══ -->
+<div class="sp-edit-scrim" id="move-workspace-scrim">
+  <div class="sp-edit-card move-workspace-card">
+    <h3>Move to workspace</h3>
+    <p id="move-workspace-desc">Choose where this session should live.</p>
+    <div class="move-workspace-list" id="move-workspace-list"></div>
+    <button type="button" class="move-workspace-create" id="move-workspace-create-btn">
+      <svg class="ico ico-sm"><use href="#i-plus"/></svg> Create new workspace…
+    </button>
+    <div class="sp-edit-actions">
+      <button class="btn btn-outline btn-sm" id="move-workspace-cancel">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="move-workspace-confirm" disabled>Move</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MEMORY "LEARN MORE" (behavioral rules / failed attempts / stuck-loop recovery) ═══ -->
+<div class="sp-edit-scrim" id="mem-info-modal-scrim">
+  <div class="sp-edit-card mem-info-card">
+    <h3 id="mem-info-modal-title"></h3>
+    <div class="mem-info-body" id="mem-info-modal-body"></div>
+    <div class="sp-edit-actions">
+      <button class="btn btn-primary btn-sm" id="mem-info-modal-close">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/xterm/xterm.js?v=1"></script>
+<script src="vendor/xterm/addon-fit.js?v=1"></script>
+<script src="locales/en-US.js?v=11"></script>
+<script src="js/i18n.js?v=8"></script>
+<script src="js/fmt.js?v=1"></script>
+<script src="js/toast.js?v=3"></script>
+<script src="js/net-status.js?v=1"></script>
+<script src="js/kx-select.js?v=3"></script>
+<script src="js/mac-permissions.js?v=3"></script>
+<script src="js/bridge.js?v=8"></script>
+<script src="js/prototype.js?v=62"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/model-usage-ledger.js?v=9"></script>
+<script src="js/model-switch-cost.js?v=1"></script>
+<script src="js/models.js?v=60"></script>
+<script src="js/file-icons.js?v=1"></script>
+<script src="js/path-menu.js?v=2"></script>
+<script src="js/session-import.js?v=7"></script>
+<script src="js/sessions.js?v=27"></script>
+<script src="js/workspace.js?v=7"></script>
+<script src="js/onboarding.js?v=2"></script>
+<script src="js/welcome-signin.js?v=3"></script>
+<script src="js/sandbox.js?v=3"></script>
+<script src="js/git-changes.js?v=3"></script>
+<script src="js/fileviewer.js?v=46"></script>
+<script src="js/browser-devices.js?v=1"></script>
+<script src="js/browser-page-tools.js?v=3"></script>
+<script src="js/browser.js?v=42"></script>
+<script src="js/links.js?v=4"></script>
+<script src="js/terminal.js?v=15"></script>
+<script src="js/conv-store.js?v=14"></script>
+<script src="js/attachments.js?v=19"></script>
+<script src="js/light-model-notice.js?v=2"></script>
+<script src="js/model-suggest.js?v=3"></script>
+<script src="js/session-share.js?v=3"></script>
+<script src="js/progress-dock.js?v=2"></script>
+<!-- Agent companion (companion.js) and the ambient state indicator
+     (ambient.js) are this app's two ES modules, so each can `import` its
+     own vendored library directly (vendor/companion/README.md and
+     vendor/thought-form/NOTICE.md respectively). Module scripts defer to
+     after parsing regardless of position, and every call site into
+     either is optional-chained, so load order relative to the classic
+     scripts around them doesn't matter for correctness. -->
+<script src="js/avatar-settings.js?v=3"></script>
+<script src="js/ui-tips-settings.js?v=1"></script>
+<script src="js/ui-tips.js?v=6"></script>
+<script type="module" src="js/ambient.js?v=9"></script>
+<script type="module" src="js/companion.js?v=39"></script>
+<script src="js/home-dashboard.js?v=34"></script>
+<script src="js/show-thinking.js?v=1"></script>
+<script src="js/stream.js?v=284"></script>
+<script src="js/artifact-export.js?v=1"></script>
+<script src="js/artifacts.js?v=7"></script>
+<script src="js/prompt-rail.js?v=14"></script>
+<script src="js/chat-actions.js?v=16"></script>
+<script src="js/side-chat.js?v=31"></script>
+<script src="js/account.js?v=16"></script>
+<script src="js/usage.js?v=10"></script>
+<script src="js/my-requests.js?v=5"></script>
+<script src="js/feedback.js?v=4"></script>
+<script src="js/my-reports.js?v=2"></script>
+<script src="js/session-rating.js?v=1"></script>
+<script src="js/app-update.js?v=6"></script>
+<script src="js/brand-logos.js?v=1"></script>
+<script src="js/gateway.js?v=3"></script>
+<script src="js/connections.js?v=7"></script>
+<script src="js/connectors.js?v=12"></script>
+<script src="js/permissions.js?v=13"></script>
+<script src="js/cost.js?v=2"></script>
+<script src="js/docextract.js?v=1"></script>
+<script src="js/design-capability.js?v=1"></script>
+<script src="js/tool-loading-mode.js?v=1"></script>
+<script src="js/plan-confirm.js?v=1"></script>
+<script src="js/full-autonomy.js?v=2"></script>
+<script src="js/behavioral-rules.js?v=1"></script>
+<script src="js/failed-attempts-memory.js?v=1"></script>
+<script src="js/stuck-loop-recovery.js?v=1"></script>
+<script src="js/capabilities.js?v=28"></script>
+<script src="js/memory.js?v=25"></script>
+<script src="js/avatar.js?v=5"></script>
+<script src="js/panels.js?v=125"></script>
+<script src="js/web-search-settings.js?v=1"></script>
+<script src="js/app-menu.js?v=5"></script>
+  <script src="js/pane-overflow.js?v=3"></script>
+  <script src="js/universal-search.js?v=11"></script>
+</body>
+</html>

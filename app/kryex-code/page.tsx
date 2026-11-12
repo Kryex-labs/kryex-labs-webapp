@@ -6,7 +6,7 @@ import "../product.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
-import AgentWindow from "@/components/AgentWindow";
+import KryexCodeLive from "@/components/KryexCodeLive";
 import Capabilities from "@/components/Capabilities";
 import AgentAtWork from "@/components/AgentAtWork";
 import LaunchVideo from "@/components/LaunchVideo";
@@ -89,7 +89,7 @@ export default function KryexCodePage() {
             </div>
             <div className="pd-stage">
               <div className="stage-window">
-                <AgentWindow />
+                <KryexCodeLive />
               </div>
             </div>
           </div>
