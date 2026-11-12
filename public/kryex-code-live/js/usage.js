@@ -1,459 +1,81 @@
-/* ═══════════════════════════════════════════════════════════
-   KRYEX CODE — Usage (Settings → Usage).
-
-   A LIVE view of the limits your admin has set, and how much of each you have used:
-   one bar per model that has its own limit, plus the shared limit that covers every
-   other model. It shows "% used" and "% left", when each one resets, and lets you ask
-   your admin for more (the admin gets the request on Access & quotas and can raise the
-   limit or dismiss it — raising it answers the request, so it clears here by itself).
-
-   Sourced from GET /v1/usage/limits on Kryex Cloud (license-authenticated, this user's
-   own numbers only), via the local /account/limits bridge in kryex_account.py.
-
-   It does NOT poll. The numbers are re-read only when something can have changed them:
-     - the page is opened, or Refresh is pressed;
-     - a Kryex model is used (the backend announces it with a `kryex_usage` event, sent only
-       for gateway calls, so local / own-key models never touch the cloud from here);
-     - the window comes back after 30 s or more away;
-     - while a request for more is waiting on your admin, a quiet check every 45 s.
-   The bars are patched in place (not redrawn) so they glide.
-
-   Days are not a filter any more: this page is "where do I stand right now", not history.
-   The per-model history on Settings → Models still reads window.__kryexGetUsageSummary,
-   which stays exported at the bottom of this file.
-
-   Dual mode (mirrors account.js/connections.js): HOST → real bridge via window.__rpc;
-   PROTOTYPE → a simulated answer with the same shape.
-   ═══════════════════════════════════════════════════════════ */
-(() => {
-  const HAS_HOST = typeof window.kryex !== 'undefined';
-  const $  = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const TICK_MS = 15000;              // countdown labels only, no network
-  const PENDING_CHECK_MS = 45000;     // only while a request is waiting on the admin
-  const AFTER_USE_MS = [1500, 5000];  // the gateway records a call just after it answers, so look twice
-  const STALE_MS = 30000;
-  const fmt = (n) => (window.__kryexFmtTokens ? window.__kryexFmtTokens(n) : String(Math.round(Number(n) || 0)));
-
-  /* Simulated /account/limits — identical shape to the real bridge response. */
-  function simLimits() {
-    const iso = (h) => new Date(Date.now() + h * 3600_000).toISOString();
-    return {
-      ok: true, tier: 'pro', tokens_today: 482_800, server_time: new Date().toISOString(),
-      pool: { limit: 1_000_000, used: 120_000, mode: 'daily', hours: 24, source: 'baseline', reset_at: iso(9) },
-      models: [
-        { key: 'default-organization/xiaomi-mimo-v2-5', display_name: 'Xiaomi: MiMo-V2.5', scope: 'override', limit: 50_000, used: 41_000, hours: 24, mode: 'rolling', reset_at: iso(5.2), started: true },
-        { key: 'default-organization/fake-open-mistral-7b', display_name: 'fake-open-mistral-7b', scope: 'model', limit: 500_000, used: 120_000, hours: 24, mode: 'rolling', reset_at: iso(21), started: true },
-        { key: 'kryex/gemini-flash-lite', display_name: 'Gemini 3.1 Flash Lite', scope: 'pool', limit: 1_000_000, used: 120_000, hours: 24, mode: 'daily', reset_at: iso(9), started: true },
-        { key: 'kryex/mistral-7b', display_name: 'Mistral 7B', scope: 'pool', limit: 1_000_000, used: 120_000, hours: 24, mode: 'daily', reset_at: iso(9), started: true },
-      ],
-      pending: [],
-    };
-  }
-  async function apiLimits() {
-    if (HAS_HOST) { const { body } = await window.__rpc('POST', '/account/limits', {}); return body; }
-    return new Promise(r => setTimeout(() => r(simLimits()), 120));
-  }
-  async function apiRequestMore(modelKey) {
-    // Asking for more of a model you already use (the server keeps one open request per model).
-    if (HAS_HOST) { const { body } = await window.__rpc('POST', '/account/request-access', { model_key: modelKey, kind: 'more_usage' }); return body; }
-    return new Promise(r => setTimeout(() => r({ ok: true, message: 'Request sent — your admin has been notified.' }), 250));
-  }
-
-  /* ── State ───────────────────────────────────────────────────────────── */
-  const lim = {
-    data: null, skew: 0, fetchedAt: 0, inflight: false, err: '',
-    tickTimer: null, pendingTimer: null, useTimers: [],
-    askOpen: false, askSel: new Set(), askBusy: false, askMsg: null,   // askMsg: {ok, text, failed:[...]}
-    refreshing: false, sig: '',
-  };
-  const sectionOpen = () => window.__kryexCurrentSettingsSection?.() === 'usage';
-  const content = () => $('#settings-content');
-  const nowMs = () => Date.now() + lim.skew;
-
-  /* ── Numbers → words ─────────────────────────────────────────────────── */
-  function rowOf(m) {
-    const limit = Number(m.limit) || 0, used = Number(m.used) || 0;
-    if (!limit) return { ...m, limit: 0, used, pctUsed: 0, pctLeft: 100, state: 'none' };
-    const full = used >= limit;
-    // whole percentages that never lie: 99.6% used reads 99%, not 100%, and 0.2% used reads 1%
-    const pctUsed = full ? 100 : Math.min(99, Math.ceil((used / limit) * 100));
-    const pctLeft = 100 - pctUsed;
-    // 'warn' from 70% used: the same point Kryex Code starts warning in the chat (code_agent _QUOTA_WARNING_PCT).
-    const state = full ? 'full' : pctLeft <= 10 ? 'crit' : pctLeft <= 30 ? 'warn' : 'ok';
-    return { ...m, limit, used, pctUsed, pctLeft, state };
-  }
-  function fmtDur(ms) {
-    const mins = Math.max(0, Math.round(ms / 60000));
-    if (mins < 1) return 'under a minute';
-    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-    return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
-  }
-  function fmtWhen(ms) {
-    const dt = new Date(ms), today = new Date(nowMs());
-    const time = dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    if (dt.toDateString() === today.toDateString()) return time;
-    const days = (ms - nowMs()) / 86400000;
-    return days < 6 ? `${dt.toLocaleDateString([], { weekday: 'short' })} ${time}`
-                    : `${dt.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
-  }
-  function resetText(m) {
-    if (!m.limit) return 'No limit';
-    if (!m.started && m.scope !== 'pool') return `Starts on your next request, then ${m.hours}h`;
-    const t = Date.parse(m.reset_at);
-    if (isNaN(t)) return '';
-    const left = t - nowMs();
-    return left <= 0 ? 'Resetting now…' : `Resets ${fmtWhen(t)} · in ${fmtDur(left)}`;
-  }
-  const leftText = (r) => r.state === 'none' ? 'No limit' : r.state === 'full' ? 'Limit reached' : `${r.pctLeft}% left`;
-
-  /* ── Data ────────────────────────────────────────────────────────────── */
-  async function load(silent) {
-    if (lim.inflight) return;
-    lim.inflight = true;
-    if (!silent) lim.refreshing = true, syncRefreshBtn();
-    try {
-      const body = await apiLimits();
-      if (!body || body.ok === false) { lim.err = body?.error || 'Could not load your usage.'; if (!lim.data) renderError(lim.err); else syncStale(); return; }
-      lim.err = '';
-      lim.data = body;
-      const st = Date.parse(body.server_time);
-      lim.skew = isNaN(st) ? 0 : st - Date.now();
-      lim.fetchedAt = Date.now();
-      // Anything the admin has answered is no longer pending; drop it from the ask list's selection.
-      for (const k of [...lim.askSel]) if ((body.pending || []).includes(k)) lim.askSel.delete(k);
-      render();
-      armPending();
-    } catch (e) {
-      lim.err = e?.message || 'Could not load your usage.';
-      if (!lim.data) renderError(lim.err); else syncStale();
-    } finally {
-      lim.inflight = false; lim.refreshing = false; syncRefreshBtn();
-    }
-  }
-  function startWatch() {
-    if (!lim.tickTimer) lim.tickTimer = setInterval(() => { if (!sectionOpen()) { stopWatch(); return; } tick(); }, TICK_MS);
-    armPending();
-  }
-  function stopWatch() {
-    if (lim.tickTimer) { clearInterval(lim.tickTimer); lim.tickTimer = null; }
-    if (lim.pendingTimer) { clearTimeout(lim.pendingTimer); lim.pendingTimer = null; }
-    lim.useTimers.forEach(clearTimeout); lim.useTimers = [];
-  }
-  // While a request for more is waiting on the admin, look now and then: that is the one thing that changes
-  // without you doing anything. With nothing pending this never runs.
-  function armPending() {
-    if (lim.pendingTimer) { clearTimeout(lim.pendingTimer); lim.pendingTimer = null; }
-    if (!sectionOpen() || !(lim.data?.pending || []).length) return;
-    lim.pendingTimer = setTimeout(() => {
-      lim.pendingTimer = null;
-      if (!sectionOpen()) return;
-      if (document.hidden) { armPending(); return; }
-      load(true).then(armPending, armPending);
-    }, PENDING_CHECK_MS);
-  }
-  const stale = () => Date.now() - lim.fetchedAt > STALE_MS;
-
-  /* ── Render ──────────────────────────────────────────────────────────── */
-  function groups() {
-    const d = lim.data;
-    const own = [], shared = [];
-    for (const m of d.models || []) (m.scope === 'pool' ? shared : own).push(rowOf(m));
-    return { own, shared, pool: rowOf({ key: '__pool__', ...d.pool, started: true }) };
-  }
-
-  function headline(g) {
-    const all = [...g.own, ...(g.shared.length ? [g.pool] : [])].filter(r => r.limit);
-    const full = all.filter(r => r.state === 'full');
-    const low = all.filter(r => r.state === 'crit' || r.state === 'warn').sort((a, b) => a.pctLeft - b.pctLeft);
-    const nameOf = (r) => r.key === '__pool__' ? 'the shared limit' : r.display_name;
-    const soonest = (rs) => rs.map(r => Date.parse(r.reset_at)).filter(t => !isNaN(t)).sort((a, b) => a - b)[0];
-    if (full.length) {
-      const t = soonest(full);
-      return { tone: 'full', title: full.length === 1 ? `You've reached your limit on ${nameOf(full[0])}.` : `You've reached your limit on ${full.length} models.`,
-               sub: `${t ? `The first one resets ${fmtWhen(t)}, in ${fmtDur(t - nowMs())}. ` : ''}Switch to another model, or ask your admin for more.` };
-    }
-    if (low.length) {
-      const r = low[0];
-      return { tone: r.state === 'crit' ? 'crit' : 'warn', title: `Heads up — ${nameOf(r)} has ${r.pctLeft}% left.`,
-               sub: low.length > 1 ? `${low.length - 1} more ${low.length === 2 ? 'limit is' : 'limits are'} running low too.` : `It resets ${resetText(r).replace(/^Resets /, '')}.` };
-    }
-    return { tone: 'ok', title: `You're all set.`, sub: `${fmt(lim.data.tokens_today)} tokens used today across all models. Every limit has room.` };
-  }
-
-  // "Top-ups today: 1 of 2 used" -- automatic extra usage on this model (the cloud says how many, how big, and
-  // whether asking is answered at once or waits for a person because today's budget is spent).
-  function topupText(t) {
-    if (!t || !t.max) return '';
-    const head = `Top-ups today: ${t.used} of ${t.max} used`;
-    if (t.paused) return `${head} · paused for today, so a request goes to the team`;
-    if (t.left > 0) return `${head} · ${t.left} left, each adds ${fmt(t.amount)}, instantly`;
-    return `${head} · back when it resets`;
-  }
-
-  function rowHtml(r, pending) {
-    const name = r.key === '__pool__' ? 'All other models' : r.display_name;
-    const asked = pending.includes(r.key);
-    const canAsk = r.limit && (r.state === 'full' || r.state === 'crit' || r.state === 'warn') && r.key !== '__pool__';
-    return `
-      <div class="lim-row lim-${r.state}" data-key="${esc(r.key)}">
+(()=>{const b=typeof window.kryex<"u",r=(e,s=document)=>s.querySelector(e),x=(e,s=document)=>[...s.querySelectorAll(e)],c=e=>String(e??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[s]),Y=15e3,z=45e3,K=[1500,5e3],W=3e4,m=e=>window.__kryexFmtTokens?window.__kryexFmtTokens(e):String(Math.round(Number(e)||0));function F(){const e=s=>new Date(Date.now()+s*36e5).toISOString();return{ok:!0,tier:"pro",tokens_today:482800,server_time:new Date().toISOString(),pool:{limit:1e6,used:12e4,mode:"daily",hours:24,source:"baseline",reset_at:e(9)},models:[{key:"default-organization/xiaomi-mimo-v2-5",display_name:"Xiaomi: MiMo-V2.5",scope:"override",limit:5e4,used:41e3,hours:24,mode:"rolling",reset_at:e(5.2),started:!0},{key:"default-organization/fake-open-mistral-7b",display_name:"fake-open-mistral-7b",scope:"model",limit:5e5,used:12e4,hours:24,mode:"rolling",reset_at:e(21),started:!0},{key:"kryex/gemini-flash-lite",display_name:"Gemini 3.1 Flash Lite",scope:"pool",limit:1e6,used:12e4,hours:24,mode:"daily",reset_at:e(9),started:!0},{key:"kryex/mistral-7b",display_name:"Mistral 7B",scope:"pool",limit:1e6,used:12e4,hours:24,mode:"daily",reset_at:e(9),started:!0}],pending:[]}}async function G(){if(b){const{body:e}=await window.__rpc("POST","/account/limits",{});return e}return new Promise(e=>setTimeout(()=>e(F()),120))}async function V(e){if(b){const{body:s}=await window.__rpc("POST","/account/request-access",{model_key:e,kind:"more_usage"});return s}return new Promise(s=>setTimeout(()=>s({ok:!0,message:"Request sent — your admin has been notified."}),250))}const t={data:null,skew:0,fetchedAt:0,inflight:!1,err:"",tickTimer:null,pendingTimer:null,useTimers:[],askOpen:!1,askSel:new Set,askBusy:!1,askMsg:null,refreshing:!1,sig:""},p=()=>window.__kryexCurrentSettingsSection?.()==="usage",y=()=>r("#settings-content"),v=()=>Date.now()+t.skew;function $(e){const s=Number(e.limit)||0,n=Number(e.used)||0;if(!s)return{...e,limit:0,used:n,pctUsed:0,pctLeft:100,state:"none"};const a=n>=s,o=a?100:Math.min(99,Math.ceil(n/s*100)),l=100-o,i=a?"full":l<=10?"crit":l<=30?"warn":"ok";return{...e,limit:s,used:n,pctUsed:o,pctLeft:l,state:i}}function T(e){const s=Math.max(0,Math.round(e/6e4));if(s<1)return"under a minute";const n=Math.floor(s/1440),a=Math.floor(s%1440/60),o=s%60;return n?`${n}d ${a}h`:a?`${a}h ${o}m`:`${o}m`}function M(e){const s=new Date(e),n=new Date(v()),a=s.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});return s.toDateString()===n.toDateString()?a:(e-v())/864e5<6?`${s.toLocaleDateString([],{weekday:"short"})} ${a}`:`${s.toLocaleDateString([],{month:"short",day:"numeric"})}, ${a}`}function w(e){if(!e.limit)return"No limit";if(!e.started&&e.scope!=="pool")return`Starts on your next request, then ${e.hours}h`;const s=Date.parse(e.reset_at);if(isNaN(s))return"";const n=s-v();return n<=0?"Resetting now…":`Resets ${M(s)} · in ${T(n)}`}const L=e=>e.state==="none"?"No limit":e.state==="full"?"Limit reached":`${e.pctLeft}% left`;async function f(e){if(!t.inflight){t.inflight=!0,e||(t.refreshing=!0,S());try{const s=await G();if(!s||s.ok===!1){t.err=s?.error||"Could not load your usage.",t.data?_():B(t.err);return}t.err="",t.data=s;const n=Date.parse(s.server_time);t.skew=isNaN(n)?0:n-Date.now(),t.fetchedAt=Date.now();for(const a of[...t.askSel])(s.pending||[]).includes(a)&&t.askSel.delete(a);k(),g()}catch(s){t.err=s?.message||"Could not load your usage.",t.data?_():B(t.err)}finally{t.inflight=!1,t.refreshing=!1,S()}}}function X(){t.tickTimer||(t.tickTimer=setInterval(()=>{if(!p()){C();return}U()},Y)),g()}function C(){t.tickTimer&&(clearInterval(t.tickTimer),t.tickTimer=null),t.pendingTimer&&(clearTimeout(t.pendingTimer),t.pendingTimer=null),t.useTimers.forEach(clearTimeout),t.useTimers=[]}function g(){t.pendingTimer&&(clearTimeout(t.pendingTimer),t.pendingTimer=null),!(!p()||!(t.data?.pending||[]).length)&&(t.pendingTimer=setTimeout(()=>{if(t.pendingTimer=null,!!p()){if(document.hidden){g();return}f(!0).then(g,g)}},z))}const E=()=>Date.now()-t.fetchedAt>W;function A(){const e=t.data,s=[],n=[];for(const a of e.models||[])(a.scope==="pool"?n:s).push($(a));return{own:s,shared:n,pool:$({key:"__pool__",...e.pool,started:!0})}}function N(e){const s=[...e.own,...e.shared.length?[e.pool]:[]].filter(i=>i.limit),n=s.filter(i=>i.state==="full"),a=s.filter(i=>i.state==="crit"||i.state==="warn").sort((i,d)=>i.pctLeft-d.pctLeft),o=i=>i.key==="__pool__"?"the shared limit":i.display_name,l=i=>i.map(d=>Date.parse(d.reset_at)).filter(d=>!isNaN(d)).sort((d,u)=>d-u)[0];if(n.length){const i=l(n);return{tone:"full",title:n.length===1?`You've reached your limit on ${o(n[0])}.`:`You've reached your limit on ${n.length} models.`,sub:`${i?`The first one resets ${M(i)}, in ${T(i-v())}. `:""}Switch to another model, or ask your admin for more.`}}if(a.length){const i=a[0];return{tone:i.state==="crit"?"crit":"warn",title:`Heads up — ${o(i)} has ${i.pctLeft}% left.`,sub:a.length>1?`${a.length-1} more ${a.length===2?"limit is":"limits are"} running low too.`:`It resets ${w(i).replace(/^Resets /,"")}.`}}return{tone:"ok",title:"You're all set.",sub:`${m(t.data.tokens_today)} tokens used today across all models. Every limit has room.`}}function D(e){if(!e||!e.max)return"";const s=`Top-ups today: ${e.used} of ${e.max} used`;return e.paused?`${s} · paused for today, so a request goes to the team`:e.left>0?`${s} · ${e.left} left, each adds ${m(e.amount)}, instantly`:`${s} · back when it resets`}function O(e,s){const n=e.key==="__pool__"?"All other models":e.display_name,a=s.includes(e.key),o=e.limit&&(e.state==="full"||e.state==="crit"||e.state==="warn")&&e.key!=="__pool__";return`
+      <div class="lim-row lim-${e.state}" data-key="${c(e.key)}">
         <div class="lim-row-top">
-          <span class="lim-row-name"><i class="lim-dot-state"></i><span class="lim-name-txt">${esc(name)}</span>${asked ? '<span class="lim-tag">Requested</span>' : ''}</span>
-          <span class="lim-reset" data-scope="${esc(r.scope)}">${esc(resetText(r))}</span>
+          <span class="lim-row-name"><i class="lim-dot-state"></i><span class="lim-name-txt">${c(n)}</span>${a?'<span class="lim-tag">Requested</span>':""}</span>
+          <span class="lim-reset" data-scope="${c(e.scope)}">${c(w(e))}</span>
         </div>
-        <div class="lim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.pctUsed}" aria-label="${esc(name)} usage">
-          <i style="width:${r.limit ? Math.max(r.pctUsed, r.used ? 1.5 : 0) : 0}%"></i>
+        <div class="lim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.pctUsed}" aria-label="${c(n)} usage">
+          <i style="width:${e.limit?Math.max(e.pctUsed,e.used?1.5:0):0}%"></i>
         </div>
         <div class="lim-row-bottom">
-          <span class="lim-tokens">${r.limit ? `${fmt(r.used)} of ${fmt(r.limit)} tokens` : `${fmt(r.used)} tokens used`}</span>
-          <span class="lim-pct">${r.limit ? `<b class="lim-used">${r.pctUsed}% used</b><span class="lim-sep">·</span><b class="lim-left">${esc(leftText(r))}</b>` : `<b class="lim-left">No limit</b>`}
-            ${canAsk && !asked ? `<button class="lim-more" data-ask="${esc(r.key)}">${r.topups?.auto ? `Top up (+${esc(fmt(r.topups.amount))})` : 'Ask for more'}</button>` : ''}</span>
+          <span class="lim-tokens">${e.limit?`${m(e.used)} of ${m(e.limit)} tokens`:`${m(e.used)} tokens used`}</span>
+          <span class="lim-pct">${e.limit?`<b class="lim-used">${e.pctUsed}% used</b><span class="lim-sep">·</span><b class="lim-left">${c(L(e))}</b>`:'<b class="lim-left">No limit</b>'}
+            ${o&&!a?`<button class="lim-more" data-ask="${c(e.key)}">${e.topups?.auto?`Top up (+${c(m(e.topups.amount))})`:"Ask for more"}</button>`:""}</span>
         </div>
-        ${r.topups?.max ? `<div class="lim-topups">${esc(topupText(r.topups))}</div>` : ''}
-      </div>`;
-  }
-
-  function askHtml(g) {
-    const d = lim.data, pending = d.pending || [];
-    const rows = (d.models || []).map(rowOf);
-    const items = rows.map(r => {
-      const asked = pending.includes(r.key);
-      const on = lim.askSel.has(r.key);
-      const chip = r.limit ? `<span class="lim-ask-chip lim-${r.state}">${r.state === 'full' ? 'Limit reached' : `${r.pctLeft}% left`}</span>` : `<span class="lim-ask-chip">No limit</span>`;
-      return `<label class="lim-ask-item${asked ? ' is-asked' : ''}${on ? ' is-on' : ''}">
-        <input type="checkbox" data-pick="${esc(r.key)}" ${on ? 'checked' : ''} ${asked || lim.askBusy ? 'disabled' : ''}>
-        <span class="lim-ask-name">${esc(r.display_name)}</span>
-        ${asked ? '<span class="lim-tag">Requested</span>' : chip}
-      </label>`;
-    }).join('');
-    const msg = lim.askMsg
-      ? `<div class="lim-ask-msg ${lim.askMsg.ok ? 'ok' : 'err'}">${esc(lim.askMsg.text)}</div>` : '';
-    return `
+        ${e.topups?.max?`<div class="lim-topups">${c(D(e.topups))}</div>`:""}
+      </div>`}function J(e){const s=t.data,n=s.pending||[],o=(s.models||[]).map($).map(i=>{const d=n.includes(i.key),u=t.askSel.has(i.key),h=i.limit?`<span class="lim-ask-chip lim-${i.state}">${i.state==="full"?"Limit reached":`${i.pctLeft}% left`}</span>`:'<span class="lim-ask-chip">No limit</span>';return`<label class="lim-ask-item${d?" is-asked":""}${u?" is-on":""}">
+        <input type="checkbox" data-pick="${c(i.key)}" ${u?"checked":""} ${d||t.askBusy?"disabled":""}>
+        <span class="lim-ask-name">${c(i.display_name)}</span>
+        ${d?'<span class="lim-tag">Requested</span>':h}
+      </label>`}).join(""),l=t.askMsg?`<div class="lim-ask-msg ${t.askMsg.ok?"ok":"err"}">${c(t.askMsg.text)}</div>`:"";return`
       <div class="lim-ask" id="lim-ask-panel">
         <div class="lim-ask-head">
           <div><div class="lim-ask-title">Ask your admin for more</div>
           <div class="lim-ask-sub">Pick the models you need more of. Your admin is notified and can raise the limit or decline — it updates here on its own.</div></div>
           <button class="uact" id="lim-ask-x" title="Close" aria-label="Close"><svg class="ico ico-xs"><use href="#i-x"/></svg></button>
         </div>
-        <div class="lim-ask-list">${items || '<div class="use-empty-inline">No models to ask about yet.</div>'}</div>
-        ${msg}
+        <div class="lim-ask-list">${o||'<div class="use-empty-inline">No models to ask about yet.</div>'}</div>
+        ${l}
         <div class="lim-ask-actions">
-          <button class="btn btn-primary btn-sm" id="lim-ask-send" ${lim.askSel.size && !lim.askBusy ? '' : 'disabled'}>${lim.askBusy ? 'Sending…' : `Send request${lim.askSel.size > 1 ? ` (${lim.askSel.size})` : ''}`}</button>
+          <button class="btn btn-primary btn-sm" id="lim-ask-send" ${t.askSel.size&&!t.askBusy?"":"disabled"}>${t.askBusy?"Sending…":`Send request${t.askSel.size>1?` (${t.askSel.size})`:""}`}</button>
           <button class="btn btn-outline btn-sm" id="lim-ask-cancel">Close</button>
         </div>
-      </div>`;
-  }
-
-  function structureSig(g) {
-    return [g.own.map(r => r.key).join(','), g.shared.map(r => r.key).join(','), (lim.data.pending || []).join(','),
-            g.own.map(r => r.limit ? 1 : 0).join(''), lim.askOpen ? 'A' : '', [...lim.askSel].join(','), lim.askBusy ? 'b' : '',
-            lim.askMsg ? lim.askMsg.text : '', lim.data.tier].join('|');
-  }
-
-  function render() {
-    if (!sectionOpen()) return;
-    const c = content(); if (!c || !lim.data) return;
-    const g = groups();
-    const sig = structureSig(g);
-    // Same rows as before → patch numbers in place so the bars glide instead of being redrawn.
-    if (sig === lim.sig && $('.lim-page', c)) { patch(c, g); return; }
-    lim.sig = sig;
-    const d = lim.data, pending = d.pending || [];
-    const tier = String(d.tier || 'free');
-    const tierClass = tier === 'pro' ? 'badge-accent' : tier === 'enterprise' ? 'badge-ok' : '';
-    const h = headline(g);
-    const anyModels = (d.models || []).length > 0;
-
-    c.innerHTML = `
+      </div>`}function Q(e){return[e.own.map(s=>s.key).join(","),e.shared.map(s=>s.key).join(","),(t.data.pending||[]).join(","),e.own.map(s=>s.limit?1:0).join(""),t.askOpen?"A":"",[...t.askSel].join(","),t.askBusy?"b":"",t.askMsg?t.askMsg.text:"",t.data.tier].join("|")}function k(){if(!p())return;const e=y();if(!e||!t.data)return;const s=A(),n=Q(s);if(n===t.sig&&r(".lim-page",e)){Z(e,s);return}t.sig=n;const a=t.data,o=a.pending||[],l=String(a.tier||"free"),i=l==="pro"?"badge-accent":l==="enterprise"?"badge-ok":"",d=N(s),u=(a.models||[]).length>0;e.innerHTML=`
       <div class="lim-page">
         <div class="lim-head">
           <div>
-            <h2>Your usage <span class="badge ${tierClass} lim-tier">${esc(tier.toUpperCase())}</span></h2>
+            <h2>Your usage <span class="badge ${i} lim-tier">${c(l.toUpperCase())}</span></h2>
             <p class="use-caption">The limits your admin has set for you. This updates whenever you use a Kryex model.</p>
           </div>
           <div class="lim-actions">
             <button class="btn btn-outline btn-sm" id="lim-refresh" title="Refresh now"><svg class="ico ico-sm"><use href="#i-refresh"/></svg><span>Refresh</span></button>
-            <button class="btn btn-primary btn-sm" id="lim-ask-open" ${anyModels ? '' : 'disabled'}>Ask for more</button>
+            <button class="btn btn-primary btn-sm" id="lim-ask-open" ${u?"":"disabled"}>Ask for more</button>
           </div>
         </div>
 
-        <div class="lim-headline lim-${h.tone}" id="lim-headline">
-          <span class="lim-headline-ico"><svg class="ico"><use href="#${h.tone === 'ok' ? 'i-check' : 'i-alert'}"/></svg></span>
-          <div><div class="lim-headline-title">${esc(h.title)}</div><div class="lim-headline-sub">${esc(h.sub)}</div></div>
+        <div class="lim-headline lim-${d.tone}" id="lim-headline">
+          <span class="lim-headline-ico"><svg class="ico"><use href="#${d.tone==="ok"?"i-check":"i-alert"}"/></svg></span>
+          <div><div class="lim-headline-title">${c(d.title)}</div><div class="lim-headline-sub">${c(d.sub)}</div></div>
         </div>
         <div class="lim-stale" id="lim-stale" hidden><span>Couldn't refresh — showing the last update.</span><button class="lim-more" id="lim-stale-retry">Retry</button></div>
 
-        ${lim.askOpen ? askHtml(g) : ''}
+        ${t.askOpen?J(s):""}
 
-        ${g.own.length ? `<section class="lim-card">
+        ${s.own.length?`<section class="lim-card">
           <div class="lim-card-title">Model limits<span class="lim-card-hint">set for you by your admin</span></div>
-          ${g.own.map(r => rowHtml(r, pending)).join('')}
-        </section>` : ''}
+          ${s.own.map(h=>O(h,o)).join("")}
+        </section>`:""}
 
-        ${g.shared.length ? `<section class="lim-card">
-          <div class="lim-card-title">Shared limit<span class="lim-card-hint">${g.pool.limit ? 'one allowance for every model without a limit of its own' : 'no cap on these models'}</span></div>
-          ${rowHtml(g.pool, pending)}
-          <div class="lim-chips">${g.shared.map(r => `<span class="lim-chip">${esc(r.display_name)}</span>`).join('')}</div>
-        </section>` : ''}
+        ${s.shared.length?`<section class="lim-card">
+          <div class="lim-card-title">Shared limit<span class="lim-card-hint">${s.pool.limit?"one allowance for every model without a limit of its own":"no cap on these models"}</span></div>
+          ${O(s.pool,o)}
+          <div class="lim-chips">${s.shared.map(h=>`<span class="lim-chip">${c(h.display_name)}</span>`).join("")}</div>
+        </section>`:""}
 
-        ${!anyModels ? `<div class="conn-empty"><svg class="ico conn-empty-ico"><use href="#i-clock"/></svg>
+        ${u?"":`<div class="conn-empty"><svg class="ico conn-empty-ico"><use href="#i-clock"/></svg>
           <div class="conn-empty-title">No Kryex models yet</div>
-          <div class="conn-empty-sub">When your admin gives you a model, its limit shows up here.</div></div>` : ''}
+          <div class="conn-empty-sub">When your admin gives you a model, its limit shows up here.</div></div>`}
 
         <p class="lim-foot">Times are in your local time. A model's window starts on your first request and resets after the time your admin set; the shared limit resets at midnight UTC unless your admin chose otherwise.</p>
-      </div>`;
-    wire(c);
-    tick();
-  }
-
-  // Update what changed, leaving the DOM (and so the CSS transitions) alone.
-  function patch(c, g) {
-    const all = [...g.own, ...(g.shared.length ? [g.pool] : [])];
-    for (const r of all) {
-      const el = $(`.lim-row[data-key="${CSS.escape(r.key)}"]`, c); if (!el) continue;
-      el.className = `lim-row lim-${r.state}`;
-      const bar = $('.lim-bar i', el); if (bar) bar.style.width = `${r.limit ? Math.max(r.pctUsed, r.used ? 1.5 : 0) : 0}%`;
-      $('.lim-bar', el)?.setAttribute('aria-valuenow', String(r.pctUsed));
-      const tok = $('.lim-tokens', el); if (tok) tok.textContent = r.limit ? `${fmt(r.used)} of ${fmt(r.limit)} tokens` : `${fmt(r.used)} tokens used`;
-      const u = $('.lim-used', el); if (u) u.textContent = `${r.pctUsed}% used`;
-      const l = $('.lim-left', el); if (l) l.textContent = leftText(r);
-      const rs = $('.lim-reset', el); if (rs) rs.textContent = resetText(r);
-      const tp = $('.lim-topups', el); if (tp) tp.textContent = topupText(r.topups);
-    }
-    const h = headline(g), hl = $('#lim-headline', c);
-    if (hl) {
-      hl.className = `lim-headline lim-${h.tone}`;
-      $('.lim-headline-title', hl).textContent = h.title; $('.lim-headline-sub', hl).textContent = h.sub;
-      $('.lim-headline-ico use', hl)?.setAttribute('href', `#${h.tone === 'ok' ? 'i-check' : 'i-alert'}`);
-    }
-    syncStale();
-  }
-
-  function tick() {
-    const c = content(); if (!c || !lim.data) return;
-    const g = groups();
-    for (const r of [...g.own, ...(g.shared.length ? [g.pool] : [])]) {
-      const rs = $(`.lim-row[data-key="${CSS.escape(r.key)}"] .lim-reset`, c); if (rs) rs.textContent = resetText(r);
-    }
-  }
-  // Shown only when a refresh failed and older numbers are still on screen.
-  function syncStale() {
-    const el = $('#lim-stale'); if (!el) return;
-    el.hidden = !(lim.err && lim.data);
-  }
-  function syncRefreshBtn() {
-    const b = $('#lim-refresh'); if (!b) return;
-    b.disabled = lim.refreshing; b.classList.toggle('is-spinning', lim.refreshing);
-  }
-
-  function wire(c) {
-    $('#lim-refresh', c)?.addEventListener('click', () => { lim.refreshing = true; syncRefreshBtn(); lim.inflight = false; load(false); });
-    $('#lim-stale-retry', c)?.addEventListener('click', () => { lim.inflight = false; load(false); });
-    $('#lim-ask-open', c)?.addEventListener('click', () => openAsk(null));
-    $('#lim-ask-x', c)?.addEventListener('click', closeAsk);
-    $('#lim-ask-cancel', c)?.addEventListener('click', closeAsk);
-    $$('[data-ask]', c).forEach(b => b.addEventListener('click', () => openAsk(b.dataset.ask)));
-    $$('[data-pick]', c).forEach(cb => cb.addEventListener('change', () => {
-      if (cb.checked) lim.askSel.add(cb.dataset.pick); else lim.askSel.delete(cb.dataset.pick);
-      lim.askMsg = null; lim.sig = ''; render();
-    }));
-    $('#lim-ask-send', c)?.addEventListener('click', sendAsk);
-  }
-
-  function openAsk(preselect) {
-    lim.askOpen = true; lim.askMsg = null;
-    const pending = lim.data?.pending || [];
-    lim.askSel = new Set();
-    if (preselect) { if (!pending.includes(preselect)) lim.askSel.add(preselect); }
-    else for (const m of lim.data?.models || []) { const r = rowOf(m); if (r.state === 'full' && !pending.includes(r.key)) lim.askSel.add(r.key); }
-    lim.sig = ''; render();
-    $('#lim-ask-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-  function closeAsk() { lim.askOpen = false; lim.askMsg = null; lim.askSel = new Set(); lim.sig = ''; render(); }
-
-  async function sendAsk() {
-    if (!lim.askSel.size || lim.askBusy) return;
-    const keys = [...lim.askSel];
-    lim.askBusy = true; lim.askMsg = null; lim.sig = ''; render();
-    const results = await Promise.all(keys.map(async k => {
-      try { const r = await apiRequestMore(k); return { k, ok: !!(r && r.ok), granted: r?.status === 'granted', text: r?.message || '' }; }
-      catch (e) { return { k, ok: false, text: e?.message || 'Could not reach Kryex Cloud.' }; }
-    }));
-    lim.askBusy = false;
-    const bad = results.filter(r => !r.ok);
-    const nameOf = (k) => (lim.data?.models || []).find(m => m.key === k)?.display_name || k;
-    if (!bad.length) {
-      lim.askSel = new Set();
-      // Some may be answered on the spot (automatic extra usage): say what was added; the rest went to the admin.
-      const got = results.filter(r => r.granted), sent = results.filter(r => !r.granted);
-      const parts = [];
-      if (got.length === 1) parts.push(got[0].text || `More added for ${nameOf(got[0].k)}.`);
-      else if (got.length) parts.push(`More added for ${got.map(r => nameOf(r.k)).join(', ')}.`);
-      if (sent.length === 1) parts.push(`Request sent for ${nameOf(sent[0].k)} — your admin has been notified.`);
-      else if (sent.length) parts.push(`Requests sent for ${sent.length} models — your admin has been notified.`);
-      lim.askMsg = { ok: true, text: parts.join(' ') };
-    } else {
-      lim.askSel = new Set(bad.map(r => r.k));
-      lim.askMsg = { ok: false, text: `${bad.length === keys.length ? 'Could not send' : 'Some did not go through'}: ${bad.map(r => `${nameOf(r.k)} (${r.text || 'failed'})`).join('; ')}` };
-    }
-    lim.sig = ''; await load(true); render();
-  }
-
-  function renderLoading() {
-    const c = content(); if (!c) return;
-    lim.sig = '';
-    c.innerHTML = `
+      </div>`,ee(e),U()}function Z(e,s){const n=[...s.own,...s.shared.length?[s.pool]:[]];for(const l of n){const i=r(`.lim-row[data-key="${CSS.escape(l.key)}"]`,e);if(!i)continue;i.className=`lim-row lim-${l.state}`;const d=r(".lim-bar i",i);d&&(d.style.width=`${l.limit?Math.max(l.pctUsed,l.used?1.5:0):0}%`),r(".lim-bar",i)?.setAttribute("aria-valuenow",String(l.pctUsed));const u=r(".lim-tokens",i);u&&(u.textContent=l.limit?`${m(l.used)} of ${m(l.limit)} tokens`:`${m(l.used)} tokens used`);const h=r(".lim-used",i);h&&(h.textContent=`${l.pctUsed}% used`);const H=r(".lim-left",i);H&&(H.textContent=L(l));const P=r(".lim-reset",i);P&&(P.textContent=w(l));const I=r(".lim-topups",i);I&&(I.textContent=D(l.topups))}const a=N(s),o=r("#lim-headline",e);o&&(o.className=`lim-headline lim-${a.tone}`,r(".lim-headline-title",o).textContent=a.title,r(".lim-headline-sub",o).textContent=a.sub,r(".lim-headline-ico use",o)?.setAttribute("href",`#${a.tone==="ok"?"i-check":"i-alert"}`)),_()}function U(){const e=y();if(!e||!t.data)return;const s=A();for(const n of[...s.own,...s.shared.length?[s.pool]:[]]){const a=r(`.lim-row[data-key="${CSS.escape(n.key)}"] .lim-reset`,e);a&&(a.textContent=w(n))}}function _(){const e=r("#lim-stale");e&&(e.hidden=!(t.err&&t.data))}function S(){const e=r("#lim-refresh");e&&(e.disabled=t.refreshing,e.classList.toggle("is-spinning",t.refreshing))}function ee(e){r("#lim-refresh",e)?.addEventListener("click",()=>{t.refreshing=!0,S(),t.inflight=!1,f(!1)}),r("#lim-stale-retry",e)?.addEventListener("click",()=>{t.inflight=!1,f(!1)}),r("#lim-ask-open",e)?.addEventListener("click",()=>q(null)),r("#lim-ask-x",e)?.addEventListener("click",R),r("#lim-ask-cancel",e)?.addEventListener("click",R),x("[data-ask]",e).forEach(s=>s.addEventListener("click",()=>q(s.dataset.ask))),x("[data-pick]",e).forEach(s=>s.addEventListener("change",()=>{s.checked?t.askSel.add(s.dataset.pick):t.askSel.delete(s.dataset.pick),t.askMsg=null,t.sig="",k()})),r("#lim-ask-send",e)?.addEventListener("click",te)}function q(e){t.askOpen=!0,t.askMsg=null;const s=t.data?.pending||[];if(t.askSel=new Set,e)s.includes(e)||t.askSel.add(e);else for(const n of t.data?.models||[]){const a=$(n);a.state==="full"&&!s.includes(a.key)&&t.askSel.add(a.key)}t.sig="",k(),r("#lim-ask-panel")?.scrollIntoView({block:"nearest",behavior:"smooth"})}function R(){t.askOpen=!1,t.askMsg=null,t.askSel=new Set,t.sig="",k()}async function te(){if(!t.askSel.size||t.askBusy)return;const e=[...t.askSel];t.askBusy=!0,t.askMsg=null,t.sig="",k();const s=await Promise.all(e.map(async o=>{try{const l=await V(o);return{k:o,ok:!!(l&&l.ok),granted:l?.status==="granted",text:l?.message||""}}catch(l){return{k:o,ok:!1,text:l?.message||"Could not reach Kryex Cloud."}}}));t.askBusy=!1;const n=s.filter(o=>!o.ok),a=o=>(t.data?.models||[]).find(l=>l.key===o)?.display_name||o;if(n.length)t.askSel=new Set(n.map(o=>o.k)),t.askMsg={ok:!1,text:`${n.length===e.length?"Could not send":"Some did not go through"}: ${n.map(o=>`${a(o.k)} (${o.text||"failed"})`).join("; ")}`};else{t.askSel=new Set;const o=s.filter(d=>d.granted),l=s.filter(d=>!d.granted),i=[];o.length===1?i.push(o[0].text||`More added for ${a(o[0].k)}.`):o.length&&i.push(`More added for ${o.map(d=>a(d.k)).join(", ")}.`),l.length===1?i.push(`Request sent for ${a(l[0].k)} — your admin has been notified.`):l.length&&i.push(`Requests sent for ${l.length} models — your admin has been notified.`),t.askMsg={ok:!0,text:i.join(" ")}}t.sig="",await f(!0),k()}function j(){const e=y();e&&(t.sig="",e.innerHTML=`
       <div class="lim-page">
         <div class="lim-head"><div><h2>Your usage</h2><p class="use-caption">The limits your admin has set for you.</p></div></div>
         <div class="lim-card">${'<div class="lim-row"><div class="skel" style="width:38%;height:12px;border-radius:5px"></div><div class="skel" style="width:100%;height:8px;border-radius:5px;margin:12px 0 10px"></div><div class="skel" style="width:24%;height:10px;border-radius:5px"></div></div>'.repeat(3)}</div>
-      </div>`;
-  }
-
-  function renderError(msg) {
-    if (!sectionOpen()) return;
-    const c = content(); if (!c) return;
-    lim.sig = '';
-    const signedOut = /not signed in/i.test(msg);
-    c.innerHTML = `
+      </div>`)}function B(e){if(!p())return;const s=y();if(!s)return;t.sig="";const n=/not signed in/i.test(e);s.innerHTML=`
       <div class="lim-page"><div class="lim-head"><div><h2>Your usage</h2></div></div>
       <div class="conn-empty">
         <svg class="ico conn-empty-ico"><use href="#i-alert"/></svg>
-        <div class="conn-empty-title">${signedOut ? 'Sign in to see your usage' : `Couldn't load your usage`}</div>
-        <div class="conn-empty-sub">${esc(signedOut ? 'Your limits come from your Kryex account.' : msg)}</div>
-        ${signedOut ? '' : '<button class="btn btn-outline btn-sm" id="lim-retry" style="margin-top:12px">Retry</button>'}
-      </div></div>`;
-    $('#lim-retry', c)?.addEventListener('click', () => { renderLoading(); load(false); });
-  }
-
-  /* ── Lifecycle ───────────────────────────────────────────────────────── */
-  window.addEventListener('kryex:settings-section-shown', (e) => {
-    if (e.detail?.section !== 'usage') { stopWatch(); return; }
-    lim.inflight = false; lim.sig = '';
-    if (lim.data) render(); else renderLoading();
-    load(false);
-    startWatch();
-  });
-  // A Kryex model was just used (stream.js turns the backend's `kryex_usage` event into this). Only matters
-  // if this page is open; otherwise opening it reads fresh numbers anyway. Local / own-key models never fire it.
-  window.addEventListener('kryex:kryex-usage', () => {
-    if (!sectionOpen()) return;
-    lim.useTimers.forEach(clearTimeout);
-    lim.useTimers = AFTER_USE_MS.map(ms => setTimeout(() => { if (sectionOpen() && !document.hidden) load(true); }, ms));
-  });
-  // Coming back to the window after a while: catch up once.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && sectionOpen() && stale()) load(true); });
-  window.addEventListener('focus', () => { if (sectionOpen() && stale()) load(true); });
-
-  // Settings → Models' per-model detail page (models.js) reads the same /account/usage history
-  // (daily rows carry a `model` key) — one source of truth for token spend, filtered client-side.
-  async function apiUsage(days) {
-    if (HAS_HOST) { const { body } = await window.__rpc('POST', '/account/usage', { days }); return body; }
-    return { ok: true, tier: 'pro', quota_class: 1_000_000, tokens_today: 42_300, daily: [], recent: [] };
-  }
-  window.__kryexGetUsageSummary = (days) => apiUsage(days);
-  window.__kryexUsageLimits = () => lim.data;   // for tests / other panels
-  window.__kryexUsageWatch = () => ({ tick: !!lim.tickTimer, pending: !!lim.pendingTimer, afterUse: lim.useTimers.length });   // for tests
-})();
+        <div class="conn-empty-title">${n?"Sign in to see your usage":"Couldn't load your usage"}</div>
+        <div class="conn-empty-sub">${c(n?"Your limits come from your Kryex account.":e)}</div>
+        ${n?"":'<button class="btn btn-outline btn-sm" id="lim-retry" style="margin-top:12px">Retry</button>'}
+      </div></div>`,r("#lim-retry",s)?.addEventListener("click",()=>{j(),f(!1)})}window.addEventListener("kryex:settings-section-shown",e=>{if(e.detail?.section!=="usage"){C();return}t.inflight=!1,t.sig="",t.data?k():j(),f(!1),X()}),window.addEventListener("kryex:kryex-usage",()=>{p()&&(t.useTimers.forEach(clearTimeout),t.useTimers=K.map(e=>setTimeout(()=>{p()&&!document.hidden&&f(!0)},e)))}),document.addEventListener("visibilitychange",()=>{!document.hidden&&p()&&E()&&f(!0)}),window.addEventListener("focus",()=>{p()&&E()&&f(!0)});async function se(e){if(b){const{body:s}=await window.__rpc("POST","/account/usage",{days:e});return s}return{ok:!0,tier:"pro",quota_class:1e6,tokens_today:42300,daily:[],recent:[]}}window.__kryexGetUsageSummary=e=>se(e),window.__kryexUsageLimits=()=>t.data,window.__kryexUsageWatch=()=>({tick:!!t.tickTimer,pending:!!t.pendingTimer,afterUse:t.useTimers.length})})();

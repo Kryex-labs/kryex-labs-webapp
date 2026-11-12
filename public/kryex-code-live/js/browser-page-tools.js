@@ -1,21 +1,4 @@
-/* Browser pane — the in-page tools (prototype/js/browser.js injects PAGE_TOOLS_SCRIPT into a tab, then drives it).
-
-   Runs INSIDE the page the tab shows. Four tools, one at a time:
-     select   hover highlights an element; click picks it and opens a comment box pinned to it. The comment goes to
-              the chat with the element's selector, text and a screenshot, so Kryex can change exactly that.
-     edit     click an element to edit it visually: its text live (in the panel and straight on the page) and a
-              panel of styles in groups (typography, colour, box, layout) with Kryex's own dropdowns. Every change
-              is remembered as {selector, text?, styles} so Kryex can turn the visual edits into real code.
-     draw     line / arrow / rectangle / ellipse / step-number / text annotations on a canvas over the page, in a
-              chosen colour and width; undo; the drawing is part of the screenshot that goes to the chat.
-     off      everything removed, the page untouched.
-   The page is never navigated or changed by these except the edits the person makes themselves.
-
-   Everything the page wants to tell the pane is queued in window.__kxq (the pane polls __kxPoll()); the pane's own
-   commands arrive as calls to window.__kxTools.<fn>(). Idempotent: injecting twice is a no-op. */
-(() => {
-  'use strict';
-  window.__kryexPageToolsScript = String.raw`(() => {
+(()=>{"use strict";window.__kryexPageToolsScript=String.raw`(() => {
   if (window.__kxTools) return 'ready';
   const q = window.__kxq = [];
   const emit = (type, data) => q.push({ type, ...data, at: Date.now() });
@@ -399,5 +382,4 @@
     },
   };
   return 'ready';
-})()`;
-})();
+})()`})();

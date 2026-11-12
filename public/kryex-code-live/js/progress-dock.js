@@ -1,82 +1,11 @@
-/* ═══════════════════════════════════════════════════════════════════════
-   KRYEX CODE — The plan's live checklist, inside the conversation.
-
-   When the agent keeps a plan (manage_todo), its steps appear in the turn as a card: finished steps ticked and
-   dimmed, the running one with a spinner and its own clock, the rest waiting. stream.js owns WHERE the card sits:
-   just above whatever is live at the end of the turn (the running tool group, live thinking, a permission or question
-   card), with the turn's time · tokens line under all of it. So it scrolls with the conversation like everything
-   else, finished command groups collect above it, and the newest running command sits below it. One card per
-   conversation: when the turn ends with every step done it goes away (the Plan pane keeps the plan); with steps left
-   it stays until the person answers, and the next reply carries it along (stream.js carryTodo).
-
-   This file only draws the card: window.__kryexTodoCard.render(el, { items, note, live }).
-   ═══════════════════════════════════════════════════════════════════════ */
-(() => {
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const norm = (s) => { s = String(s || '').toLowerCase(); return s === 'completed' ? 'done' : s; };
-  // Shown from 3 seconds on (like a running command's clock), so a step that just started doesn't flash "0s".
-  const ago = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 3 ? '' : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`; };
-  let tick = null;
-
-  function render(el, { items = [], note = '', live = false } = {}) {
-    if (!el) return;
-    const list = Array.isArray(items) ? items : [];
-    const done = list.filter((i) => norm(i.status) === 'done').length;
-    const allDone = list.length > 0 && done === list.length;
-    const cur = list.find((i) => norm(i.status) === 'in_progress');
-    // The running step's clock: from when it first showed as in_progress in this card.
-    const since = el._since || (el._since = new Map());
-    const now = Date.now();
-    for (const it of list) {
-      if (norm(it.status) === 'in_progress') { if (!since.has(it.text)) since.set(it.text, now); } else since.delete(it.text);
-    }
-    const headText = allDone ? `All ${list.length} steps done`
-      : live ? (cur ? cur.text : 'Working on the plan')
-      : `${list.length - done} of ${list.length} step${list.length === 1 ? '' : 's'} left`;
-    const headIco = allDone ? '<svg class="ico ico-sm tc-ok"><use href="#i-check"/></svg>'
-      : (live && cur) ? '<span class="tc-spin" aria-hidden="true"></span>'
-      : '<svg class="ico ico-sm tc-ico"><use href="#i-list"/></svg>';
-    const curSince = cur ? since.get(cur.text) : 0;
-    el.classList.toggle('live', !!live);
-    el.classList.toggle('all-done', allDone);
-    if (el.dataset.userToggled !== '1') el.classList.toggle('folded', !live && allDone && list.length > 4);
-    const folded = el.classList.contains('folded');
-    el.innerHTML = `
-      <button type="button" class="tc-head" aria-expanded="${!folded}">
-        ${headIco}
-        <span class="tc-title" role="status" aria-live="polite">${esc(headText)}</span>
-        ${live && cur && curSince ? `<span class="tc-time" data-since="${curSince}">${ago(now - curSince)}</span>` : ''}
-        <span class="tc-count">${done} of ${list.length}</span>
+(()=>{const c=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),i=t=>(t=String(t||"").toLowerCase(),t==="completed"?"done":t),h=t=>{const e=Math.max(0,Math.round(t/1e3));return e<3?"":e<60?`${e}s`:`${Math.floor(e/60)}m ${String(e%60).padStart(2,"0")}s`};let r=null;function x(t,{items:e=[],note:f="",live:o=!1}={}){if(!t)return;const n=Array.isArray(e)?e:[],p=n.filter(s=>i(s.status)==="done").length,l=n.length>0&&p===n.length,a=n.find(s=>i(s.status)==="in_progress"),d=t._since||(t._since=new Map),$=Date.now();for(const s of n)i(s.status)==="in_progress"?d.has(s.text)||d.set(s.text,$):d.delete(s.text);const w=l?`All ${n.length} steps done`:o?a?a.text:"Working on the plan":`${n.length-p} of ${n.length} step${n.length===1?"":"s"} left`,k=l?'<svg class="ico ico-sm tc-ok"><use href="#i-check"/></svg>':o&&a?'<span class="tc-spin" aria-hidden="true"></span>':'<svg class="ico ico-sm tc-ico"><use href="#i-list"/></svg>',g=a?d.get(a.text):0;t.classList.toggle("live",!!o),t.classList.toggle("all-done",l),t.dataset.userToggled!=="1"&&t.classList.toggle("folded",!o&&l&&n.length>4);const v=t.classList.contains("folded");t.innerHTML=`
+      <button type="button" class="tc-head" aria-expanded="${!v}">
+        ${k}
+        <span class="tc-title" role="status" aria-live="polite">${c(w)}</span>
+        ${o&&a&&g?`<span class="tc-time" data-since="${g}">${h($-g)}</span>`:""}
+        <span class="tc-count">${p} of ${n.length}</span>
         <svg class="ico ico-xs tc-chev"><use href="#i-chevron-down"/></svg>
       </button>
-      <ol class="tc-list">${list.map((it) => {
-        const s = norm(it.status) || 'pending';
-        const mark = s === 'done' ? '<svg class="ico ico-xs"><use href="#i-check"/></svg>'
-          : s === 'in_progress' ? (live ? '<span class="tc-spin tc-spin-sm" aria-hidden="true"></span>' : '<span class="tc-dot"></span>')
-          : '';
-        return `<li class="tc-item tc-${esc(s)}"><span class="tc-mark">${mark}</span><span class="tc-text">${esc(it.text)}</span></li>`;
-      }).join('')}</ol>
-      ${note ? `<div class="tc-note">${esc(note)}</div>` : ''}
-      <div class="tc-foot"><button type="button" class="tc-open">Open the full plan</button></div>`;
-    el.querySelector('.tc-head').onclick = (e) => {
-      e.stopPropagation();
-      el.dataset.userToggled = '1';
-      el.classList.toggle('folded');
-      el.querySelector('.tc-head').setAttribute('aria-expanded', String(!el.classList.contains('folded')));
-    };
-    el.querySelector('.tc-open').onclick = (e) => { e.stopPropagation(); window.__kryexShowPane?.('plan'); window.__kryexRenderPlanPane?.(); };
-    if (live && cur) startTick();
-  }
-
-  // One clock for every live card on the page (normally one), once a second, without redrawing the list.
-  function startTick() {
-    if (tick) return;
-    tick = setInterval(() => {
-      const els = document.querySelectorAll('.todo-card.live .tc-time');
-      if (!els.length) { clearInterval(tick); tick = null; return; }
-      els.forEach((t) => { t.textContent = ago(Date.now() - Number(t.dataset.since || Date.now())); });
-    }, 1000);
-  }
-
-  window.__kryexTodoCard = { render };
-})();
+      <ol class="tc-list">${n.map(s=>{const u=i(s.status)||"pending",y=u==="done"?'<svg class="ico ico-xs"><use href="#i-check"/></svg>':u==="in_progress"?o?'<span class="tc-spin tc-spin-sm" aria-hidden="true"></span>':'<span class="tc-dot"></span>':"";return`<li class="tc-item tc-${c(u)}"><span class="tc-mark">${y}</span><span class="tc-text">${c(s.text)}</span></li>`}).join("")}</ol>
+      ${f?`<div class="tc-note">${c(f)}</div>`:""}
+      <div class="tc-foot"><button type="button" class="tc-open">Open the full plan</button></div>`,t.querySelector(".tc-head").onclick=s=>{s.stopPropagation(),t.dataset.userToggled="1",t.classList.toggle("folded"),t.querySelector(".tc-head").setAttribute("aria-expanded",String(!t.classList.contains("folded")))},t.querySelector(".tc-open").onclick=s=>{s.stopPropagation(),window.__kryexShowPane?.("plan"),window.__kryexRenderPlanPane?.()},o&&a&&m()}function m(){r||(r=setInterval(()=>{const t=document.querySelectorAll(".todo-card.live .tc-time");if(!t.length){clearInterval(r),r=null;return}t.forEach(e=>{e.textContent=h(Date.now()-Number(e.dataset.since||Date.now()))})},1e3))}window.__kryexTodoCard={render:x}})();

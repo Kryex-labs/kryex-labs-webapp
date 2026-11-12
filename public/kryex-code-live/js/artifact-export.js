@@ -1,107 +1,53 @@
-/* Kryex Artifacts — Markdown export (the Export tab, js/artifacts.js).
- *
- * The artifact's readable content as Markdown: headings, paragraphs, lists, tables, links, quotes, code. Charts and
- * other drawn parts are noted in place, never guessed at. Parsed with DOMParser, so nothing in the page runs.
- * The same rules as the website viewer's export (kryex_labs lib/artifact-export.ts) — keep the two in step.
- * HTML and PDF files are made by the main process (app/src/artifact-export.js).
- */
-(function () {
-  'use strict';
-  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'IFRAME', 'OBJECT', 'EMBED']);
-  const BLOCK = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'MAIN', 'HEADER', 'FOOTER', 'ASIDE', 'NAV', 'FIGURE', 'FIGCAPTION', 'DETAILS', 'SUMMARY', 'FORM', 'FIELDSET', 'ADDRESS', 'DL', 'DT', 'DD']);
-  const BLOCKISH = /^(H[1-6]|UL|OL|TABLE|PRE|HR|BLOCKQUOTE|SVG|CANVAS)$/;
-  const T = (el) => el.tagName.toUpperCase();
-  const mdText = (t) => t.replace(/\s+/g, ' ').replace(/([\\`*_[\]])/g, '\\$1');
-  const cell = (t) => t.replace(/\|/g, '\\|').replace(/\n+/g, ' ').trim();
-  const hidden = (el) => SKIP.has(T(el)) || el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true';
-  const isBlock = (n) => n.nodeType === 1 && (BLOCK.has(T(n)) || BLOCKISH.test(T(n)));
+(function(){"use strict";const T=new Set(["SCRIPT","STYLE","NOSCRIPT","TEMPLATE","HEAD","BUTTON","INPUT","SELECT","TEXTAREA","OPTION","IFRAME","OBJECT","EMBED"]),m=new Set(["P","DIV","SECTION","ARTICLE","MAIN","HEADER","FOOTER","ASIDE","NAV","FIGURE","FIGCAPTION","DETAILS","SUMMARY","FORM","FIELDSET","ADDRESS","DL","DT","DD"]),E=/^(H[1-6]|UL|OL|TABLE|PRE|HR|BLOCKQUOTE|SVG|CANVAS)$/,a=t=>t.tagName.toUpperCase(),f=t=>t.replace(/\s+/g," ").replace(/([\\`*_[\]])/g,"\\$1"),S=t=>t.replace(/\|/g,"\\|").replace(/\n+/g," ").trim(),A=t=>T.has(a(t))||t.hasAttribute("hidden")||t.getAttribute("aria-hidden")==="true",h=t=>t.nodeType===1&&(m.has(a(t))||E.test(a(t)));function u(t){if(t.nodeType===3)return f(t.textContent||"");if(t.nodeType!==1||A(t))return"";const e=t,r=()=>Array.from(e.childNodes).map(u).join("");switch(a(e)){case"BR":return`  
+`;case"STRONG":case"B":{const n=r().trim();return n?`**${n}**`:""}case"EM":case"I":{const n=r().trim();return n?`*${n}*`:""}case"S":case"DEL":{const n=r().trim();return n?`~~${n}~~`:""}case"CODE":{const n=e.textContent||"";return n?"`"+n.replace(/`/g,"ˋ")+"`":""}case"A":{const n=r().trim(),i=e.getAttribute("href")||"";return/^(https?:|mailto:)/i.test(i)?`[${n||i}](${i.replace(/\)/g,"%29")})`:n}case"IMG":{const n=(e.getAttribute("alt")||"").trim(),i=e.getAttribute("src")||"";return/^https?:/i.test(i)?`![${f(n)}](${i})`:n?`*[image: ${f(n)}]*`:""}case"SVG":case"CANVAS":{const n=e.getAttribute("aria-label")||e.getAttribute("title")||"";return n?`*[chart: ${f(n)}]*`:"*[chart]*"}default:return r()}}function $(t){const e=Array.from(t.querySelectorAll("tr")).map(s=>Array.from(s.children).filter(o=>a(o)==="TH"||a(o)==="TD").map(o=>S(u(o))));if(!e.length)return"";const r=Math.max(...e.map(s=>s.length)),n=s=>[...s,...Array(r-s.length).fill("")],[i,...c]=e;return[`| ${n(i).join(" | ")} |`,`| ${Array(r).fill("---").join(" | ")} |`,...c.map(s=>`| ${n(s).join(" | ")} |`)].join(`
+`)}function p(t,e){const r=a(t)==="OL";let n=Number(t.getAttribute("start")||1);return Array.from(t.children).filter(i=>a(i)==="LI").map(i=>{const c=r?`${n++}. `:"- ",s=[],o=[];i.childNodes.forEach(l=>{l.nodeType===1&&(a(l)==="UL"||a(l)==="OL")?o.push(p(l,e+1)):l.nodeType===1&&m.has(a(l))?s.push(d(l).trim()):s.push(u(l))});const O=s.join(" ").replace(/\s*\n\s*/g," ").trim();return"  ".repeat(e)+c+O+(o.length?`
+`+o.join(`
+`):"")}).join(`
+`)}function d(t){if(t.nodeType===3)return f(t.textContent||"");if(t.nodeType!==1||A(t))return"";const e=t,r=a(e),n=/^H([1-6])$/.exec(r);if(n){const i=u(e).trim();return i?`
 
-  function inline(n) {
-    if (n.nodeType === 3) return mdText(n.textContent || '');
-    if (n.nodeType !== 1 || hidden(n)) return '';
-    const el = n;
-    const kids = () => Array.from(el.childNodes).map(inline).join('');
-    switch (T(el)) {
-      case 'BR': return '  \n';
-      case 'STRONG': case 'B': { const t = kids().trim(); return t ? `**${t}**` : ''; }
-      case 'EM': case 'I': { const t = kids().trim(); return t ? `*${t}*` : ''; }
-      case 'S': case 'DEL': { const t = kids().trim(); return t ? `~~${t}~~` : ''; }
-      case 'CODE': { const t = el.textContent || ''; return t ? '`' + t.replace(/`/g, 'ˋ') + '`' : ''; }
-      case 'A': {
-        const t = kids().trim(), href = el.getAttribute('href') || '';
-        return /^(https?:|mailto:)/i.test(href) ? `[${t || href}](${href.replace(/\)/g, '%29')})` : t;
-      }
-      case 'IMG': {
-        const alt = (el.getAttribute('alt') || '').trim(), src = el.getAttribute('src') || '';
-        return /^https?:/i.test(src) ? `![${mdText(alt)}](${src})` : alt ? `*[image: ${mdText(alt)}]*` : '';
-      }
-      case 'SVG': case 'CANVAS': {
-        const label = el.getAttribute('aria-label') || el.getAttribute('title') || '';
-        return label ? `*[chart: ${mdText(label)}]*` : '*[chart]*';
-      }
-      default: return kids();
-    }
-  }
+${"#".repeat(Number(n[1]))} ${i}
 
-  function table(el) {
-    const rows = Array.from(el.querySelectorAll('tr')).map((tr) =>
-      Array.from(tr.children).filter((c) => T(c) === 'TH' || T(c) === 'TD').map((c) => cell(inline(c))));
-    if (!rows.length) return '';
-    const w = Math.max(...rows.map((r) => r.length));
-    const pad = (r) => [...r, ...Array(w - r.length).fill('')];
-    const [head, ...body] = rows;
-    return [`| ${pad(head).join(' | ')} |`, `| ${Array(w).fill('---').join(' | ')} |`, ...body.map((r) => `| ${pad(r).join(' | ')} |`)].join('\n');
-  }
+`:""}if(r==="UL"||r==="OL")return`
 
-  function list(el, depth) {
-    const ordered = T(el) === 'OL';
-    let i = Number(el.getAttribute('start') || 1);
-    return Array.from(el.children).filter((li) => T(li) === 'LI').map((li) => {
-      const lead = ordered ? `${i++}. ` : '- ';
-      const own = [], nested = [];
-      li.childNodes.forEach((c) => {
-        if (c.nodeType === 1 && (T(c) === 'UL' || T(c) === 'OL')) nested.push(list(c, depth + 1));
-        else if (c.nodeType === 1 && BLOCK.has(T(c))) own.push(blocks(c).trim());
-        else own.push(inline(c));
-      });
-      const text = own.join(' ').replace(/\s*\n\s*/g, ' ').trim();
-      return '  '.repeat(depth) + lead + text + (nested.length ? '\n' + nested.join('\n') : '');
-    }).join('\n');
-  }
+${p(e,0)}
 
-  function blocks(n) {
-    if (n.nodeType === 3) return mdText(n.textContent || '');
-    if (n.nodeType !== 1 || hidden(n)) return '';
-    const el = n, tag = T(el);
-    const h = /^H([1-6])$/.exec(tag);
-    if (h) { const t = inline(el).trim(); return t ? `\n\n${'#'.repeat(Number(h[1]))} ${t}\n\n` : ''; }
-    if (tag === 'UL' || tag === 'OL') return `\n\n${list(el, 0)}\n\n`;
-    if (tag === 'TABLE') return `\n\n${table(el)}\n\n`;
-    if (tag === 'PRE') return `\n\n\`\`\`\n${(el.textContent || '').replace(/\n$/, '')}\n\`\`\`\n\n`;
-    if (tag === 'HR') return '\n\n---\n\n';
-    if (tag === 'BLOCKQUOTE') {
-      const t = Array.from(el.childNodes).map(blocks).join('').trim();
-      return t ? '\n\n' + t.split('\n').map((l) => `> ${l}`.trimEnd()).join('\n') + '\n\n' : '';
-    }
-    if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return `\n\n${inline(el)}\n\n`;
-    if (BLOCK.has(tag) || tag === 'BODY') {
-      if (!Array.from(el.children).some(isBlock)) { const t = inline(el).trim(); return t ? `\n\n${t}\n\n` : ''; }
-      let out = '', run = '';
-      const flush = () => { const t = run.trim(); if (t) out += `\n\n${t}\n\n`; run = ''; };
-      el.childNodes.forEach((c) => { if (isBlock(c)) { flush(); out += blocks(c); } else run += inline(c); });
-      flush();
-      return out;
-    }
-    return inline(el);
-  }
+`;if(r==="TABLE")return`
 
-  function htmlToMarkdown(html, title) {
-    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
-    let md = blocks(doc.body).replace(/[ \t]+\n/g, (m) => (m.endsWith('  \n') ? m : '\n')).replace(/\n{3,}/g, '\n\n').trim();
-    const firstH1 = doc.body.querySelector('h1')?.textContent?.trim();
-    if (title && firstH1 !== String(title).trim()) md = `# ${mdText(String(title))}\n\n${md}`;
-    return md + '\n';
-  }
+${$(e)}
 
-  window.__kxArtifactExport = { htmlToMarkdown };
-})();
+`;if(r==="PRE")return`
+
+\`\`\`
+${(e.textContent||"").replace(/\n$/,"")}
+\`\`\`
+
+`;if(r==="HR")return`
+
+---
+
+`;if(r==="BLOCKQUOTE"){const i=Array.from(e.childNodes).map(d).join("").trim();return i?`
+
+`+i.split(`
+`).map(c=>`> ${c}`.trimEnd()).join(`
+`)+`
+
+`:""}if(r==="SVG"||r==="CANVAS"||r==="IMG")return`
+
+${u(e)}
+
+`;if(m.has(r)||r==="BODY"){if(!Array.from(e.children).some(h)){const o=u(e).trim();return o?`
+
+${o}
+
+`:""}let i="",c="";const s=()=>{const o=c.trim();o&&(i+=`
+
+${o}
+
+`),c=""};return e.childNodes.forEach(o=>{h(o)?(s(),i+=d(o)):c+=u(o)}),s(),i}return u(e)}function g(t,e){const r=new DOMParser().parseFromString(String(t||""),"text/html");let n=d(r.body).replace(/[ \t]+\n/g,c=>c.endsWith(`  
+`)?c:`
+`).replace(/\n{3,}/g,`
+
+`).trim();const i=r.body.querySelector("h1")?.textContent?.trim();return e&&i!==String(e).trim()&&(n=`# ${f(String(e))}
+
+${n}`),n+`
+`}window.__kxArtifactExport={htmlToMarkdown:g}})();

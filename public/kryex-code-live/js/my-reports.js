@@ -1,153 +1,13 @@
-/* ═══════════════════════════════════════════════════════════════════════
-   KRYEX CODE — Settings → My reports.
-
-   Every bug, idea and question this person sent from the app ("Report a
-   problem", Ctrl+Shift+F), what happened to it, and the Kryex team's replies
-   (Kryex Cloud /v1/feedback/mine, via the backend's /account/reports).
-     • status tabs with counts (Unread / Open / Fixed / Closed), type filter, search;
-     • open a report for its progress (Sent → Read by the team → Fixed), exactly
-       what was sent, and every reply; send a follow-up or copy the reference.
-
-   Also the watcher behind the notifications: a new reply, or a report marked
-   Fixed / Closed, shows a dot on the bug button, a count on this page's nav item,
-   a toast, and a desktop notification (Settings › Capabilities › Desktop
-   notifications) — each update once, remembered across restarts. Checked a few
-   seconds after start, on focus, when the connection comes back and every
-   10 minutes. Opening a report marks it read (on every device).
-
-   No-ops outside Electron.
-   ═══════════════════════════════════════════════════════════════════════ */
-(() => {
-  if (typeof window.kryex === 'undefined') return;
-  const $ = (s, r = document) => r.querySelector(s);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const SPIN = '<span class="kacc-spin" aria-hidden="true"></span>';
-  const NOTIFIED_KEY = 'kryex.reportsNotified';
-  const CHECK_EVERY = 10 * 60 * 1000;
-  const FOCUS_GAP = 2 * 60 * 1000;
-
-  const st = {
-    items: null, err: '', signedOut: false, loading: false, email: '',
-    tab: 'all', q: '', kind: 'all', open: new Set(), timer: null,
-    readNow: new Set(),          // read while on the Unread tab: stays listed there until the tab changes
-    unread: 0, lastCheck: 0, checking: false,
-  };
-
-  const KINDS = {
-    bug:       { label: 'Bug',       icon: 'i-bug' },
-    idea:      { label: 'Idea',      icon: 'i-bulb' },
-    confusing: { label: 'Confusing', icon: 'i-help' },
-    support:   { label: 'Question',  icon: 'i-lifebuoy' },
-    other:     { label: 'Note',      icon: 'i-chat' },
-  };
-  const kindOf = (i) => KINDS[i.kind] || KINDS.other;
-  const doneWord = (i) => (i.kind === 'bug' ? 'Fixed' : 'Done');
-  function statusOf(i) {
-    if (i.status === 'resolved') return { label: doneWord(i), cls: 'ok' };
-    if (i.status === 'wontfix') return { label: 'Closed', cls: 'mute' };
-    if (i.status === 'seen') return { label: 'Read by the team', cls: 'info' };
-    return { label: 'Received', cls: 'info' };
-  }
-  const tabOf = (i) => (i.status === 'resolved' ? 'resolved' : i.status === 'wontfix' ? 'closed' : 'open');
-  const TABS = [['all', 'All'], ['unread', 'Unread'], ['open', 'Open'], ['resolved', 'Fixed & done'], ['closed', 'Closed']];
-  const TYPES = [['all', 'All types'], ['bug', 'Bugs'], ['idea', 'Ideas'], ['confusing', 'Confusing'], ['support', 'Questions'], ['other', 'Notes']];
-
-  const sectionOpen = () => window.__kryexCurrentSettingsSection?.() === 'reports';
-  const firstLine = (s) => { const l = String(s || '').trim().split(/\n/).find(x => x.trim()) || ''; return l.length > 110 ? l.slice(0, 107) + '…' : l; };
-  function ago(iso) {
-    const t = iso ? new Date(iso).getTime() : NaN;
-    if (isNaN(t)) return '';
-    const s = (Date.now() - t) / 1000;
-    if (s < 60) return 'just now';
-    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-    if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`;
-    return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  }
-  const when = (iso) => {
-    const d = iso ? new Date(iso) : null;
-    return d && !isNaN(d) ? d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-  };
-  const toast = (text, opts = {}) => window.__kryexToast?.(text, { level: opts.bad ? 'warn' : 'info', duration: opts.duration || (opts.bad ? 8000 : 4000), onClick: opts.onClick });
-
-  /* ── badges: the bug button in the sidebar, this page's nav item, the Unread tab ── */
-  function paintBadges() {
-    const n = st.unread;
-    const nav = $('.settings-nav-item[data-section="reports"]');
-    if (nav) {
-      let b = nav.querySelector('.nav-badge');
-      if (n && !b) { b = document.createElement('span'); b.className = 'nav-badge'; nav.appendChild(b); }
-      if (b) { if (n) b.textContent = n > 9 ? '9+' : String(n); else b.remove(); }
-    }
-    const btn = $('#account-report');
-    if (btn) {
-      btn.classList.toggle('has-news', !!n);
-      btn.title = n ? `Report a bug or share an idea (Ctrl+Shift+F) · ${n} update${n === 1 ? '' : 's'} on your reports in Settings › My reports`
-                    : 'Report a bug or share an idea (Ctrl+Shift+F)';
-    }
-  }
-
-  /* ── the page ───────────────────────────────────────────────────────── */
-  async function load(silent) {
-    if (st.loading) return;
-    st.loading = true;
-    if (!silent) renderList();
-    try {
-      const { body } = await window.__rpc('POST', '/account/reports', { days: 3650 });
-      st.signedOut = !!body.signed_out;
-      if (body.ok) {
-        st.items = body.items || []; st.err = ''; st.email = body.email || '';
-        st.unread = st.items.filter(i => i.unread).length;
-        paintBadges();
-      } else if (!silent || !st.items) st.err = body.error || 'Could not load your reports';
-    } catch (e) {
-      if (!silent || !st.items) st.err = e.message;
-    }
-    try {
-      const { body } = await window.__rpc('POST', '/account/ratings', { days: 3650 });
-      if (body.ok) st.ratings = body.items || [];
-    } catch { /* the reports above still show */ }
-    st.loading = false;
-    if (sectionOpen()) { renderList(); renderRatings(); markOpenSeen(); }
-  }
-
-  /* "How is Kryex doing this session?" answers, newest first (session-rating.js sends them). */
-  const RATE_WORD = { good: 'Good', fine: 'Fine', bad: 'Bad' };
-  function renderRatings() {
-    const host = $('[data-myr-ratings]');
-    if (!host) return;
-    const items = st.ratings || [];
-    if (!items.length) { host.innerHTML = ''; return; }
-    const exact = (iso) => { try { return new Date(iso).toLocaleString(); } catch { return iso || ''; } };
-    host.innerHTML = `<div class="myr-ratings">
+(()=>{if(typeof window.kryex>"u")return;const l=(e,t=document)=>t.querySelector(e),s=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),N='<span class="kacc-spin" aria-hidden="true"></span>',$="kryex.reportsNotified",q=10*60*1e3,E=2*60*1e3,r={items:null,err:"",signedOut:!1,loading:!1,email:"",tab:"all",q:"",kind:"all",open:new Set,timer:null,readNow:new Set,unread:0,lastCheck:0,checking:!1},p={bug:{label:"Bug",icon:"i-bug"},idea:{label:"Idea",icon:"i-bulb"},confusing:{label:"Confusing",icon:"i-help"},support:{label:"Question",icon:"i-lifebuoy"},other:{label:"Note",icon:"i-chat"}},b=e=>p[e.kind]||p.other,k=e=>e.kind==="bug"?"Fixed":"Done";function g(e){return e.status==="resolved"?{label:k(e),cls:"ok"}:e.status==="wontfix"?{label:"Closed",cls:"mute"}:e.status==="seen"?{label:"Read by the team",cls:"info"}:{label:"Received",cls:"info"}}const S=e=>e.status==="resolved"?"resolved":e.status==="wontfix"?"closed":"open",O=[["all","All"],["unread","Unread"],["open","Open"],["resolved","Fixed & done"],["closed","Closed"]],K=[["all","All types"],["bug","Bugs"],["idea","Ideas"],["confusing","Confusing"],["support","Questions"],["other","Notes"]],y=()=>window.__kryexCurrentSettingsSection?.()==="reports",R=e=>{const t=String(e||"").trim().split(/\n/).find(a=>a.trim())||"";return t.length>110?t.slice(0,107)+"…":t};function u(e){const t=e?new Date(e).getTime():NaN;if(isNaN(t))return"";const a=(Date.now()-t)/1e3;return a<60?"just now":a<3600?`${Math.floor(a/60)}m ago`:a<86400?`${Math.floor(a/3600)}h ago`:a<86400*7?`${Math.floor(a/86400)}d ago`:new Date(t).toLocaleDateString(void 0,{month:"short",day:"numeric"})}const _=e=>{const t=e?new Date(e):null;return t&&!isNaN(t)?t.toLocaleString(void 0,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):""},M=(e,t={})=>window.__kryexToast?.(e,{level:t.bad?"warn":"info",duration:t.duration||(t.bad?8e3:4e3),onClick:t.onClick});function f(){const e=r.unread,t=l('.settings-nav-item[data-section="reports"]');if(t){let n=t.querySelector(".nav-badge");e&&!n&&(n=document.createElement("span"),n.className="nav-badge",t.appendChild(n)),n&&(e?n.textContent=e>9?"9+":String(e):n.remove())}const a=l("#account-report");a&&(a.classList.toggle("has-news",!!e),a.title=e?`Report a bug or share an idea (Ctrl+Shift+F) · ${e} update${e===1?"":"s"} on your reports in Settings › My reports`:"Report a bug or share an idea (Ctrl+Shift+F)")}async function m(e){if(!r.loading){r.loading=!0,e||d();try{const{body:t}=await window.__rpc("POST","/account/reports",{days:3650});r.signedOut=!!t.signed_out,t.ok?(r.items=t.items||[],r.err="",r.email=t.email||"",r.unread=r.items.filter(a=>a.unread).length,f()):(!e||!r.items)&&(r.err=t.error||"Could not load your reports")}catch(t){(!e||!r.items)&&(r.err=t.message)}try{const{body:t}=await window.__rpc("POST","/account/ratings",{days:3650});t.ok&&(r.ratings=t.items||[])}catch{}r.loading=!1,y()&&(d(),j(),T())}}const I={good:"Good",fine:"Fine",bad:"Bad"};function j(){const e=l("[data-myr-ratings]");if(!e)return;const t=r.ratings||[];if(!t.length){e.innerHTML="";return}const a=n=>{try{return new Date(n).toLocaleString()}catch{return n||""}};e.innerHTML=`<div class="myr-ratings">
       <h3 class="myr-ratings-h">Your session ratings</h3>
       <p class="mr-sub">How you rated Kryex in your sessions, and what you told us. Kryex staff read every one.</p>
-      <ul class="myr-rating-list">${items.slice(0, 50).map((r) => `<li class="myr-rating">
-        <span class="myr-rate-tag ${esc(r.rating)}">${esc(RATE_WORD[r.rating] || r.rating)}</span>
+      <ul class="myr-rating-list">${t.slice(0,50).map(n=>`<li class="myr-rating">
+        <span class="myr-rate-tag ${s(n.rating)}">${s(I[n.rating]||n.rating)}</span>
         <span class="myr-rate-main">
-          <span class="myr-rate-meta" title="${esc(exact(r.created_at))}">${esc(ago(r.created_at))}${r.model ? ` · ${esc(r.model)}` : ''}${r.feedback_ref ? ` · ${esc(r.feedback_ref)}` : ''}</span>
-          ${r.comment ? `<span class="myr-rate-comment">${esc(r.comment)}</span>` : ''}
-        </span></li>`).join('')}</ul>
-    </div>`;
-  }
-
-  function filtered() {
-    const q = st.q.trim().toLowerCase();
-    return (st.items || []).filter((i) => {
-      if (st.tab === 'unread' ? !(i.unread || st.readNow.has(i.id)) : st.tab !== 'all' && tabOf(i) !== st.tab) return false;
-      if (st.kind !== 'all' && (KINDS[i.kind] ? i.kind : 'other') !== st.kind) return false;
-      if (q) {
-        const hay = [i.ref, i.message, kindOf(i).label, statusOf(i).label, ...(i.replies || []).map(r => `${r.subject} ${r.message}`)].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function mount() {
-    const content = $('#settings-content');
-    if (!content) return;
-    content.innerHTML = `<div class="mr-shell myr-shell">
+          <span class="myr-rate-meta" title="${s(a(n.created_at))}">${s(u(n.created_at))}${n.model?` · ${s(n.model)}`:""}${n.feedback_ref?` · ${s(n.feedback_ref)}`:""}</span>
+          ${n.comment?`<span class="myr-rate-comment">${s(n.comment)}</span>`:""}
+        </span></li>`).join("")}</ul>
+    </div>`}function H(){const e=r.q.trim().toLowerCase();return(r.items||[]).filter(t=>!((r.tab==="unread"?!(t.unread||r.readNow.has(t.id)):r.tab!=="all"&&S(t)!==r.tab)||r.kind!=="all"&&(p[t.kind]?t.kind:"other")!==r.kind||e&&![t.ref,t.message,b(t).label,g(t).label,...(t.replies||[]).map(n=>`${n.subject} ${n.message}`)].join(" ").toLowerCase().includes(e)))}function A(){const e=l("#settings-content");e&&(e.innerHTML=`<div class="mr-shell myr-shell">
       <div class="mr-head">
         <div>
           <h2>My reports</h2>
@@ -161,250 +21,56 @@
       <div class="mr-tabs" role="tablist" aria-label="Status" data-myr-tabs></div>
       <div class="mr-filters">
         <label class="mr-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" placeholder="Search your reports and our replies…" aria-label="Search reports" data-myr-q value="${esc(st.q)}"></label>
-        <select aria-label="Type" data-myr-kind>${TYPES.map(([v, l]) => `<option value="${v}" ${st.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <input type="search" placeholder="Search your reports and our replies…" aria-label="Search reports" data-myr-q value="${s(r.q)}"></label>
+        <select aria-label="Type" data-myr-kind>${K.map(([t,a])=>`<option value="${t}" ${r.kind===t?"selected":""}>${a}</option>`).join("")}</select>
       </div>
       <div data-myr-list></div>
       <div data-myr-ratings></div>
-    </div>`;
-    content.querySelector('[data-myr-refresh]').addEventListener('click', refresh);
-    content.querySelector('[data-myr-new]').addEventListener('click', () => newReport());
-    content.querySelector('[data-myr-q]').addEventListener('input', (e) => { st.q = e.target.value; renderList(); });
-    content.querySelector('[data-myr-kind]').addEventListener('change', (e) => { st.kind = e.target.value; renderList(); });
-    renderList();
-    load(!!st.items);
-    clearInterval(st.timer);
-    st.timer = setInterval(() => { if (!sectionOpen()) { clearInterval(st.timer); return; } if (!document.hidden) load(true); }, 30000);
-  }
-
-  async function refresh() {
-    const b = $('[data-myr-refresh]');
-    if (b) { b.disabled = true; b.innerHTML = SPIN + 'Refreshing…'; }
-    await load(true);
-    if (b) { b.disabled = false; b.textContent = 'Refresh'; }
-  }
-
-  function renderTabs() {
-    const host = $('[data-myr-tabs]');
-    if (!host) return;
-    const all = st.items || [];
-    const n = (k) => k === 'all' ? all.length : k === 'unread' ? all.filter(i => i.unread).length : all.filter(i => tabOf(i) === k).length;
-    host.innerHTML = TABS.filter(([k]) => k !== 'unread' || n('unread') || st.tab === 'unread').map(([k, l]) =>
-      `<button type="button" role="tab" aria-selected="${st.tab === k}" class="mr-tab${st.tab === k ? ' on' : ''}${k === 'unread' ? ' myr-tab-unread' : ''}" data-myr-tab="${k}">
-        ${esc(l)}<span class="mr-tab-n">${st.items ? n(k) : '–'}</span></button>`).join('');
-    host.querySelectorAll('[data-myr-tab]').forEach(b => b.addEventListener('click', () => { st.tab = b.dataset.myrTab; st.readNow.clear(); renderList(); }));
-  }
-
-  function renderList() {
-    renderTabs();
-    const host = $('[data-myr-list]');
-    if (!host) return;
-    if (st.signedOut) {
-      host.innerHTML = `<div class="mr-empty"><div class="mr-empty-t">Sign in to see your reports</div><p>They're kept in your Kryex account, so every computer you sign in on shows the same ones.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-open-settings="account">Go to Account</button></div>`;
-      host.querySelector('[data-open-settings]')?.addEventListener('click', () => window.__kryexOpenSettings?.('account'));
-      return;
-    }
-    if (!st.items && st.err) {
-      host.innerHTML = `<div class="mr-empty"><div class="mr-empty-t">Couldn't load your reports</div><p>${esc(st.err)}</p>
-        <button type="button" class="btn btn-outline btn-sm" data-myr-retry>Try again</button></div>`;
-      host.querySelector('[data-myr-retry]').addEventListener('click', () => { st.err = ''; load(); });
-      return;
-    }
-    if (!st.items) {
-      host.innerHTML = `<div class="mr-list">${[0, 1, 2].map(i => `<div class="mr-skel" style="opacity:${1 - i * 0.25}"></div>`).join('')}</div>`;
-      return;
-    }
-    if (!st.items.length) {
-      host.innerHTML = `<div class="mr-empty myr-empty"><div class="myr-empty-ic"><svg class="ico"><use href="#i-bug"/></svg></div>
+    </div>`,e.querySelector("[data-myr-refresh]").addEventListener("click",D),e.querySelector("[data-myr-new]").addEventListener("click",()=>v()),e.querySelector("[data-myr-q]").addEventListener("input",t=>{r.q=t.target.value,d()}),e.querySelector("[data-myr-kind]").addEventListener("change",t=>{r.kind=t.target.value,d()}),d(),m(!!r.items),clearInterval(r.timer),r.timer=setInterval(()=>{if(!y()){clearInterval(r.timer);return}document.hidden||m(!0)},3e4))}async function D(){const e=l("[data-myr-refresh]");e&&(e.disabled=!0,e.innerHTML=N+"Refreshing…"),await m(!0),e&&(e.disabled=!1,e.textContent="Refresh")}function B(){const e=l("[data-myr-tabs]");if(!e)return;const t=r.items||[],a=n=>n==="all"?t.length:n==="unread"?t.filter(i=>i.unread).length:t.filter(i=>S(i)===n).length;e.innerHTML=O.filter(([n])=>n!=="unread"||a("unread")||r.tab==="unread").map(([n,i])=>`<button type="button" role="tab" aria-selected="${r.tab===n}" class="mr-tab${r.tab===n?" on":""}${n==="unread"?" myr-tab-unread":""}" data-myr-tab="${n}">
+        ${s(i)}<span class="mr-tab-n">${r.items?a(n):"–"}</span></button>`).join(""),e.querySelectorAll("[data-myr-tab]").forEach(n=>n.addEventListener("click",()=>{r.tab=n.dataset.myrTab,r.readNow.clear(),d()}))}function d(){B();const e=l("[data-myr-list]");if(!e)return;if(r.signedOut){e.innerHTML=`<div class="mr-empty"><div class="mr-empty-t">Sign in to see your reports</div><p>They're kept in your Kryex account, so every computer you sign in on shows the same ones.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-open-settings="account">Go to Account</button></div>`,e.querySelector("[data-open-settings]")?.addEventListener("click",()=>window.__kryexOpenSettings?.("account"));return}if(!r.items&&r.err){e.innerHTML=`<div class="mr-empty"><div class="mr-empty-t">Couldn't load your reports</div><p>${s(r.err)}</p>
+        <button type="button" class="btn btn-outline btn-sm" data-myr-retry>Try again</button></div>`,e.querySelector("[data-myr-retry]").addEventListener("click",()=>{r.err="",m()});return}if(!r.items){e.innerHTML=`<div class="mr-list">${[0,1,2].map(a=>`<div class="mr-skel" style="opacity:${1-a*.25}"></div>`).join("")}</div>`;return}if(!r.items.length){e.innerHTML=`<div class="mr-empty myr-empty"><div class="myr-empty-ic"><svg class="ico"><use href="#i-bug"/></svg></div>
         <div class="mr-empty-t">No reports yet</div>
         <p>Found a bug, have an idea, or got stuck? Tell us — a sentence is enough. You'll see what happens to it here, with our replies.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-myr-new2>Send a report</button></div>`;
-      host.querySelector('[data-myr-new2]').addEventListener('click', () => newReport());
-      return;
-    }
-    const rows = filtered();
-    if (!rows.length) {
-      host.innerHTML = `<div class="mr-empty"><div class="mr-empty-t">Nothing matches</div><p>Try another status or type, or clear the search.</p>
-        <button type="button" class="btn btn-outline btn-sm" data-myr-clear>Clear filters</button></div>`;
-      host.querySelector('[data-myr-clear]').addEventListener('click', () => {
-        st.tab = 'all'; st.q = ''; st.kind = 'all';
-        const qi = $('[data-myr-q]'); if (qi) qi.value = '';
-        const ki = $('[data-myr-kind]'); if (ki) ki.value = 'all';
-        renderList();
-      });
-      return;
-    }
-    host.innerHTML = `<div class="mr-list">${rows.map(rowHtml).join('')}</div>
-      <p class="mr-foot">${st.email ? `Our replies are also emailed to ${esc(st.email)}. ` : ''}Reports and replies are kept in your Kryex account.</p>`;
-    wireRows(host);
-  }
-
-  function rowHtml(i) {
-    const s = statusOf(i);
-    const k = kindOf(i);
-    const isOpen = st.open.has(i.id);
-    const id = `myr-${i.id}`;
-    const nRep = (i.replies || []).length;
-    const news = i.new_replies ? `${i.new_replies === 1 ? 'New reply' : `${i.new_replies} new replies`}` : i.status_news ? 'Updated' : '';
-    return `<div class="mr-item myr-item${isOpen ? ' open' : ''}${i.unread ? ' unread' : ''}" data-myr-id="${i.id}">
-      <button type="button" class="mr-row" aria-expanded="${isOpen}" aria-controls="${id}" data-myr-toggle>
-        <span class="mr-ic myr-ic ${esc(KINDS[i.kind] ? i.kind : 'other')}"><svg class="ico ico-sm"><use href="#${k.icon}"/></svg></span>
+        <button type="button" class="btn btn-primary btn-sm" data-myr-new2>Send a report</button></div>`,e.querySelector("[data-myr-new2]").addEventListener("click",()=>v());return}const t=H();if(!t.length){e.innerHTML=`<div class="mr-empty"><div class="mr-empty-t">Nothing matches</div><p>Try another status or type, or clear the search.</p>
+        <button type="button" class="btn btn-outline btn-sm" data-myr-clear>Clear filters</button></div>`,e.querySelector("[data-myr-clear]").addEventListener("click",()=>{r.tab="all",r.q="",r.kind="all";const a=l("[data-myr-q]");a&&(a.value="");const n=l("[data-myr-kind]");n&&(n.value="all"),d()});return}e.innerHTML=`<div class="mr-list">${t.map(F).join("")}</div>
+      <p class="mr-foot">${r.email?`Our replies are also emailed to ${s(r.email)}. `:""}Reports and replies are kept in your Kryex account.</p>`,G(e)}function F(e){const t=g(e),a=b(e),n=r.open.has(e.id),i=`myr-${e.id}`,o=(e.replies||[]).length,c=e.new_replies?`${e.new_replies===1?"New reply":`${e.new_replies} new replies`}`:e.status_news?"Updated":"";return`<div class="mr-item myr-item${n?" open":""}${e.unread?" unread":""}" data-myr-id="${e.id}">
+      <button type="button" class="mr-row" aria-expanded="${n}" aria-controls="${i}" data-myr-toggle>
+        <span class="mr-ic myr-ic ${s(p[e.kind]?e.kind:"other")}"><svg class="ico ico-sm"><use href="#${a.icon}"/></svg></span>
         <span class="mr-main">
-          <span class="mr-title">${i.unread ? '<span class="myr-unread-dot" aria-label="Unread"></span>' : ''}${esc(firstLine(i.message))}</span>
-          <span class="mr-meta">${esc(i.ref)} · ${esc(k.label)} · ${esc(ago(i.created_at))}${nRep ? ` · ${nRep} repl${nRep === 1 ? 'y' : 'ies'}` : ''}</span>
+          <span class="mr-title">${e.unread?'<span class="myr-unread-dot" aria-label="Unread"></span>':""}${s(R(e.message))}</span>
+          <span class="mr-meta">${s(e.ref)} · ${s(a.label)} · ${s(u(e.created_at))}${o?` · ${o} repl${o===1?"y":"ies"}`:""}</span>
         </span>
-        ${news ? `<span class="myr-news">${esc(news)}</span>` : ''}
-        <span class="mr-pill ${s.cls}">${esc(s.label)}</span>
+        ${c?`<span class="myr-news">${s(c)}</span>`:""}
+        <span class="mr-pill ${t.cls}">${s(t.label)}</span>
         <svg class="mr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      ${isOpen ? detailHtml(i, id) : ''}
-    </div>`;
-  }
-
-  function progressHtml(i) {
-    const read = i.status !== 'new';
-    const closed = i.status === 'wontfix';
-    const done = i.status === 'resolved' || closed;
-    const step = (on, label, date, cls = '') => `<li class="myr-step${on ? ' on' : ''} ${cls}">
-      <span class="myr-step-dot">${on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>' : ''}</span>
-      <span class="myr-step-t">${esc(label)}</span>${date ? `<span class="myr-step-d">${esc(date)}</span>` : ''}</li>`;
-    return `<ol class="myr-progress" aria-label="Progress">
-      ${step(true, 'Sent', ago(i.created_at))}
-      ${step(read, 'Read by the team', i.status === 'seen' ? ago(i.status_changed_at) : '')}
-      ${step(done, closed ? 'Closed' : doneWord(i), done ? ago(i.status_changed_at) : '', closed ? 'closed' : '')}
-    </ol>`;
-  }
-
-  function outcome(i) {
-    if (i.status === 'resolved') return i.kind === 'bug' ? 'The Kryex team marked this fixed.' : 'The Kryex team marked this done.';
-    if (i.status === 'wontfix') return (i.replies || []).length ? 'The Kryex team closed this. Their reply below explains why.' : 'The Kryex team closed this without changes.';
-    if (i.status === 'seen') return (i.replies || []).length ? 'The Kryex team has read this and replied.' : "The Kryex team has read this. You'll see their reply here, and by email.";
-    return "Sent. The Kryex team reads every report — you'll see their reply here, and by email.";
-  }
-
-  function detailHtml(i, id) {
-    const reps = i.replies || [];
-    const attach = [i.images ? `${i.images} image${i.images === 1 ? '' : 's'}` : '', i.has_logs ? 'logs' : ''].filter(Boolean).join(' + ') || 'none';
-    return `<div class="mr-detail myr-detail" id="${id}">
-      ${progressHtml(i)}
-      <div class="mr-outcome ${statusOf(i).cls === 'ok' ? 'ok' : ''}">${esc(outcome(i))}</div>
-      <div class="mr-block"><div class="mr-label">What you sent<button type="button" class="mr-copy" data-myr-copy>Copy ${esc(i.ref)}</button></div>
-        <blockquote class="myr-msg">${esc(i.message)}</blockquote></div>
+      ${n?U(e,i):""}
+    </div>`}function P(e){const t=e.status!=="new",a=e.status==="wontfix",n=e.status==="resolved"||a,i=(o,c,C,V="")=>`<li class="myr-step${o?" on":""} ${V}">
+      <span class="myr-step-dot">${o?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>':""}</span>
+      <span class="myr-step-t">${s(c)}</span>${C?`<span class="myr-step-d">${s(C)}</span>`:""}</li>`;return`<ol class="myr-progress" aria-label="Progress">
+      ${i(!0,"Sent",u(e.created_at))}
+      ${i(t,"Read by the team",e.status==="seen"?u(e.status_changed_at):"")}
+      ${i(n,a?"Closed":k(e),n?u(e.status_changed_at):"",a?"closed":"")}
+    </ol>`}function Y(e){return e.status==="resolved"?e.kind==="bug"?"The Kryex team marked this fixed.":"The Kryex team marked this done.":e.status==="wontfix"?(e.replies||[]).length?"The Kryex team closed this. Their reply below explains why.":"The Kryex team closed this without changes.":e.status==="seen"?(e.replies||[]).length?"The Kryex team has read this and replied.":"The Kryex team has read this. You'll see their reply here, and by email.":"Sent. The Kryex team reads every report — you'll see their reply here, and by email."}function U(e,t){const a=e.replies||[],n=[e.images?`${e.images} image${e.images===1?"":"s"}`:"",e.has_logs?"logs":""].filter(Boolean).join(" + ")||"none";return`<div class="mr-detail myr-detail" id="${t}">
+      ${P(e)}
+      <div class="mr-outcome ${g(e).cls==="ok"?"ok":""}">${s(Y(e))}</div>
+      <div class="mr-block"><div class="mr-label">What you sent<button type="button" class="mr-copy" data-myr-copy>Copy ${s(e.ref)}</button></div>
+        <blockquote class="myr-msg">${s(e.message)}</blockquote></div>
       <dl class="mr-facts">
-        <div><dt>Sent</dt><dd>${esc(when(i.created_at))}</dd></div>
-        <div><dt>Type</dt><dd>${esc(kindOf(i).label)}</dd></div>
-        <div><dt>Attachments</dt><dd>${esc(attach)}</dd></div>
-        ${i.app_version ? `<div><dt>App version</dt><dd>${esc(i.app_version)}</dd></div>` : ''}
+        <div><dt>Sent</dt><dd>${s(_(e.created_at))}</dd></div>
+        <div><dt>Type</dt><dd>${s(b(e).label)}</dd></div>
+        <div><dt>Attachments</dt><dd>${s(n)}</dd></div>
+        ${e.app_version?`<div><dt>App version</dt><dd>${s(e.app_version)}</dd></div>`:""}
       </dl>
-      ${reps.length ? `<div class="mr-block"><div class="mr-label">Replies from Kryex (${reps.length})</div>
-        <div class="myr-replies">${reps.map(r => `<article class="myr-reply">
+      ${a.length?`<div class="mr-block"><div class="mr-label">Replies from Kryex (${a.length})</div>
+        <div class="myr-replies">${a.map(i=>`<article class="myr-reply">
           <div class="myr-reply-head"><span class="myr-avatar" aria-hidden="true">K</span>
-            <span class="myr-reply-who">Kryex team</span><span class="myr-reply-when" title="${esc(when(r.created_at))}">${esc(ago(r.created_at))}</span></div>
-          ${r.subject ? `<div class="myr-reply-subj">${esc(r.subject)}</div>` : ''}
-          <div class="myr-reply-body">${esc(r.message)}</div>
-        </article>`).join('')}</div></div>` : ''}
+            <span class="myr-reply-who">Kryex team</span><span class="myr-reply-when" title="${s(_(i.created_at))}">${s(u(i.created_at))}</span></div>
+          ${i.subject?`<div class="myr-reply-subj">${s(i.subject)}</div>`:""}
+          <div class="myr-reply-body">${s(i.message)}</div>
+        </article>`).join("")}</div></div>`:""}
       <div class="mr-actions">
         <button type="button" class="btn btn-outline btn-sm" data-myr-follow>Send a follow-up</button>
       </div>
-    </div>`;
-  }
-
-  function wireRows(host) {
-    host.querySelectorAll('[data-myr-toggle]').forEach(b => b.addEventListener('click', () => {
-      const id = Number(b.closest('[data-myr-id]').dataset.myrId);
-      st.open.has(id) ? st.open.delete(id) : st.open.add(id);
-      renderList();
-      markOpenSeen();
-      host.querySelector(`[data-myr-id="${id}"] [data-myr-toggle]`)?.focus();
-    }));
-    host.querySelectorAll('[data-myr-copy]').forEach(b => b.addEventListener('click', async () => {
-      const it = itemFor(b);
-      try { await navigator.clipboard.writeText(it?.ref || ''); b.textContent = 'Copied'; setTimeout(() => { b.textContent = `Copy ${it?.ref || ''}`; }, 1500); } catch { /* no clipboard */ }
-    }));
-    host.querySelectorAll('[data-myr-follow]').forEach(b => b.addEventListener('click', () => {
-      const it = itemFor(b);
-      if (it) newReport({ kind: KINDS[it.kind] && it.kind !== 'other' ? it.kind : 'bug', prefill: `About ${it.ref}: ` });
-    }));
-  }
-  const itemFor = (el) => (st.items || []).find(x => x.id === Number(el.closest('[data-myr-id]')?.dataset.myrId));
-
-  // An open report with something new is read now: locally at once, then on the server (all devices).
-  async function markOpenSeen() {
-    const ids = (st.items || []).filter(i => i.unread && st.open.has(i.id)).map(i => i.id);
-    if (!ids.length) return;
-    for (const i of st.items) if (ids.includes(i.id)) { i.unread = false; i.new_replies = 0; i.status_news = false; if (st.tab === 'unread') st.readNow.add(i.id); }
-    st.unread = st.items.filter(i => i.unread).length;
-    paintBadges();
-    if (sectionOpen()) renderList();
-    try { await window.__rpc('POST', '/account/reports-seen', { ids }); } catch { /* the next load brings it back; harmless */ }
-  }
-
-  function newReport(opts = {}) {
-    const open = window.__kryexReport?.open;
-    if (!open) return;
-    open({ shot: false, source: 'my-reports', ...opts });
-  }
-
-  /* ── the watcher: badge + toast + desktop notification, once per update ── */
-  function notifiedSet() {
-    try { return new Set(JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]')); } catch { return new Set(); }
-  }
-  function saveNotified(set) {
-    try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify([...set].slice(-300))); } catch { /* storage full / blocked */ }
-  }
-  const updateKey = (u) => `${u.id}|${u.status_news ? u.status : ''}|${u.new_replies || 0}|${u.subject || ''}`;
-  function describe(u) {
-    if (u.new_replies) return { title: 'Kryex replied to your report', body: `${u.ref}${u.subject ? ` — ${u.subject}` : ''}` };
-    const word = u.status === 'resolved' ? (u.kind === 'bug' ? 'fixed' : 'done') : 'closed';
-    return { title: `Your report was marked ${word}`, body: `${u.ref} — open My reports to see it.` };
-  }
-  function openReport(id) {
-    if (id) st.open.add(Number(id));
-    window.__kryexOpenSettings?.('reports');
-  }
-
-  async function check(force) {
-    if (st.checking) return;
-    if (!force && Date.now() - st.lastCheck < FOCUS_GAP) return;
-    st.checking = true; st.lastCheck = Date.now();
-    try {
-      const { body } = await window.__rpc('POST', '/account/reports-unread', {});
-      if (!body || !body.ok) { if (body?.signed_out) { st.unread = 0; paintBadges(); } return; }
-      const before = st.unread;
-      st.unread = Number(body.unread) || 0;
-      paintBadges();
-      const seen = notifiedSet();
-      const fresh = (body.latest || []).filter(u => !seen.has(updateKey(u)));
-      if (fresh.length) {
-        fresh.forEach(u => seen.add(updateKey(u)));
-        saveNotified(seen);
-        const one = fresh.length === 1 ? describe(fresh[0]) : { title: 'Updates on your reports', body: `${fresh.length} of your reports have news.` };
-        toast(`${one.title}: ${one.body}`, { duration: 9000, onClick: () => openReport(fresh.length === 1 ? fresh[0].id : null) });
-        // A desktop notification only while Kryex isn't the focused window, like every other one (the toast covers
-        // the focused case); Settings › Capabilities › Desktop notifications silences it.
-        if (!document.hasFocus() && window.__kryexOsNotificationsEnabled?.() !== false) {
-          const title = /^Kryex\b/.test(one.title) ? one.title : `Kryex — ${one.title.charAt(0).toLowerCase()}${one.title.slice(1)}`;
-          window.kryex?.notify?.({ title, body: one.body,
-                                   detail: { type: 'report', reportId: fresh.length === 1 ? fresh[0].id : null } });
-        }
-      }
-      if (sectionOpen() && st.unread !== before) load(true);
-    } catch { /* offline: the next check tries again */ }
-    finally { st.checking = false; }
-  }
-
-  window.kryex?.onNotificationClicked?.((detail) => { if (detail?.type === 'report') openReport(detail.reportId); });
-  window.addEventListener('focus', () => check(false));
-  window.addEventListener('kryex:online', () => { check(true); if (sectionOpen()) { st.err = ''; load(!!st.items); } });
-  setTimeout(() => check(true), 8000);
-  setInterval(() => { if (!document.hidden) check(true); }, CHECK_EVERY);
-
-  window.__kryexMyReports = { check: () => check(true), open: openReport, unread: () => st.unread };
-
-  window.addEventListener('kryex:settings-section-shown', (e) => {
-    if (e.detail?.section === 'reports') mount();
-    else clearInterval(st.timer);
-    paintBadges();
-  });
-})();
+    </div>`}function G(e){e.querySelectorAll("[data-myr-toggle]").forEach(t=>t.addEventListener("click",()=>{const a=Number(t.closest("[data-myr-id]").dataset.myrId);r.open.has(a)?r.open.delete(a):r.open.add(a),d(),T(),e.querySelector(`[data-myr-id="${a}"] [data-myr-toggle]`)?.focus()})),e.querySelectorAll("[data-myr-copy]").forEach(t=>t.addEventListener("click",async()=>{const a=x(t);try{await navigator.clipboard.writeText(a?.ref||""),t.textContent="Copied",setTimeout(()=>{t.textContent=`Copy ${a?.ref||""}`},1500)}catch{}})),e.querySelectorAll("[data-myr-follow]").forEach(t=>t.addEventListener("click",()=>{const a=x(t);a&&v({kind:p[a.kind]&&a.kind!=="other"?a.kind:"bug",prefill:`About ${a.ref}: `})}))}const x=e=>(r.items||[]).find(t=>t.id===Number(e.closest("[data-myr-id]")?.dataset.myrId));async function T(){const e=(r.items||[]).filter(t=>t.unread&&r.open.has(t.id)).map(t=>t.id);if(e.length){for(const t of r.items)e.includes(t.id)&&(t.unread=!1,t.new_replies=0,t.status_news=!1,r.tab==="unread"&&r.readNow.add(t.id));r.unread=r.items.filter(t=>t.unread).length,f(),y()&&d();try{await window.__rpc("POST","/account/reports-seen",{ids:e})}catch{}}}function v(e={}){const t=window.__kryexReport?.open;t&&t({shot:!1,source:"my-reports",...e})}function W(){try{return new Set(JSON.parse(localStorage.getItem($)||"[]"))}catch{return new Set}}function J(e){try{localStorage.setItem($,JSON.stringify([...e].slice(-300)))}catch{}}const L=e=>`${e.id}|${e.status_news?e.status:""}|${e.new_replies||0}|${e.subject||""}`;function Q(e){return e.new_replies?{title:"Kryex replied to your report",body:`${e.ref}${e.subject?` — ${e.subject}`:""}`}:{title:`Your report was marked ${e.status==="resolved"?e.kind==="bug"?"fixed":"done":"closed"}`,body:`${e.ref} — open My reports to see it.`}}function w(e){e&&r.open.add(Number(e)),window.__kryexOpenSettings?.("reports")}async function h(e){if(!r.checking&&!(!e&&Date.now()-r.lastCheck<E)){r.checking=!0,r.lastCheck=Date.now();try{const{body:t}=await window.__rpc("POST","/account/reports-unread",{});if(!t||!t.ok){t?.signed_out&&(r.unread=0,f());return}const a=r.unread;r.unread=Number(t.unread)||0,f();const n=W(),i=(t.latest||[]).filter(o=>!n.has(L(o)));if(i.length){i.forEach(c=>n.add(L(c))),J(n);const o=i.length===1?Q(i[0]):{title:"Updates on your reports",body:`${i.length} of your reports have news.`};if(M(`${o.title}: ${o.body}`,{duration:9e3,onClick:()=>w(i.length===1?i[0].id:null)}),!document.hasFocus()&&window.__kryexOsNotificationsEnabled?.()!==!1){const c=/^Kryex\b/.test(o.title)?o.title:`Kryex — ${o.title.charAt(0).toLowerCase()}${o.title.slice(1)}`;window.kryex?.notify?.({title:c,body:o.body,detail:{type:"report",reportId:i.length===1?i[0].id:null}})}}y()&&r.unread!==a&&m(!0)}catch{}finally{r.checking=!1}}}window.kryex?.onNotificationClicked?.(e=>{e?.type==="report"&&w(e.reportId)}),window.addEventListener("focus",()=>h(!1)),window.addEventListener("kryex:online",()=>{h(!0),y()&&(r.err="",m(!!r.items))}),setTimeout(()=>h(!0),8e3),setInterval(()=>{document.hidden||h(!0)},q),window.__kryexMyReports={check:()=>h(!0),open:w,unread:()=>r.unread},window.addEventListener("kryex:settings-section-shown",e=>{e.detail?.section==="reports"?A():clearInterval(r.timer),f()})})();
