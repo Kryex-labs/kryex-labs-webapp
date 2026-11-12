@@ -146,7 +146,7 @@ export default function GettingStarted() {
               because there&apos;s no grant on file that permits the write. See{" "}
               <Link href="/docs/en/tool-calling">Tool Calling &amp; Governed Actions</Link> for
               exactly how a call gets classified and intercepted, or{" "}
-              <Link href="/#architecture">the live walkthrough</Link> on the home page.
+              <Link href="/enterprise#architecture">the live walkthrough</Link> on the Enterprise page.
             </p>
           </div>
         </div>

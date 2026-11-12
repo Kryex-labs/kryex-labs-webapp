@@ -130,8 +130,8 @@ export default function Footer() {
             <ul>
               <li><Link href="/kryex-code">Kryex Code</Link></li>
               <li><Link href="/kryex-admin">Kryex Admin</Link></li>
-              <li><Link href="/#system-architecture">Architecture</Link></li>
-              <li><Link href="/#deployment">Deployment</Link></li>
+              <li><Link href="/enterprise#system-architecture">Architecture</Link></li>
+              <li><Link href="/enterprise#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
               <li><Link href="/docs/en/mcp-connectors">MCP connectors</Link></li>
               <li><Link href="/download">Download</Link></li>

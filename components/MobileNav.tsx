@@ -5,7 +5,9 @@ import Link from "next/link";
 import gsap from "gsap";
 import { useReducedMotion } from "./useReveal";
 import * as I from "./Icons";
+import EditionSwitch from "./EditionSwitch";
 import type { NavMegaMenu as NavMegaMenuT } from "@/lib/nav-data";
+import type { Edition } from "@/lib/edition";
 
 type NavLink = { href: string; label: string; soon?: boolean };
 
@@ -27,11 +29,13 @@ export default function MobileNav({
   onClose,
   links,
   menus,
+  edition,
 }: {
   open: boolean;
   onClose: () => void;
   links: NavLink[];
   menus?: Record<string, NavMegaMenuT>;
+  edition: Edition;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -72,6 +76,9 @@ export default function MobileNav({
   return (
     <div className="mobile-nav-overlay" onClick={onClose}>
       <div className="mobile-nav-panel" ref={panelRef} onClick={(e) => e.stopPropagation()}>
+        <div className="mobile-nav-item mobile-nav-edition" onClick={onClose}>
+          <EditionSwitch edition={edition} />
+        </div>
         <nav className="mobile-nav-links">
           {links.map((l) => {
             const menu = menus?.[l.label];
@@ -134,7 +141,11 @@ export default function MobileNav({
           })}
         </nav>
         <div className="mobile-nav-actions mobile-nav-item">
-          <Link className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</Link>
+          {edition === "enterprise" ? (
+            <Link className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</Link>
+          ) : (
+            <Link className="btn btn-primary" href="/download" onClick={onClose}>Download Kryex Code</Link>
+          )}
         </div>
       </div>
     </div>

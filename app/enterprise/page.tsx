@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
+import "../mcp-docs.css";
+import "../product.css";
+import Nav from "@/components/Nav";
+import AdminConsole from "@/components/product/AdminConsole";
+import SystemDiagram from "@/components/SystemDiagram";
+import Enforcement from "@/components/Enforcement";
+import CoreClaims from "@/components/CoreClaims";
+import Deployment from "@/components/Deployment";
+import Comparison from "@/components/Comparison";
+import Footer from "@/components/Footer";
+import * as I from "@/components/Icons";
+
+export const metadata: Metadata = pageMeta({
+  title: "Kryex Enterprise — Self-Hosted, Governed AI Coding Agent",
+  description:
+    "Kryex Code for regulated enterprises: self-hosted in your VPC or fully air-gapped. Every database, MCP, shell and browser action is checked against live grants before it runs. Runs only the models you connect, inside your walls.",
+  path: "/enterprise",
+  card: "The secure AI coding agent for regulated enterprises.",
+  kicker: "Kryex Enterprise",
+});
+
+/* Enterprise edition (lib/edition.ts): the sections that used to follow the
+   product story on the home page, under an enterprise hero showing the
+   admin console. */
+export default function EnterprisePage() {
+  return (
+    <>
+      <Nav />
+      <main id="page-content">
+        <header className="pd-hero ent-hero">
+          <div className="wrap">
+            <div className="pd-hero-head">
+              <span className="pd-kicker">
+                <I.Shield className="ico" />
+                Kryex Enterprise
+              </span>
+              <h1>
+                The secure AI coding agent for regulated enterprises.{" "}
+                <span className="pd-muted">Self-hosted in your VPC or fully air-gapped.</span>
+              </h1>
+              <p className="pd-lede">
+                Kryex Code does the work. Kryex Admin decides who can do what, on which system, with
+                which model — and every action is checked before it runs. Runs only the models you
+                connect, inside your walls.
+              </p>
+              <div className="pd-ctas">
+                <Link className="btn btn-primary" href="/demo">Request a demo</Link>
+                <Link className="btn btn-outline" href="/security">
+                  Security overview <I.ArrowRight className="ico" />
+                </Link>
+              </div>
+            </div>
+            <div className="pd-stage">
+              <AdminConsole />
+            </div>
+          </div>
+        </header>
+
+        <section className="proof" id="product">
+          <div className="wrap">
+            <div className="proof-grid">
+              <div className="proof-cell">
+                <I.Shield className="ico" />
+                <span className="proof-k">Blocked before it runs</span>
+                <span className="proof-v">
+                  The agent&apos;s own process never holds the decision. The
+                  <span className="mono"> ALTER TABLE</span> never reaches your database.
+                </span>
+              </div>
+              <div className="proof-cell">
+                <I.Cpu className="ico" />
+                <span className="proof-k">Any model, no markup</span>
+                <span className="proof-v">
+                  Point it at your own endpoint or corporate gateway. You pay your model bill
+                  directly — no percentage, no surcharge.
+                </span>
+              </div>
+              <div className="proof-cell">
+                <I.Database className="ico" />
+                <span className="proof-k">Audit you own</span>
+                <span className="proof-v">
+                  Every prompt, tool call, and edit lands in your S3 or SIEM. Kryex Labs
+                  cannot read it.
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <SystemDiagram />
+        <Enforcement />
+        <CoreClaims />
+        <Deployment />
+        <Comparison />
+
+        <section className="ent-cta">
+          <div className="wrap">
+            <h2>
+              See it on your own systems.{" "}
+              <span className="ent-cta-muted">A walkthrough with the team that builds it.</span>
+            </h2>
+            <div className="pd-ctas">
+              <Link className="btn btn-primary" href="/demo">Request a demo</Link>
+              <Link className="btn btn-outline" href="/pricing">Pricing</Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

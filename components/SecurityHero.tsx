@@ -81,7 +81,7 @@ export default function SecurityHero() {
             </p>
             <div className="hero-ctas">
               <Link className="btn btn-primary" href="/demo">Request a security review</Link>
-              <Link className="btn btn-outline" href="/#architecture">See it enforced, live</Link>
+              <Link className="btn btn-outline" href="/enterprise#architecture">See it enforced, live</Link>
             </div>
           </div>
         </div>

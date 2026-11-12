@@ -39,10 +39,10 @@ export const PRODUCT_MENU: NavMegaMenu = {
         {
           heading: "How it works",
           items: [
-            { label: "System architecture", href: "/#system-architecture" },
-            { label: "Governance walkthrough", href: "/#architecture" },
-            { label: "Deployment modes", href: "/#deployment" },
-            { label: "Comparison", href: "/#comparison" },
+            { label: "System architecture", href: "/enterprise#system-architecture" },
+            { label: "Governance walkthrough", href: "/enterprise#architecture" },
+            { label: "Deployment modes", href: "/enterprise#deployment" },
+            { label: "Comparison", href: "/enterprise#comparison" },
           ],
         },
       ],

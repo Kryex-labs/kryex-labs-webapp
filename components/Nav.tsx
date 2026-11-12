@@ -2,38 +2,59 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import * as I from "./Icons";
 import MobileNav from "./MobileNav";
 import NavMegaMenu from "./NavMegaMenu";
+import EditionSwitch from "./EditionSwitch";
 import { PRODUCT_MENU, SECURITY_MENU, DOCS_MENU, RESOURCES_MENU } from "@/lib/nav-data";
+import { pageEdition, rememberEdition, rememberedEdition, type Edition } from "@/lib/edition";
 
 /* Three items carry a real mega-menu (enough actual content underneath
    them to differentiate — see lib/nav-data.ts); the rest stay plain
    single-destination links, unchanged from before. `href` is still where
    clicking the label itself goes — the menu is an additive hover
    affordance, never a replacement for the direct link. */
-const NAV_LINKS = [
-  { href: "/#product", label: "Product", menu: PRODUCT_MENU },
-  { href: "/#deployment", label: "Deployment" },
-  { href: "/security", label: "Security", menu: SECURITY_MENU },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/docs", label: "Docs", menu: DOCS_MENU },
-  { href: "/blog", label: "Resources", menu: RESOURCES_MENU },
-  { href: "/about", label: "About" },
-  { href: "/download", label: "Download" },
-];
+type NavLinkDef = { href: string; label: string; menu?: typeof PRODUCT_MENU };
 
-/* Flattened for MobileNav, which renders a plain link list (no nested
-   menu chrome at that size — see MobileNav's own accordion for the menu
-   items specifically). */
-const MOBILE_LINKS = NAV_LINKS.map(({ href, label }) => ({ href, label }));
-
+/* Each edition has its own nav (lib/edition.ts): Individual is about the
+   agent on your machine; Enterprise about running it inside your walls. */
+const NAV_LINKS: Record<Edition, NavLinkDef[]> = {
+  individual: [
+    { href: "/kryex-code", label: "Kryex Code" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/docs", label: "Docs", menu: DOCS_MENU },
+    { href: "/blog", label: "Resources", menu: RESOURCES_MENU },
+    { href: "/about", label: "About" },
+  ],
+  enterprise: [
+    { href: "/enterprise", label: "Product", menu: PRODUCT_MENU },
+    { href: "/kryex-admin", label: "Kryex Admin" },
+    { href: "/security", label: "Security", menu: SECURITY_MENU },
+    { href: "/enterprise#deployment", label: "Deployment" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/docs", label: "Docs", menu: DOCS_MENU },
+    { href: "/blog", label: "Resources", menu: RESOURCES_MENU },
+  ],
+};
 
 export default function Nav() {
+  const path = usePathname() || "/";
+  const fixed = pageEdition(path);
+  const [stored, setStored] = useState<Edition | null>(null);
+  const edition: Edition = fixed ?? stored ?? "individual";
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /* Pages that belong to an edition record it; shared pages read it back. */
+  useEffect(() => {
+    if (fixed) rememberEdition(fixed);
+    else setStored(rememberedEdition());
+  }, [fixed]);
+
+  const links = NAV_LINKS[edition];
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -72,13 +93,14 @@ export default function Nav() {
   return (
     <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap nav-inner">
-        <Link className="brand" href="/">
+        <Link className="brand" href={edition === "enterprise" ? "/enterprise" : "/"}>
           <I.KryexMark className="brand-mark" alt="" />
           Kryex
         </Link>
+        <EditionSwitch edition={edition} className="nav-edition" />
 
         <div className="nav-links">
-          {NAV_LINKS.map((l) =>
+          {links.map((l) =>
             l.menu ? (
               <div
                 key={l.href}
@@ -99,7 +121,11 @@ export default function Nav() {
         </div>
 
         <div className="nav-right">
-          <Link className="btn btn-primary" href="/demo">Request a demo</Link>
+          {edition === "enterprise" ? (
+            <Link className="btn btn-primary" href="/demo">Request a demo</Link>
+          ) : (
+            <Link className="btn btn-primary" href="/download">Download</Link>
+          )}
           <button
             className="nav-hamburger"
             onClick={() => setMobileOpen((v) => !v)}
@@ -114,7 +140,8 @@ export default function Nav() {
       <MobileNav
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        links={MOBILE_LINKS}
+        links={links.map(({ href, label }) => ({ href, label }))}
+        edition={edition}
         menus={{ Product: PRODUCT_MENU, Security: SECURITY_MENU, Docs: DOCS_MENU, Resources: RESOURCES_MENU }}
       />
     </nav>

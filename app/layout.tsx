@@ -4,6 +4,7 @@ import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./window.css";
 import "./site.css";
+import "./theme.css";
 import KrixProvider from "@/components/Krix";
 import RouteScrollRefresh from "@/components/RouteScrollRefresh";
 

@@ -53,7 +53,7 @@ const STATIC_PAGES: { path: string; label: string }[] = [
   { path: "/mcp-server-security", label: "Securing MCP servers in the enterprise" },
   { path: "/shadow-ai-coding-agents", label: "Shadow AI coding agents, and how to replace them" },
   { path: "/#product", label: "Product" },
-  { path: "/#deployment", label: "Deployment" },
+  { path: "/enterprise#deployment", label: "Deployment" },
   { path: "/security", label: "Security" },
   { path: "/pricing", label: "Pricing" },
   { path: "/about", label: "About" },

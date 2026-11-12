@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KRYEX — editorial skin (Nov 2026), loaded after every other stylesheet.
+
+   The design language the team picked from cursor.com, applied on top of
+   the existing site without rewriting it:
+     • warm near-black ground (#14120B) with warm-grey surfaces, not cool
+       blue-black;
+     • headlines set regular, not bold — weight and size do less, the
+       two-tone (white line + grey line) does the work;
+     • pill buttons: the primary action is off-white on dark, the
+       secondary a quiet warm-grey pill;
+     • flat surfaces, hairlines, no glow (house rule, see marketing notes).
+   Crystal blue stays as the small accent (links, active states, the mark).
+
+   Remove this file from app/layout.tsx and the site is exactly as before.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root,
+:root[data-theme="dark"] {
+  --page:      #14120B;
+  --page-2:    #17150E;
+
+  --bg:        #17150F;
+  --surface-1: #1B1913;
+  --surface-2: #211F18;
+  --surface-3: #27251E;
+  --surface-4: #2F2C24;
+
+  --line:        rgba(237, 236, 236, 0.08);
+  --line-strong: rgba(237, 236, 236, 0.14);
+
+  --text-1: #EDECEC;
+  --text-2: rgba(237, 236, 236, 0.72);
+  --text-3: rgba(237, 236, 236, 0.52);
+  --text-4: rgba(237, 236, 236, 0.34);
+
+  --term-bg: #110F0A;
+}
+
+/* ── Type: regular-weight headlines ─────────────────────────────────── */
+h1, h2, h3 {
+  font-weight: 450 !important;               /* every section sets 600; this is the one place that changes it */
+  letter-spacing: -0.022em !important;
+}
+h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.08; }
+
+/* ── Buttons: pills ─────────────────────────────────────────────────── */
+.btn { border-radius: var(--r-pill) !important; font-weight: 450; }
+.btn-primary {
+  color: #14120B;
+  background: #EDECEC;
+  box-shadow: none;
+}
+.btn-primary:hover { background: #FFFFFF; }
+.btn-outline {
+  background: var(--surface-3);
+  box-shadow: none;
+}
+.btn-outline:hover { background: var(--surface-4); box-shadow: none; }
+
+/* ── Hero: left-aligned, no backdrop ────────────────────────────────── */
+.hero-bg, .hero::before { display: none; }
+.hero-head { max-width: 760px; margin: 0; text-align: left; }
+.hero-sub { margin-left: 0; margin-right: 0; }
+.hero-ctas { justify-content: flex-start; }
+.hero-ctas .btn { border-radius: var(--r-pill) !important; }
+.hero-news-tag { color: var(--text-1); background: var(--surface-3); }
+
+/* Product-page heroes (/enterprise, /kryex-code, /kryex-admin) match the
+   home hero. product.css loads after this file, hence the `body` prefix. */
+body .pd-hero-head { max-width: 820px; margin: 0; text-align: left; }
+body .pd-hero h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.08; }
+body .pd-lede { margin-left: 0; margin-right: 0; }
+body .pd-ctas { justify-content: flex-start; }
+body .pd-kicker { color: var(--text-3); }
+
+/* ── Nav: Individual | Enterprise switch ────────────────────────────── */
+.nav-inner { gap: 28px; }
+.edition-switch {
+  display: inline-flex; align-items: center; flex: none;
+  padding: 3px;
+  background: var(--surface-1);
+  border-radius: var(--r-pill);
+  box-shadow: var(--ring);
+}
+.edition-switch-opt {
+  height: 28px; padding: 0 13px;
+  display: inline-flex; align-items: center;
+  font-size: 13px; font-weight: 450;
+  color: var(--text-3);
+  text-decoration: none;
+  border-radius: var(--r-pill);
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.edition-switch-opt:hover { color: var(--text-1); }
+.edition-switch-opt.on { color: var(--text-1); background: var(--surface-4); }
+@media (max-width: 980px) {
+  .nav-edition { display: none; }            /* the mobile panel shows it instead */
+}
+.mobile-nav-edition { padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+
+/* ── Individual home: three ways to run it ──────────────────────────── */
+.ipl { padding: 112px 0; }
+.ipl-h2 {
+  max-width: 760px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.ipl-muted { color: var(--text-3); }
+.ipl-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin-top: 48px;
+}
+.ipl-card {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 28px;
+  background: var(--surface-1);
+  border-radius: 6px;
+}
+.ipl-tier {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+.ipl-soon {
+  font-style: normal;
+  padding: 3px 8px;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border-radius: var(--r-pill);
+}
+.ipl-card h3 {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 22px; line-height: 1.25;
+  color: var(--text-1);
+}
+.ipl-card p { flex: 1; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.ipl-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px;
+  font-size: 14px; color: var(--accent);
+  text-decoration: none;
+}
+.ipl-link:hover { color: var(--accent-hover); }
+.ipl-link .ico { width: 13px; height: 13px; }
+.ipl-ent {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin-top: 12px; padding: 22px 28px;
+  font-size: 15px; line-height: 1.5; color: var(--text-2);
+  background: var(--surface-1);
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.ipl-ent:hover { background: var(--surface-2); }
+.ipl-ent strong { font-weight: 500; color: var(--text-1); }
+.ipl-ent-go { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--text-1); }
+.ipl-ent-go .ico { width: 13px; height: 13px; }
+@media (max-width: 860px) {
+  .ipl { padding: 80px 0; }
+  .ipl-grid { grid-template-columns: 1fr; }
+  .ipl-ent { flex-direction: column; align-items: flex-start; }
+}
+
+/* ── Enterprise page ────────────────────────────────────────────────── */
+.ent-cta { padding: 112px 0 128px; border-top: 1px solid var(--line); }
+.ent-cta h2 {
+  max-width: 760px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.ent-cta-muted { color: var(--text-3); }
+.ent-cta .pd-ctas { margin-top: 32px; }
