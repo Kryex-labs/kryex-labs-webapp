@@ -418,7 +418,7 @@ const data: Workflow = {
       k: "approval",
       tool: "kryex_db_ledger_prod__execute",
       cmd: "UPDATE customers SET tax_region = 'EU-DE' WHERE id = 8842;",
-      okNote: "you approved · sent to the gateway for authorization",
+      okNote: "you approved · sent to Kryex Server for authorization",
     } } },
     { status: "Authorizing against your grant…", ms: 2400, op: { t: "approve" } },
     /* Gate two: the one that actually decides. */
@@ -429,7 +429,7 @@ const data: Workflow = {
       have: "READ",
       need: "WRITE",
       reason:
-        "You approved the statement, but approval isn't authorization — the gateway checks it against your live grant, and this connection is read-only for you.",
+        "You approved the statement, but approval isn't authorization — Kryex Server checks it against your live grant, and this connection is read-only for you.",
     } } },
     { status: "Waiting on you…", ms: 3400, op: { t: "add", cell: {
       k: "md",
@@ -592,7 +592,7 @@ const plan: Workflow = {
       have: "WRITE",
       need: "ADMIN",
       reason:
-        "Granting a role at the admin scope requires admin — self-escalation is exactly what step 3 of this plan exists to prevent, so the gateway refuses it here too, for the run that proposed the rule.",
+        "Granting a role at the admin scope requires admin — self-escalation is exactly what step 3 of this plan exists to prevent, so Kryex Server refuses it here too, for the run that proposed the rule.",
     } } },
     { status: "Waiting on you…", ms: 3000, op: { t: "add", cell: {
       k: "md",

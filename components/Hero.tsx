@@ -151,10 +151,7 @@ export default function Hero() {
         </div>
 
         <div className="stage" ref={stageRef}>
-          <div className="stage-plinth" />
-          <div className="stage-window">
-            <KryexCodeLive />
-          </div>
+          <KryexCodeLive />
           <p className="stage-caption">
             <I.Shield className="ico" />
             A real session: Kryex Code sketches a landing page, builds it and serves it, then turns a

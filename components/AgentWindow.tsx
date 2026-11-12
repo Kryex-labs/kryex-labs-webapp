@@ -67,7 +67,10 @@ const AUTO_INITIAL_MS = 800;
 const AUTO_RESUME_MS = 30_000;
 const AUTO_CYCLE_MS = 6_000;
 
-export default function AgentWindow() {
+/* `workflowIds` limits which runs it plays (the Enterprise page shows only the
+   ones where a call is refused); `startWith` is the first one auto-play picks. */
+export default function AgentWindow({ workflowIds, startWith }: { workflowIds?: string[]; startWith?: string } = {}) {
+  const flows = useMemo(() => (workflowIds ? WORKFLOWS.filter((w) => workflowIds.includes(w.id)) : WORKFLOWS), [workflowIds]);
   /* demo */
   const [wf, setWf] = useState<Workflow | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -189,7 +192,7 @@ export default function AgentWindow() {
     setPending(false);
     setPlanClosed(false);
     setIdleGen((n) => n + 1);
-    requestAnimationFrame(() => taRef.current?.focus());
+    requestAnimationFrame(() => taRef.current?.focus({ preventScroll: true }));
   }, [markInteraction]);
 
   /* ── auto mode: schedules its own next move, never fires blind ──
@@ -209,9 +212,10 @@ export default function AgentWindow() {
       const delay = hasAutoStartedRef.current ? AUTO_CYCLE_MS : AUTO_INITIAL_MS;
       const lastId = wf?.id;
       const t = setTimeout(() => {
+        const first = !hasAutoStartedRef.current && startWith ? flows.find((w) => w.id === startWith) : undefined;
         hasAutoStartedRef.current = true;
-        const pool = WORKFLOWS.filter((w) => w.id !== lastId);
-        start(pool[Math.floor(Math.random() * pool.length)], true);
+        const pool = flows.length > 1 ? flows.filter((w) => w.id !== lastId) : flows;
+        start(first || pool[Math.floor(Math.random() * pool.length)], true);
       }, delay);
       autoTimerRef.current = t;
       return () => clearTimeout(t);
@@ -226,7 +230,7 @@ export default function AgentWindow() {
     const t = setTimeout(() => setAutoMode(true), AUTO_RESUME_MS);
     autoTimerRef.current = t;
     return () => clearTimeout(t);
-  }, [reduced, autoMode, input, pending, live, wf, phase, start]);
+  }, [reduced, autoMode, input, pending, live, wf, phase, start, flows, startWith]);
 
   /* ── demo: typewriter, then send ── */
   useEffect(() => {
@@ -499,7 +503,7 @@ export default function AgentWindow() {
   const modelLabel = selectedModel?.label ?? model;
   const ModelIcon = selectedModel ? modelIcon(selectedModel) : undefined;
   const activeMode = MODES.find((m) => m.id === mode) ?? MODES[0];
-  const otherWorkflows = WORKFLOWS.filter((w) => w.id !== wf?.id);
+  const otherWorkflows = flows.filter((w) => w.id !== wf?.id);
 
   return (
     <div className={`kx ${sidebarOpen ? "kx-sidebar-open" : ""}`}>
@@ -672,7 +676,7 @@ export default function AgentWindow() {
                 {showSuggest && (
                   <>
                     <div className="kx-suggest kx-enter">
-                      {WORKFLOWS.map((w) => (
+                      {flows.map((w) => (
                         <button
                           className="kx-suggest-card"
                           key={w.id}

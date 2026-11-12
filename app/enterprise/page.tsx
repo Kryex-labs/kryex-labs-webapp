@@ -15,6 +15,7 @@ import CapabilityReveal from "@/components/CapabilityReveal";
 import Capabilities from "@/components/Capabilities";
 import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
+import AgentWindow from "@/components/AgentWindow";
 import * as I from "@/components/Icons";
 
 export const metadata: Metadata = pageMeta({
@@ -90,6 +91,20 @@ export default function EnterprisePage() {
                   cannot read it.
                 </span>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="ent-demo" id="demo">
+          <div className="wrap">
+            <h2 className="ent-demo-h2">Watch Kryex refuse a call it isn&apos;t allowed to make.</h2>
+            <p className="ent-demo-sub">
+              The agent sets out to fix a customer record. Kryex Server has granted it read
+              access only, so the write is denied before it runs, logged, and sent to an admin
+              to approve.
+            </p>
+            <div className="ent-demo-stage">
+              <AgentWindow workflowIds={["data", "debug", "plan"]} startWith="data" />
             </div>
           </div>
         </section>

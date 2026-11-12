@@ -181,38 +181,26 @@ body .pd-kicker { color: var(--text-3); }
 .ent-cta .pd-ctas { margin-top: 32px; }
 
 /* ── Hero: the real Kryex Code app (components/KryexCodeLive.tsx) ───── */
-.kcl-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 8px 10px 10px 6px;
+.kcl { width: 100%; }
+.kcl-screen {
+  position: relative; overflow: hidden; margin: 0 auto; max-width: 100%;
+  aspect-ratio: 1366 / 768;
+  border-radius: 12px;
+  background: #0f1012;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
 }
-.kcl-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-3); }
-.kcl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-.kcl-actions { display: inline-flex; align-items: center; gap: 8px; }
-.kcl-seg { display: inline-flex; padding: 2px; background: var(--surface-2); border-radius: var(--r-pill); }
-.kcl-seg button, .kcl-btn {
-  height: 26px; padding: 0 11px;
-  display: inline-flex; align-items: center; gap: 6px;
-  font: 450 12.5px/1 var(--font-ui); color: var(--text-3);
-  background: transparent; border: 0; border-radius: var(--r-pill); cursor: pointer;
-}
-.kcl-seg button.on { color: var(--text-1); background: var(--surface-4); }
-.kcl-btn { background: var(--surface-2); }
-.kcl-seg button:hover, .kcl-btn:hover { color: var(--text-1); }
-.kcl-screen { position: relative; overflow: hidden; background: #0f1012; border-radius: 9px; aspect-ratio: 1366 / 768; margin: 0 auto; max-width: 100%; }
 .kcl-screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; display: block; }
 .kcl-open {
-  position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: 20px; text-decoration: none; color: var(--text-1);
+  padding: 28px 20px; border-radius: 12px;
+  text-decoration: none; color: var(--text-1);
+  background: var(--surface-1); box-shadow: 0 0 0 1px var(--line);
 }
 .kcl-open .ico { width: 22px; height: 22px; flex: none; }
 .kcl-open span { display: flex; flex-direction: column; gap: 4px; }
 .kcl-open strong { font-weight: 500; font-size: 15px; }
 .kcl-open em { font-style: normal; font-size: 13px; color: var(--text-3); }
-@media (max-width: 720px) {
-  .kcl-bar { flex-wrap: wrap; }
-  .kcl-label { font-size: 12px; }
-}
+.stage:has(.kcl) { margin-top: 48px; }
 
 /* ── Light theme: the pill buttons invert (dark pill on a light page) ── */
 :root[data-theme="light"] .btn-primary { color: #FFFFFF; background: #111216; }
@@ -238,3 +226,18 @@ body .pd-kicker { color: var(--text-3); }
 .theme-switch button.on { color: var(--text-1); background: var(--surface-3); }
 .theme-switch svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) { .theme-switch { margin-left: 0; } }
+
+/* ── Individual: the four capabilities side by side (CapabilityReveal) ── */
+.cr-four .cr-static-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cr-four .cr-card { padding: 26px 22px; border-radius: 6px; box-shadow: none; }
+.cr-four .cr-card h3 { font-size: clamp(19px, 1.7vw, 22px); }
+@media (max-width: 1000px) { .cr-four .cr-static-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cr-four .cr-static-grid { grid-template-columns: 1fr; } }
+
+/* Enterprise: the Kryex Code window refusing a database write. */
+.ent-demo { padding: 96px 0 24px; }
+.ent-demo-h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; letter-spacing: -0.02em; max-width: 900px; margin: 0 0 14px; }
+.ent-demo-sub { color: var(--text-3); font-size: 17px; line-height: 1.55; max-width: 680px; margin: 0 0 36px; }
+.ent-demo-stage { border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+:root[data-theme="light"] .ent-demo-stage { box-shadow: 0 18px 50px rgba(0,0,0,.12); }
+@media (max-width: 640px) { .ent-demo { padding-top: 64px; } }

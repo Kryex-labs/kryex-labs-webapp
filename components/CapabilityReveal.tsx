@@ -91,7 +91,8 @@ export default function CapabilityReveal({ edition = "enterprise" }: { edition?:
   const BEATS = edition === "individual" ? [...BEATS_ALL.slice(0, 3), INDIVIDUAL_LAST] : BEATS_ALL;
   const reducedMotion = useReducedMotion();
   const narrow = useNarrowViewport();
-  const staticMode = reducedMotion || narrow;
+  // Individual: all four side by side, read at a glance; Enterprise keeps the one-at-a-time scroll story.
+  const staticMode = reducedMotion || narrow || edition === "individual";
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
@@ -133,7 +134,7 @@ export default function CapabilityReveal({ edition = "enterprise" }: { edition?:
 
   if (staticMode) {
     return (
-      <section className="cr cr-static">
+      <section className={`cr cr-static ${edition === "individual" ? "cr-four" : ""}`}>
         <div className="wrap cr-static-grid">
           {BEATS.map((b) => (
             <div className="cr-card" key={b.h}>

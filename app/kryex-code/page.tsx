@@ -88,9 +88,7 @@ export default function KryexCodePage() {
               <p className="pd-note">Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed.</p>
             </div>
             <div className="pd-stage">
-              <div className="stage-window">
-                <KryexCodeLive />
-              </div>
+              <KryexCodeLive />
             </div>
           </div>
         </header>
