@@ -198,7 +198,7 @@ body .pd-kicker { color: var(--text-3); }
 .kcl-seg button.on { color: var(--text-1); background: var(--surface-4); }
 .kcl-btn { background: var(--surface-2); }
 .kcl-seg button:hover, .kcl-btn:hover { color: var(--text-1); }
-.kcl-screen { position: relative; overflow: hidden; background: #0f1012; border-radius: 9px; aspect-ratio: 1366 / 768; }
+.kcl-screen { position: relative; overflow: hidden; background: #0f1012; border-radius: 9px; aspect-ratio: 1366 / 768; margin: 0 auto; max-width: 100%; }
 .kcl-screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; display: block; }
 .kcl-open {
   position: absolute; inset: 0;
@@ -213,3 +213,28 @@ body .pd-kicker { color: var(--text-3); }
   .kcl-bar { flex-wrap: wrap; }
   .kcl-label { font-size: 12px; }
 }
+
+/* ── Light theme: the pill buttons invert (dark pill on a light page) ── */
+:root[data-theme="light"] .btn-primary { color: #FFFFFF; background: #111216; }
+:root[data-theme="light"] .btn-primary:hover { background: #000000; }
+:root[data-theme="light"] .kcl-screen { background: #e9ebef; }
+
+/* ── Footer: System / Light / Dark (components/ThemeSwitch.tsx) ────── */
+.theme-switch {
+  display: inline-flex; align-items: center; gap: 2px; flex: none;
+  margin-left: auto; padding: 3px;
+  background: var(--surface-1);
+  border-radius: var(--r-pill);
+  box-shadow: var(--ring);
+}
+.theme-switch button {
+  width: 32px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-3); background: transparent;
+  border: 0; border-radius: var(--r-pill); cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.theme-switch button:hover { color: var(--text-1); }
+.theme-switch button.on { color: var(--text-1); background: var(--surface-3); }
+.theme-switch svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) { .theme-switch { margin-left: 0; } }

@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as I from "./Icons";
 import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
+import ThemeSwitch from "./ThemeSwitch";
 import { DOC_CATEGORIES } from "@/lib/docs-nav";
 
 if (typeof window !== "undefined") {
@@ -209,6 +210,7 @@ export default function Footer() {
               purposes only.
             </p>
           </div>
+          <ThemeSwitch />
         </div>
       </div>
     </footer>
