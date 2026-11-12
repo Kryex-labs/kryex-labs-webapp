@@ -10,6 +10,10 @@ import Enforcement from "@/components/Enforcement";
 import CoreClaims from "@/components/CoreClaims";
 import Deployment from "@/components/Deployment";
 import Comparison from "@/components/Comparison";
+import LaunchVideo from "@/components/LaunchVideo";
+import CapabilityReveal from "@/components/CapabilityReveal";
+import Capabilities from "@/components/Capabilities";
+import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 import * as I from "@/components/Icons";
 
@@ -22,9 +26,9 @@ export const metadata: Metadata = pageMeta({
   kicker: "Kryex Enterprise",
 });
 
-/* Enterprise edition (lib/edition.ts): the sections that used to follow the
-   product story on the home page, under an enterprise hero showing the
-   admin console. */
+/* Enterprise edition (lib/edition.ts): security first, with the capability
+   story alongside it — what the agent does, then how every action is
+   checked, deployed and audited inside the customer's walls. */
 export default function EnterprisePage() {
   return (
     <>
@@ -90,8 +94,12 @@ export default function EnterprisePage() {
           </div>
         </section>
 
+        <LaunchVideo />
+        <CapabilityReveal edition="enterprise" />
+        <Capabilities />
         <SystemDiagram />
         <Enforcement />
+        <ToolConnectors />
         <CoreClaims />
         <Deployment />
         <Comparison />

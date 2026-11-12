@@ -171,7 +171,9 @@ function WorkflowPanel({ wf, label }: { wf: Workflow; label: string }) {
   );
 }
 
-export default function AgentAtWork() {
+export default function AgentAtWork({
+  sub = "Not mockups — real product chrome, run to the actual end. A database incident, a governed knowledge base — whatever the task looks like, it plans, reads, writes, and checks in with the gate before it acts, every time.",
+}: { sub?: string }) {
   const reduced = useReducedMotion();
   const heading = useReveal<HTMLDivElement>(reduced);
 
@@ -181,11 +183,7 @@ export default function AgentAtWork() {
         <div className={`agentwork-inner ${heading.shown ? "shown" : ""}`} ref={heading.ref}>
           <span className="agentwork-eyebrow">Watch it work</span>
           <RevealText as="h2" lines={["Two different problems.", "The same real agent."]} />
-          <p className="agentwork-sub">
-            Not mockups — real product chrome, run to the actual end. A database incident, a
-            governed knowledge base — whatever the task looks like, it plans, reads, writes, and
-            checks in with the gate before it acts, every time.
-          </p>
+          <p className="agentwork-sub">{sub}</p>
 
           <div className="agentwork-grid">
             <WorkflowPanel wf={debugWf} label="Fixing a production incident" />

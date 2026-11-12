@@ -34,7 +34,7 @@ const Globe: Mark = ({ className }) => <I.Globe className={className} />;
 /* The connectors the user confirmed are live, plus the governed data
    platforms and databases the admin console registers as connections.
    16 tiles = four even rows on desktop. */
-const TILES: { name: string; marks: Mark[]; job: string }[] = [
+const TILES: { name: string; marks: Mark[]; job: string; enterprise?: boolean }[] = [
   { name: "GitHub", marks: [BI.GitHub], job: "Open the pull request, then fix what the checks flag" },
   { name: "Bitbucket", marks: [TI.Bitbucket], job: "Work in your repos and raise the pull request" },
   { name: "Jira", marks: [TI.Jira], job: "Take a ticket, hand back a PR" },
@@ -47,9 +47,9 @@ const TILES: { name: string; marks: Mark[]; job: string }[] = [
   { name: "Vercel", marks: [TI.Vercel], job: "Check a deployment and fix what broke" },
   { name: "HubSpot", marks: [TI.HubSpot], job: "Build against your CRM data" },
   { name: "Supabase", marks: [TI.Supabase], job: "Work on your project's database and functions" },
-  { name: "Postgres · MySQL", marks: [TI.PostgreSQL, TI.MySQL], job: "Query and fix data, only as far as your grant allows" },
-  { name: "Databricks", marks: [TI.Databricks], job: "Query your lakehouse under a live grant" },
-  { name: "Datadog", marks: [TI.Datadog], job: "Investigate an alert from your metrics and logs" },
+  { name: "Postgres · MySQL", marks: [TI.PostgreSQL, TI.MySQL], job: "Query and fix data, only as far as your grant allows", enterprise: true },
+  { name: "Databricks", marks: [TI.Databricks], job: "Query your lakehouse under a live grant", enterprise: true },
+  { name: "Datadog", marks: [TI.Datadog], job: "Investigate an alert from your metrics and logs", enterprise: true },
   { name: "Browser", marks: [Globe], job: "Test the change in a real browser, inside your domain policy" },
 ];
 
@@ -62,7 +62,12 @@ const ANY_MCP: { name: string; Mark: Mark }[] = [
   { name: "Figma", Mark: TI.Figma },
 ];
 
-export default function ToolConnectors() {
+/* Individual edition: the personal connectors only, without the admin
+   console's governed data systems (databases, Databricks, Datadog) or the
+   grants/approvals language, which is about an organization's setup. */
+export default function ToolConnectors({ edition = "enterprise" }: { edition?: "individual" | "enterprise" }) {
+  const individual = edition === "individual";
+  const tiles = TILES.filter((t) => !(individual && t.enterprise));
   return (
     <section className="tcx" id="connectors">
       <div className="wrap">
@@ -71,12 +76,14 @@ export default function ToolConnectors() {
           <h2>
             Connect your tools once.
             <br />
-            <span className="tcx-muted">The agent works across all of them, governed.</span>
+            <span className="tcx-muted">
+              {individual ? "The agent works across all of them." : "The agent works across all of them, governed."}
+            </span>
           </h2>
         </div>
 
         <div className="tcx-grid">
-          {TILES.map((t) => (
+          {tiles.map((t) => (
             <div className="tcx-tile" key={t.name}>
               <span className="tcx-marks" aria-hidden="true">
                 {t.marks.map((M, i) => (
@@ -84,7 +91,9 @@ export default function ToolConnectors() {
                 ))}
               </span>
               <span className="tcx-name">{t.name}</span>
-              <span className="tcx-job">{t.job}</span>
+              <span className="tcx-job">
+                {individual && t.name === "Browser" ? "Test the change in a real browser" : t.job}
+              </span>
             </div>
           ))}
 
@@ -96,7 +105,7 @@ export default function ToolConnectors() {
               </span>
               <span className="tcx-job">
                 Connect anything that speaks MCP, with your own OAuth app and your own redirect URL.
-                Every new tool lands quarantined until an admin approves it.
+                {!individual && " Every new tool lands quarantined until an admin approves it."}
               </span>
             </div>
             <div className="tcx-any-marks" aria-label={`For example: ${ANY_MCP.map((m) => m.name).join(", ")}`}>
@@ -110,12 +119,14 @@ export default function ToolConnectors() {
           </div>
         </div>
 
-        <p className="tcx-note">
-          Every connector runs through the same grants, approvals and audit log.{" "}
-          <Link href="/docs/en/mcp-connectors">
-            How connectors are secured <I.ArrowRight className="ico ico-xs" />
-          </Link>
-        </p>
+        {!individual && (
+          <p className="tcx-note">
+            Every connector runs through the same grants, approvals and audit log.{" "}
+            <Link href="/docs/en/mcp-connectors">
+              How connectors are secured <I.ArrowRight className="ico ico-xs" />
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );

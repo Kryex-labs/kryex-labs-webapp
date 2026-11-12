@@ -23,7 +23,11 @@ function command(frame: HTMLIFrameElement | null, func: string, args: unknown[] 
   frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
 }
 
-export default function LaunchVideo({ id = "product-video" }: { id?: string }) {
+export default function LaunchVideo({
+  id = "product-video",
+  title = "Kryex Code and Kryex Admin,",
+  muted = "working together.",
+}: { id?: string; title?: string; muted?: string }) {
   const v = LAUNCH_VIDEO;
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -87,7 +91,7 @@ export default function LaunchVideo({ id = "product-video" }: { id?: string }) {
       <div className="wrap">
         <div className="lv-head">
           <span className="lv-eyebrow">See it in action</span>
-          <h2 className="lv-h2">Kryex Code and Kryex Admin, <span className="lv-muted">working together.</span></h2>
+          <h2 className="lv-h2">{title} <span className="lv-muted">{muted}</span></h2>
         </div>
         <div className="lv-frame" ref={wrap}>
           {load ? (

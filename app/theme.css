@@ -3,8 +3,10 @@
 
    The design language the team picked from cursor.com, applied on top of
    the existing site without rewriting it:
-     • warm near-black ground (#14120B) with warm-grey surfaces, not cool
-       blue-black;
+     • a neutral graphite ground (#101010) with neutral-grey surfaces.
+       Cursor's ground is warm brown because its accent is orange; Kryex's
+       blue mark and blue-black product window clash with brown, so the
+       ground stays neutral — the restraint is Cursor's, the colour ours;
      • headlines set regular, not bold — weight and size do less, the
        two-tone (white line + grey line) does the work;
      • pill buttons: the primary action is off-white on dark, the
@@ -17,14 +19,14 @@
 
 :root,
 :root[data-theme="dark"] {
-  --page:      #14120B;
-  --page-2:    #17150E;
+  --page:      #101010;
+  --page-2:    #131313;
 
-  --bg:        #17150F;
-  --surface-1: #1B1913;
-  --surface-2: #211F18;
-  --surface-3: #27251E;
-  --surface-4: #2F2C24;
+  --bg:        #131313;
+  --surface-1: #171717;
+  --surface-2: #1C1C1C;
+  --surface-3: #232323;
+  --surface-4: #2B2B2B;
 
   --line:        rgba(237, 236, 236, 0.08);
   --line-strong: rgba(237, 236, 236, 0.14);
@@ -34,7 +36,7 @@
   --text-3: rgba(237, 236, 236, 0.52);
   --text-4: rgba(237, 236, 236, 0.34);
 
-  --term-bg: #110F0A;
+  --term-bg: #0D0D0D;
 }
 
 /* ── Type: regular-weight headlines ─────────────────────────────────── */
@@ -47,7 +49,7 @@ h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.08; }
 /* ── Buttons: pills ─────────────────────────────────────────────────── */
 .btn { border-radius: var(--r-pill) !important; font-weight: 450; }
 .btn-primary {
-  color: #14120B;
+  color: #101010;
   background: #EDECEC;
   box-shadow: none;
 }

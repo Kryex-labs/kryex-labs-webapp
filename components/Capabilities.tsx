@@ -128,7 +128,13 @@ function useNarrowViewport(breakpoint = 720) {
   return narrow;
 }
 
-export default function Capabilities() {
+/* Default heading is the enterprise framing (/kryex-code, /enterprise);
+   the Individual home passes its own. */
+export default function Capabilities({
+  eyebrow = "What Kryex Code actually does",
+  title = "A real coding agent underneath the enforcement.",
+  sub = "Not a policy layer with a chat window attached to it. Kryex Code plans, delegates, remembers, and runs work on its own — the same execution boundary just applies to every one of these, the same way it applies to a single tool call.",
+}: { eyebrow?: string; title?: string; sub?: string }) {
   const reducedMotion = useReducedMotion();
   const narrow = useNarrowViewport();
   const skip = reducedMotion || narrow;
@@ -214,13 +220,9 @@ export default function Capabilities() {
     <section className="cap" id="capabilities">
       <div className="wrap">
         <div className={`cap-inner ${reveal.shown ? "shown" : ""}`} ref={reveal.ref}>
-          <span className="cap-eyebrow">What Kryex Code actually does</span>
-          <RevealText as="h2" lines={["A real coding agent underneath the enforcement."]} />
-          <p className="cap-sub">
-            Not a policy layer with a chat window attached to it. Kryex Code plans, delegates,
-            remembers, and runs work on its own — the same execution boundary just applies to
-            every one of these, the same way it applies to a single tool call.
-          </p>
+          <span className="cap-eyebrow">{eyebrow}</span>
+          <RevealText as="h2" lines={[title]} />
+          <p className="cap-sub">{sub}</p>
 
           <div className="cap-grid" ref={gridRef}>
             {CAPABILITIES.map((c, i) => {

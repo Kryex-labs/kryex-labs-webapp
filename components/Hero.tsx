@@ -157,9 +157,8 @@ export default function Hero() {
           </div>
           <p className="stage-caption">
             <I.Shield className="ico" />
-            Pick a task to watch it plan, write, and run the fix. Every call is authorized
-            against your live grant — anything beyond it is denied with a stated reason, never
-            run silently.
+            Pick a task to watch it plan, write, and run the fix. Anything risky waits for your
+            approval — nothing runs silently.
           </p>
         </div>
       </div>

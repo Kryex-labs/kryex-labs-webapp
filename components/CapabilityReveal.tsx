@@ -37,7 +37,7 @@ import { useEffect, useRef, useState } from "react";
    one normal scroll. */
 const VH_PER_BEAT = 45;
 
-const BEATS = [
+const BEATS_ALL = [
   {
     h: "It plans first.",
     s: "A live checklist, sign-off before it touches anything — not commentary after the fact.",
@@ -55,6 +55,13 @@ const BEATS = [
     s: "The decision to reach a database, an MCP tool, or run a command lives only in Kryex Server — never in the agent's own process.",
   },
 ];
+
+/* Individual edition: the same first three beats; the fourth is about
+   what a developer controls on their own machine, not the server. */
+const INDIVIDUAL_LAST = {
+  h: "It asks before anything risky.",
+  s: "Five permission modes decide when it stops to ask — from planning only to fully on its own. Destructive commands wait for your yes.",
+};
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -80,7 +87,8 @@ function useNarrowViewport(breakpoint = 720) {
   return narrow;
 }
 
-export default function CapabilityReveal() {
+export default function CapabilityReveal({ edition = "enterprise" }: { edition?: "individual" | "enterprise" }) {
+  const BEATS = edition === "individual" ? [...BEATS_ALL.slice(0, 3), INDIVIDUAL_LAST] : BEATS_ALL;
   const reducedMotion = useReducedMotion();
   const narrow = useNarrowViewport();
   const staticMode = reducedMotion || narrow;
