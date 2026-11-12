@@ -74,13 +74,15 @@
     } else if (m.type === 'kx-full') {
       // document.open keeps this window's globals, so let the kit load
       // fresh for the new document instead of skipping itself.
-      try { delete window.kx; } catch (_) { window.kx = undefined; }
-      document.open();
-      document.write(fullDocument(m.html, m.theme));
-      document.close();
+      cancelAnimationFrame(pending);       // a live-preview paint still queued would overwrite the page
+      setTheme(m.theme);
+      root.innerHTML = partialBody(m.html);
+      try { window.kx && window.kx.render(); } catch (_) {}
+      follow = false;
       window.scrollTo(0, 0);
+      requestAnimationFrame(() => window.scrollTo(0, 0));
     }
   });
 
-  window.parent.postMessage({ type: 'kx-ready' }, '*');
+  window.parent.postMessage({ type: 'kx-ready', gen: new URLSearchParams(location.search).get('t') || '' }, '*');
 })();

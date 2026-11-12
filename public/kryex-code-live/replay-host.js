@@ -45,7 +45,9 @@
   let demo = null;
   const ready = fetch('demo.json', { cache: 'force-cache' }).then((r) => r.json()).then((d) => { demo = d; });
   const loadedAt = Date.now() / 1000;
-  let liveConv = null;
+  const toLive = new Map();   // recorded conversation id -> this page's id (set when a recorded chat replays)
+  const toRec = new Map();    // and back, for looking answers up by the recorded id
+  let lastLiveConv = '';
   let clock = 0;            // position in the recording that requests are answered from
   let chatIndex = 0;
   let activeChat = null;    // { started, startClock }
@@ -66,11 +68,12 @@
     }
     return value;
   }
-  const swapConv = (s) => (liveConv ? s.split(demo.conv).join(liveConv) : s);
+  const swapConv = (s) => { for (const [rec, live] of toLive) s = s.split(rec).join(live); return s; };
 
+  // Same as build_site_demo.py _key(): path + the body's keys sorted, with the RECORDED conversation id.
   function keyOf(path, body) {
     const b = body && typeof body === 'object' ? { ...body } : {};
-    delete b.conv_id;
+    if (typeof b.conv_id === 'string' && toRec.has(b.conv_id)) b.conv_id = toRec.get(b.conv_id);
     return path + '|' + JSON.stringify(Object.keys(b).sort().reduce((o, k) => { o[k] = b[k]; return o; }, {}));
   }
   function currentClock() {
@@ -121,6 +124,17 @@
         return;
       }
       const f = chat.frames[i++];
+      // Director: an artifact gets the dock to itself (the terminal has done its job by then).
+      if (f.text.includes('"type": "artifact_start"')) {
+        try { if (window.__kryexPaneVisible?.('terminal')) window.__kryexTogglePane('terminal'); } catch (_) {}
+        // ...and room: the dock widened to about half the window, like dragging its edge
+        setTimeout(() => {
+          const dock = document.getElementById('dock');
+          if (!dock) return;
+          const w = Math.round(Math.min(window.innerWidth * 0.5, 720));
+          if (dock.offsetWidth < w) { dock.style.setProperty('--dock-w', w + 'px'); dock.style.width = w + 'px'; }
+        }, 200);
+      }
       emit({ id, type: 'chunk', data_b64: b64(retimeChunk(f.text)) });
       const gap = i < chat.frames.length ? chat.frames[i].dt - f.dt : 0;
       setTimeout(next, Math.min(Math.max(gap, 0), 2.5) * 1000 / speed);
@@ -130,7 +144,7 @@
 
   function fallbackChat(id) {
     // A prompt beyond the recorded ones: say so plainly, in the app's own reply format.
-    const conv = liveConv || demo.conv;
+    const conv = lastLiveConv || 'demo';
     const sid = 'demo-session';
     const ev = (o) => `data: ${JSON.stringify({ ...o, conv_id: conv, session_id: sid, trigger: 'user' })}\n\n`;
     emit({ id, type: 'stream_start', status: 200 });
@@ -148,12 +162,20 @@
     if (msg.command !== 'rpc') return;
     const { id, method, path, body } = msg;
     trace.push({ at: Math.round(performance.now()), path });
-    if (body && typeof body === 'object' && typeof body.conv_id === 'string' && body.conv_id && !liveConv) liveConv = body.conv_id;
     ready.then(() => {
       if (path === '/code/chat') {
-        if (body?.conv_id) liveConv = body.conv_id;
         const chat = demo.chats[chatIndex++];
+        if (chat && body?.conv_id) {
+          toLive.set(chat.conv, body.conv_id);
+          toRec.set(body.conv_id, chat.conv);
+          lastLiveConv = body.conv_id;
+        }
         if (chat) streamChat(id, chat); else fallbackChat(id);
+        return;
+      }
+      if (path === '/code/artifact/read') {       // by artifact id, whichever session made it
+        const art = demo.artifacts.find((a) => a.body.id === body?.artifact_id);
+        setTimeout(() => (art ? respond(id, 200, art.body) : respond(id, 404, { error: 'not found' })), 40);
         return;
       }
       const hit = recorded(path, body);
@@ -231,7 +253,16 @@
   }
   window.__kryexDemo = {
     trace,
-    play: () => ready.then(() => { if (chatIndex < demo.chats.length) typeAndSend(demo.chats[chatIndex].task); }),
+    play: () => ready.then(() => {
+      const chat = demo.chats[chatIndex];
+      if (!chat || chatIndex >= (Number(params.get('scenes')) || Infinity)) return;   // ?scenes=1 stops after the first
+      if (chat.newSession) {                       // like the person did: New session, then type
+        document.getElementById('new-session-btn')?.click();
+        setTimeout(() => typeAndSend(chat.task), 1400 / speed);
+      } else {
+        typeAndSend(chat.task);
+      }
+    }),
     theme: (t) => window.__kryexSetTheme?.(t === 'light' ? 'light' : 'dark'),
   };
   window.addEventListener('message', (e) => {

@@ -47,21 +47,17 @@
 
   // ── Frame: one iframe, reloaded per finished version ──────────────────
   let frameReady = false;
+  let shellGen = '';            // id of the newest shell load
   let frameQueue = null;          // message to post once the shell says ready
   let frameMode = '';             // 'live' | 'full'
   function loadShell(mode) {
     frameReady = false;
-    frame.dataset.loading = '1';
     frameMode = mode;
     frame.hidden = false;
     empty.hidden = true;
-    frame.src = SHELL + '?t=' + Date.now();
+    shellGen = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    frame.src = SHELL + '?t=' + shellGen;
   }
-  frame.addEventListener('load', () => {
-    frame.dataset.loading = '';
-    frameReady = true;
-    if (frameQueue) { frame.contentWindow.postMessage(frameQueue, '*'); frameQueue = null; }
-  });
   function post(msg) {
     if (frameReady) frame.contentWindow?.postMessage(msg, '*');
     else frameQueue = msg;
@@ -69,7 +65,7 @@
   window.addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'kx-ready') {
-      if (frame.dataset.loading === '1') return;
+      if (e.data.gen !== shellGen) return;   // a shell that was already replaced
       frameReady = true;
       if (frameQueue) { frame.contentWindow.postMessage(frameQueue, '*'); frameQueue = null; }
     } else if (e.data.type === 'kx-ask') {
@@ -89,8 +85,16 @@
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   function showHtml(html) {
+    const msg = { type: 'kx-full', html, theme: theme() };
+    if (frameReady) {                 // already loaded: render in place
+      frame.hidden = false;
+      empty.hidden = true;
+      frameMode = 'full';
+      post(msg);
+      return;
+    }
     loadShell('full');
-    frameQueue = { type: 'kx-full', html, theme: theme() };
+    frameQueue = msg;
   }
 
   // ── Partial JSON → the page so far ────────────────────────────────────
