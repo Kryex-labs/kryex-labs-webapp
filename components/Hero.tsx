@@ -157,8 +157,8 @@ export default function Hero() {
           </div>
           <p className="stage-caption">
             <I.Shield className="ico" />
-            A real session: Kryex Code finds a one-cent rounding bug, fixes it and runs the tests,
-            then hands the review to a sub-agent and writes a page you can share.
+            A real session: Kryex Code sketches a landing page, builds it and serves it, then turns a
+            CSV of invoices into a live revenue dashboard. Open the earlier sessions in the sidebar too.
           </p>
         </div>
       </div>
