@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as I from "./Icons";
+import AdminScreen from "./AdminScreen";
 
 /* ═══════════════════════════════════════════════════════════════════════
    The real Kryex Code app, on the page.
@@ -14,30 +14,36 @@ import * as I from "./Icons";
    calls, the terminal, the diff and Changes pane, the reviewer sub-agent,
    the artifact, effort and permission controls, light and dark.
 
-   The app is laid out at desktop size (1366×768) and scaled to fit both the
-   column's width and the visible height under the nav, so the whole window is
-   on screen at 100% zoom; it starts loading a screen or so before it scrolls into view, and follows
-   the site's theme (the footer switch). Below ~720px it would be too small to
-   read, so phones get a link that opens it full screen instead.
+   Desktop and tablet: the app is laid out at desktop size (1366×768) and
+   scaled to fit the column's width and the visible height under the nav, so
+   the whole window is on screen at 100% zoom. Phones (under 720px): the same
+   app in its compact layout (replay-host ?compact=1) at about phone width,
+   scaled to the screen, so it stays readable. It starts loading a screen or
+   so before it scrolls into view, and follows the site's theme.
 
-   demo="enterprise" plays the Enterprise recording instead: Maya's session,
+   demo="enterprise" plays the Enterprise recording instead — Maya's session,
    where her organization's policy refuses a production write until her admin
-   grants it and approves the held call. ═════════════════════════════════ */
+   grants it and approves the held call — with Sam's own screen (Kryex Admin,
+   AdminScreen) beside it, or below it on smaller screens. The admin never
+   appears inside Maya's window. ══════════════════════════════════════════ */
 
 const W = 1366;
 const H = 768;
+const PHONE_W = 460;          // the compact layout's width (a large phone)
 const SRC = "/kryex-code-live/index.html";
-const CHROME = 64 + 28;      // the site nav, and a little room under it
+const CHROME = 64 + 28;       // the site nav, and a little room under it
+const SIDE = 300 + 16;        // Sam's screen beside the app, and the gap
 
 const siteTheme = (): "dark" | "light" =>
   (typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light") ? "light" : "dark";
 
+type Box = { compact: boolean; side: boolean; w: number; h: number; scale: number };
+
 export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
-  const which = demo === "enterprise" ? "&demo=enterprise" : "";
+  const ent = demo === "enterprise";
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [scale, setScale] = useState(0);
-  const [narrow, setNarrow] = useState(false);
+  const [box, setBox] = useState<Box | null>(null);
   const [visible, setVisible] = useState(false);
   const [startTheme, setStartTheme] = useState<"dark" | "light">("dark");
 
@@ -45,8 +51,17 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const fit = () => {
-      setNarrow(wrap.clientWidth < 720);
-      setScale(Math.min(wrap.clientWidth / W, Math.max(window.innerHeight - CHROME, 320) / H));
+      const cw = wrap.clientWidth;
+      const vh = window.innerHeight;
+      if (cw < 720) {
+        const scale = cw / PHONE_W;
+        const h = Math.round(Math.min(Math.max((vh - CHROME) / scale, 640), 1000));
+        setBox({ compact: true, side: false, w: PHONE_W, h, scale });
+        return;
+      }
+      const side = ent && cw >= 1100;
+      const room = side ? cw - SIDE : cw;
+      setBox({ compact: false, side, w: W, h: H, scale: Math.min(room / W, Math.max(vh - CHROME, 320) / H) });
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -55,7 +70,7 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { rootMargin: "1200px 0px" });
     io.observe(wrap);
     return () => { ro.disconnect(); io.disconnect(); window.removeEventListener("resize", fit); };
-  }, []);
+  }, [ent]);
 
   /* Start in the site's theme and follow the footer switch. */
   useEffect(() => {
@@ -66,28 +81,28 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
     return () => mo.disconnect();
   }, []);
 
+  const params = `autoplay=1${ent ? "&demo=enterprise" : ""}${box?.compact ? "&compact=1" : ""}&theme=${startTheme}`;
+  const shown = box ? { width: box.w * box.scale, height: box.h * box.scale } : undefined;
+
   return (
-    <div className="kcl" ref={wrapRef}>
-      {narrow ? (
-        <a className="kcl-open" href={`${SRC}?autoplay=1${which}`} target="_blank" rel="noopener">
-          <I.Play className="ico" />
-          <span>
-            <strong>Watch Kryex Code work</strong>
-            <em>Opens the real app replaying a session — best on a larger screen.</em>
-          </span>
-        </a>
-      ) : (
-        <div className="kcl-screen" style={{ width: scale ? W * scale : undefined, height: scale ? H * scale : undefined }}>
-          {visible && scale > 0 && (
-            <iframe
-              ref={frameRef}
-              src={`${SRC}?autoplay=1${which}&theme=${startTheme}`}
-              title={demo === "enterprise" ? "Kryex Code refusing a production write, replaying a recorded session" : "Kryex Code, replaying a recorded session"}
-              width={W}
-              height={H}
-              style={{ transform: `scale(${scale})` }}
-            />
-          )}
+    <div className={`kcl ${ent ? "kcl-ent" : ""} ${box?.side ? "kcl-side" : ""}`} ref={wrapRef}>
+      <div className="kcl-screen" style={shown}>
+        {visible && box && (
+          <iframe
+            key={box.compact ? "compact" : "desktop"}
+            ref={frameRef}
+            src={`${SRC}?${params}`}
+            title={ent ? "Kryex Code refusing a production write, replaying a recorded session" : "Kryex Code, replaying a recorded session"}
+            width={box.w}
+            height={box.h}
+            style={{ transform: `scale(${box.scale})`, pointerEvents: box.compact ? "none" : undefined }}
+            /* Phones: watch-only, so a swipe over the (nearly screen-tall) app scrolls the page, never traps it. */
+          />
+        )}
+      </div>
+      {ent && (
+        <div className="kcl-admin" style={box?.side && shown ? { height: shown.height } : undefined}>
+          <AdminScreen key={box?.compact ? "compact" : "desktop"} />
         </div>
       )}
     </div>

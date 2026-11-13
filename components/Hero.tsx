@@ -58,7 +58,6 @@ if (typeof window !== "undefined") {
 export default function Hero() {
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
-  const eyebrowRef = useRef<HTMLAnchorElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
   const line2Ref = useRef<HTMLSpanElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
@@ -72,10 +71,9 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
-        .set([eyebrowRef.current, subRef.current, ctaRef.current, noteRef.current], { opacity: 0, y: 14 })
+        .set([subRef.current, ctaRef.current, noteRef.current], { opacity: 0, y: 14 })
         .set([line1Ref.current, line2Ref.current], { yPercent: 110 })
         .set(stageRef.current, { opacity: 0, y: 26, scale: 1.035 })
-        .to(eyebrowRef.current, { opacity: 1, y: 0, duration: 0.5 }, 0.05)
         .to(line1Ref.current, { yPercent: 0, duration: 0.9, ease: "power4.out" }, 0.16)
         .to(line2Ref.current, { yPercent: 0, duration: 0.9, ease: "power4.out" }, 0.28)
         .to(subRef.current, { opacity: 1, y: 0, duration: 0.6 }, 0.58)
@@ -107,12 +105,6 @@ export default function Hero() {
       <HeroBackground />
       <div className="wrap">
         <div className="hero-head">
-          <Link className="eyebrow hero-news" href="/docs/en/getting-started" ref={eyebrowRef}>
-            <span className="hero-news-tag">New</span>
-            Plan Mode, subagents &amp; memory — now in Kryex Code
-            <I.ChevronRight className="ico hero-news-chev" />
-          </Link>
-
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>

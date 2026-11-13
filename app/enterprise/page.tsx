@@ -106,8 +106,8 @@ export default function EnterprisePage() {
             </p>
             <KryexCodeLive demo="enterprise" />
             <p className="stage-caption ent-demo-cap">
-              The real Kryex Code app replaying a recorded session. The cards at the top right show what
-              Maya&apos;s admin does in Kryex Admin.
+              Maya&apos;s Kryex Code is the real app replaying a recorded session. Sam&apos;s Kryex Admin
+              is a separate screen: every grant and approval happens there, on the admin&apos;s own machine.
             </p>
           </div>
         </section>
