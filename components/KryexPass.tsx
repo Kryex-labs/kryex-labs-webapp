@@ -59,33 +59,58 @@ function usePrefersReducedMotion() {
    they'd use most -- demand per provider before Kryex Pass has a price. */
 const WAIT_MODELS = ["Claude", "GPT", "Gemini", "Kimi", "DeepSeek", "GLM", "Qwen", "Mistral", "Llama", "Other"];
 
+type WaitErr = { message: string; retry: boolean };
+const EMAIL_OK = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;   // same check as the server
+
 function Waitlist() {
   const [email, setEmail] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
-  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [error, setError] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [already, setAlready] = useState(false);
+  const [err, setErr] = useState<WaitErr | null>(null);
   const [honey, setHoney] = useState("");
   const [loadedAt] = useState(() => Date.now());
 
   const toggle = (m: string) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]));
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  /* The server answers at once (the emails go out after the reply), so this is
+     normally well under a second; past 10 s it's treated as a network problem
+     the visitor can retry. */
+  async function send() {
     if (state === "sending") return;
+    const value = email.trim();
+    if (!EMAIL_OK.test(value)) {
+      setErr({ message: "That doesn't look like an email address. Check it and try again.", retry: false });
+      return;
+    }
+    setErr(null);
     setState("sending");
-    setError("");
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 10_000);
     try {
       const r = await fetch("/api/pass-waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, models: picked, website: honey, loadedAt }),
+        body: JSON.stringify({ email: value, models: picked, website: honey, loadedAt }),
+        signal: ctl.signal,
       });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) setState("done");
-      else { setState("error"); setError(j.error || "Something went wrong. Please try again."); }
+      if (r.ok && j.ok) { setAlready(!!j.already); setState("done"); return; }
+      setState("idle");
+      if (r.status === 429) {
+        const wait = Number(r.headers.get("retry-after")) || 0;
+        const mins = wait ? Math.max(1, Math.ceil(wait / 60)) : 0;
+        setErr({ message: `Too many tries from this connection. Please try again${mins ? ` in ${mins} minute${mins > 1 ? "s" : ""}` : " in a few minutes"}.`, retry: false });
+      } else if (r.status === 400) {
+        setErr({ message: typeof j.error === "string" ? j.error : "Please check your email address.", retry: false });
+      } else {
+        setErr({ message: typeof j.error === "string" ? j.error : "Something went wrong on our side.", retry: true });
+      }
     } catch {
-      setState("error");
-      setError("Couldn't reach the server. Please try again.");
+      setState("idle");
+      setErr({ message: ctl.signal.aborted ? "That took too long. Your connection may be slow." : "Couldn't reach Kryex. Check your connection.", retry: true });
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -94,15 +119,15 @@ function Waitlist() {
       <div className="kp-wl-done" role="status">
         <span className="kp-wl-check" aria-hidden="true">✓</span>
         <div>
-          <strong>You&apos;re on the list.</strong>
-          <span>We&apos;ll email {email} when Kryex Pass opens.</span>
+          <strong>{already ? "You're already on the list." : "You're on the list."}</strong>
+          <span>We&apos;ll email {email.trim()} when Kryex Pass opens.</span>
         </div>
       </div>
     );
   }
 
   return (
-    <form className="kp-wl" onSubmit={submit} noValidate={false}>
+    <form className="kp-wl" onSubmit={(e) => { e.preventDefault(); send(); }} noValidate>
       <div className="kp-wl-row">
         <label className="kp-sr" htmlFor="kp-wl-email">Email</label>
         <input
@@ -112,15 +137,26 @@ function Waitlist() {
           autoComplete="email"
           placeholder="you@company.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); if (err && !err.retry) setErr(null); }}
           maxLength={254}
+          aria-invalid={!!err && !err.retry}
         />
         <button className="btn btn-primary" type="submit" disabled={state === "sending"}>
-          {state === "sending" ? "Joining…" : "Join the waitlist"}
+          {state === "sending" ? <><span className="kp-spin" aria-hidden="true" />Joining…</> : "Join the waitlist"}
         </button>
       </div>
       {/* Honeypot: hidden from people, filled in by simple bots. */}
       <input className="kp-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={(e) => setHoney(e.target.value)} />
+      {err && (
+        <div className="kp-wl-pop" role="alertdialog" aria-live="assertive" aria-label="Couldn't join the waitlist">
+          <span className="kp-wl-pop-ico" aria-hidden="true">!</span>
+          <p>{err.message}</p>
+          <div className="kp-wl-pop-act">
+            {err.retry && <button type="button" className="kp-wl-retry" onClick={send} disabled={state === "sending"}>Try again</button>}
+            <button type="button" className="kp-wl-x" aria-label="Dismiss" onClick={() => setErr(null)}>×</button>
+          </div>
+        </div>
+      )}
       <fieldset className="kp-wl-models">
         <legend>Which models would you use most? <span>Optional</span></legend>
         <div>
@@ -131,7 +167,6 @@ function Waitlist() {
           ))}
         </div>
       </fieldset>
-      {state === "error" && <p className="kp-wl-err" role="alert">{error}</p>}
     </form>
   );
 }

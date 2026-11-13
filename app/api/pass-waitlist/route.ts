@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
 import { logError } from "@/lib/safe-log";
 import { MAIL_ADDRESS, MAIL_FROM, escapeHtml, isMailConfigured, makeTransporter } from "@/lib/mailer";
@@ -41,6 +41,20 @@ function shouldConfirm(email: string): boolean {
   if (last && now - last < CONFIRM_ONCE_MS) return false;
   confirmedAt.set(email.toLowerCase(), now);
   return true;
+}
+
+/* The same address within a day: accepted once (per warm server instance; the edge guard's shared
+   counters cap the rest). */
+const SEEN_MS = 24 * 60 * 60_000;
+const seenAt = new Map<string, number>();
+function seenRecently(email: string): boolean {
+  const key = email.toLowerCase();
+  const now = Date.now();
+  if (seenAt.size > 10000) seenAt.clear();
+  const last = seenAt.get(key);
+  if (last && now - last < SEEN_MS) return true;
+  seenAt.set(key, now);
+  return false;
 }
 
 function notificationHTML(email: string, models: string[], where: string): string {
@@ -94,7 +108,7 @@ function confirmationHTML(): string {
 export async function POST(req: NextRequest) {
   try {
     const limited = checkRateLimit("pass-waitlist", req, RATE_POLICY);
-    if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { error: "Too many tries. Please wait a few minutes." });
+    if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { error: "Too many tries from this connection. Please wait a few minutes and try again." });
 
     const parsed = await readJsonBody(req, MAX_BODY_BYTES);
     if (!parsed.ok) return NextResponse.json({ error: "Malformed request." }, { status: parsed.status });
@@ -117,31 +131,41 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "The waitlist isn't available right now. Please try again later." }, { status: 503 });
     }
 
+    // One signup per address a day: a repeat gets the same friendly answer and sends nothing (no inbox
+    // flooding with one address, no confirmation spam to someone else's).
+    if (seenRecently(email)) return NextResponse.json({ ok: true, already: true });
+
     const safeEmail = escapeHtml(email);
     const city = req.headers.get("x-vercel-ip-city");
     const country = req.headers.get("x-vercel-ip-country");
     const where = escapeHtml([city ? decodeURIComponent(city) : "", country || ""].filter(Boolean).join(", ")).slice(0, 120);
+    const confirm = shouldConfirm(email);
 
-    const transporter = makeTransporter();
-    await transporter.sendMail({
-      from: MAIL_FROM,
-      to: MAIL_ADDRESS,
-      replyTo: email,
-      subject: `New Kryex Pass waitlist signup: ${email}`,
-      html: notificationHTML(safeEmail, models, where),
-    });
-    if (shouldConfirm(email)) {
-      try {
-        await transporter.sendMail({
-          from: MAIL_FROM,
-          to: email,
+    // SMTP takes seconds; the visitor shouldn't wait for it. Answer now, send right after the response
+    // (Next's after(): the function stays alive until this finishes), retrying a failed send once.
+    after(async () => {
+      const transporter = makeTransporter();
+      const send = async (opts: Parameters<typeof transporter.sendMail>[0], what: string) => {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try { await transporter.sendMail(opts); return; } catch (e) {
+            if (attempt === 2) logError(`pass-waitlist: ${what} failed twice`, e);
+            else await new Promise((r) => setTimeout(r, 1500));
+          }
+        }
+      };
+      await send({
+        from: MAIL_FROM, to: MAIL_ADDRESS, replyTo: email,
+        subject: `New Kryex Pass waitlist signup: ${email}`,
+        html: notificationHTML(safeEmail, models, where),
+      }, "notification");
+      if (confirm) {
+        await send({
+          from: MAIL_FROM, to: email,
           subject: "You're on the Kryex Pass waitlist",
           html: confirmationHTML(),
-        });
-      } catch (e) {
-        logError("pass-waitlist: confirmation failed", e);   // the signup itself already reached us
+        }, "confirmation");
       }
-    }
+    });
     return NextResponse.json({ ok: true });
   } catch (e) {
     logError("pass-waitlist", e);
