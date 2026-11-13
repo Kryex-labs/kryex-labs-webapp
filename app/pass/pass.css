@@ -1,0 +1,182 @@
+/* Kryex Pass preview (components/KryexPass.tsx). Flat, typographic, hairlines;
+   no glows, no gradient text (house rules). Uses the site's tokens so it
+   follows the light / dark switch. */
+
+.kp-muted { color: var(--text-3); }
+.kp-label {
+  font: 500 10.5px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
+}
+
+/* 1 ─ hero */
+.kp-hero { padding: 132px 0 40px; }
+.kp-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.kp-eyebrow em {
+  font-style: normal; padding: 4px 8px; border-radius: 999px;
+  color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.kp-hero h1 { margin: 22px 0 0; font-size: clamp(48px, 7.4vw, 104px); line-height: 0.98; letter-spacing: -0.045em; }
+.kp-sub { max-width: 560px; margin: 26px 0 0; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+
+/* 2 ─ the object */
+.kp-stage { padding: 56px 0 112px; }
+.kp-stage-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+
+.kp-card {
+  position: relative; aspect-ratio: 1.586; /* a real card */
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(20px, 3vw, 32px); border-radius: 22px;
+  color: #f2f2f0; background: #141414;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 80px -40px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+/* a fine engraved line pattern, like the face of a card -- texture, not glow */
+.kp-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 9px);
+}
+.kp-card > * { position: relative; }
+.kp-card .kp-label { color: rgba(242, 242, 240, 0.5); }
+.kp-card-top { display: flex; align-items: center; justify-content: space-between; }
+.kp-card-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+.kp-mark {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  font: 700 13px/1 Inter, system-ui, sans-serif; color: #141414; background: #f2f2f0;
+}
+.kp-card-id { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.12em; color: rgba(242, 242, 240, 0.5); }
+.kp-card-now { display: flex; flex-direction: column; gap: 6px; }
+.kp-model {
+  font-size: clamp(26px, 3.4vw, 40px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05;
+  animation: kp-swap 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.kp-maker { font-size: 13px; color: rgba(242, 242, 240, 0.55); animation: kp-swap 0.42s 0.05s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes kp-swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.kp-card-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.kp-balance { display: flex; flex-direction: column; gap: 8px; flex: 1; max-width: 220px; }
+.kp-bar { display: block; height: 4px; border-radius: 999px; background: rgba(242, 242, 240, 0.12); overflow: hidden; }
+.kp-bar span { display: block; height: 100%; background: #f2f2f0; transform-origin: left; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.kp-holder { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(242, 242, 240, 0.7); }
+.kp-caption { margin: 18px 0 0; font-size: 14px; color: var(--text-3); }
+
+.kp-side { display: flex; flex-direction: column; gap: 28px; }
+.kp-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-picker button {
+  height: 34px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 450 13.5px/1 Inter, system-ui, sans-serif; color: var(--text-2);
+  background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.kp-picker button:hover { color: var(--text-1); }
+.kp-picker button.on { color: var(--page); background: var(--text-1); box-shadow: none; }
+.kp-picker button:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }
+
+.kp-ledger { border-top: 1px solid var(--line-strong); }
+.kp-ledger-head, .kp-ledger li {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: baseline;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.kp-ledger-head span { font: 500 10.5px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.kp-ledger-head span:last-child { grid-column: 3; }
+.kp-ledger ol { list-style: none; margin: 0; padding: 0; }
+.kp-ledger li { animation: kp-swap 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.kp-task { font-size: 15px; color: var(--text-1); }
+.kp-on { font-size: 13px; color: var(--text-3); }
+.kp-paid { font: 500 11.5px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--text-2); }
+.kp-ledger-foot { padding-top: 12px; font: 500 12px/1.4 "JetBrains Mono", ui-monospace, monospace; color: var(--text-3); }
+
+/* 3 ─ the contrast */
+.kp-vs { padding: 112px 0; border-top: 1px solid var(--line); }
+.kp-vs h2, .kp-close h2 { max-width: 880px; margin: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.12; letter-spacing: -0.03em; }
+.kp-vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+.kp-vs-col { padding: 24px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.kp-vs-one { box-shadow: inset 0 0 0 1px var(--text-1); }
+.kp-vs-label { font: 500 10.5px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.kp-vs-col ul { list-style: none; margin: 16px 0 0; padding: 0; }
+.kp-vs-col li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text-1); }
+.kp-vs-col code { font: 500 12.5px/1.4 "JetBrains Mono", ui-monospace, monospace; color: var(--text-3); }
+.kp-vs-col code.kp-signed { color: var(--text-1); }
+.kp-vs-sum { margin-top: 16px; font: 500 13px/1.4 "JetBrains Mono", ui-monospace, monospace; color: var(--text-2); }
+.kp-vs-one .kp-vs-sum { color: var(--text-1); }
+
+/* 4 ─ three facts */
+.kp-facts { padding: 0 0 112px; }
+.kp-facts-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-strong); }
+.kp-facts-grid > div { padding: 28px 28px 0 0; }
+.kp-facts-grid > div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+.kp-num { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--text-3); }
+.kp-facts h3 { margin: 18px 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+.kp-facts p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+
+/* 5 ─ close */
+.kp-close { padding: 96px 0 128px; border-top: 1px solid var(--line); }
+.kp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+
+/* light theme: the card stays a dark object on a light page, like a real card */
+:root[data-theme="light"] .kp-card { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 40px 70px -40px rgba(0, 0, 0, 0.45); }
+
+@media (max-width: 900px) {
+  .kp-hero { padding-top: 104px; }
+  .kp-stage-grid { grid-template-columns: 1fr; gap: 36px; }
+  .kp-vs-grid, .kp-facts-grid { grid-template-columns: 1fr; }
+  .kp-facts-grid > div, .kp-facts-grid > div + div { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .kp-card { border-radius: 16px; }
+  .kp-ledger-head, .kp-ledger li { grid-template-columns: 1fr auto; }
+  .kp-paid, .kp-ledger-head span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-model, .kp-maker, .kp-ledger li { animation: none; }
+  .kp-bar span { transition: none; }
+}
+
+/* polish: the With column lists what the one pass unlocks */
+.kp-vs-col { display: flex; flex-direction: column; }
+.kp-unlocks { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; flex: 1; }
+.kp-unlocks-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-unlocks-list span { padding: 5px 10px; border-radius: 999px; font-size: 13px; color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.kp-unlocks-list .kp-more { color: var(--text-3); box-shadow: none; padding-left: 4px; }
+.kp-close-sub { max-width: 560px; margin: 16px 0 0; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+
+/* waitlist (app/api/pass-waitlist) */
+.kp-hero .kp-cta { margin-top: 32px; }
+.kp-wl { max-width: 560px; margin-top: 32px; }
+.kp-wl-row { display: flex; gap: 10px; }
+.kp-wl-row input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  font: 400 15px/1 Inter, system-ui, sans-serif; color: var(--text-1);
+  background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.kp-wl-row input::placeholder { color: var(--text-4, var(--text-3)); }
+.kp-wl-row input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--text-1); }
+.kp-wl-row .btn { height: 44px; flex: none; }
+.kp-wl-row .btn:disabled { opacity: 0.6; cursor: default; }
+.kp-wl-models { margin: 18px 0 0; padding: 0; border: 0; }
+.kp-wl-models legend { padding: 0; margin-bottom: 10px; font-size: 13.5px; color: var(--text-2); }
+.kp-wl-models legend span { margin-left: 6px; color: var(--text-3); }
+.kp-wl-models div { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-wl-models button {
+  height: 30px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 450 13px/1 Inter, system-ui, sans-serif; color: var(--text-2);
+  background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.kp-wl-models button.on { color: var(--page); background: var(--text-1); box-shadow: none; }
+.kp-wl-models button:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }
+.kp-wl-err { margin: 14px 0 0; font-size: 14px; color: #ef4444; }
+.kp-wl-done {
+  display: flex; align-items: center; gap: 14px; max-width: 560px; margin-top: 32px; padding: 18px 20px;
+  border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.kp-wl-done div { display: flex; flex-direction: column; gap: 2px; }
+.kp-wl-done strong { font-weight: 500; color: var(--text-1); }
+.kp-wl-done span { font-size: 14px; color: var(--text-3); }
+.kp-wl-check { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 14px; color: var(--page); background: var(--text-1); }
+.kp-meanwhile { margin: 40px 0 0; font-size: 14px; color: var(--text-3); }
+.kp-meanwhile a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+.kp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 480px) { .kp-wl-row { flex-direction: column; } .kp-wl-row input { flex: none; width: 100%; box-sizing: border-box; } .kp-wl-row .btn { width: 100%; justify-content: center; } }

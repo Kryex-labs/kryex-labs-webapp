@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/security`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/pricing`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/download`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE_URL}/pass`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/legal/eula`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/demo`, changeFrequency: "monthly", priority: 0.8 },

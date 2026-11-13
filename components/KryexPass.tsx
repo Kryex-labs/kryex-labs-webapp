@@ -1,0 +1,310 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Kryex Pass — one pass, every model.
+
+   The idea in one object: the Pass stays exactly the same while the model
+   behind it changes. A small ledger under it shows the work — each task on a
+   different model, all drawn from one balance. Then the contrast that sells
+   it: five accounts, five keys, five bills, against one Pass.
+
+   House rules (memory: designed, not generated): flat surfaces, hairlines,
+   mono labels, two-tone headlines; no glows, no gradient text. No prices or
+   terms — none are set. Claude models carry versions; other families don't.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const RUNS = [
+  { model: "Claude Opus 5.5", maker: "Anthropic", task: "Plan the CSV export" },
+  { model: "GPT", maker: "OpenAI", task: "Review the change" },
+  { model: "Claude Sonnet 5.5", maker: "Anthropic", task: "Fix invoice rounding" },
+  { model: "Gemini", maker: "Google", task: "Read the 400-page spec" },
+  { model: "Qwen Coder", maker: "Alibaba", task: "Write the migrations" },
+  { model: "Claude Haiku 5.5", maker: "Anthropic", task: "Name the commits" },
+  { model: "Mistral", maker: "Mistral AI", task: "Translate the error messages" },
+];
+
+const WITHOUT = [
+  { who: "Anthropic", key: "sk-ant-api03-••••••••" },
+  { who: "OpenAI", key: "sk-proj-••••••••••" },
+  { who: "Google AI Studio", key: "AIzaSy••••••••••" },
+  { who: "Alibaba Cloud", key: "sk-••••••••••••" },
+  { who: "Mistral", key: "••••••••••••••••" },
+];
+
+function usePrefersReducedMotion() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setR(mq.matches);
+    const on = () => setR(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return r;
+}
+
+/* The waitlist (app/api/pass-waitlist): email, and optionally which models
+   they'd use most -- demand per provider before Kryex Pass has a price. */
+const WAIT_MODELS = ["Claude", "GPT", "Gemini", "Qwen Coder", "Mistral", "Other"];
+
+function Waitlist() {
+  const [email, setEmail] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  const [honey, setHoney] = useState("");
+  const [loadedAt] = useState(() => Date.now());
+
+  const toggle = (m: string) => setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (state === "sending") return;
+    setState("sending");
+    setError("");
+    try {
+      const r = await fetch("/api/pass-waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, models: picked, website: honey, loadedAt }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) setState("done");
+      else { setState("error"); setError(j.error || "Something went wrong. Please try again."); }
+    } catch {
+      setState("error");
+      setError("Couldn't reach the server. Please try again.");
+    }
+  }
+
+  if (state === "done") {
+    return (
+      <div className="kp-wl-done" role="status">
+        <span className="kp-wl-check" aria-hidden="true">✓</span>
+        <div>
+          <strong>You&apos;re on the list.</strong>
+          <span>We&apos;ll email {email} when Kryex Pass opens.</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form className="kp-wl" onSubmit={submit} noValidate={false}>
+      <div className="kp-wl-row">
+        <label className="kp-sr" htmlFor="kp-wl-email">Email</label>
+        <input
+          id="kp-wl-email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@company.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          maxLength={254}
+        />
+        <button className="btn btn-primary" type="submit" disabled={state === "sending"}>
+          {state === "sending" ? "Joining…" : "Join the waitlist"}
+        </button>
+      </div>
+      {/* Honeypot: hidden from people, filled in by simple bots. */}
+      <input className="kp-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={(e) => setHoney(e.target.value)} />
+      <fieldset className="kp-wl-models">
+        <legend>Which models would you use most? <span>Optional</span></legend>
+        <div>
+          {WAIT_MODELS.map((m) => (
+            <button key={m} type="button" aria-pressed={picked.includes(m)} className={picked.includes(m) ? "on" : ""} onClick={() => toggle(m)}>
+              {m}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {state === "error" && <p className="kp-wl-err" role="alert">{error}</p>}
+    </form>
+  );
+}
+
+export default function KryexPass() {
+  const reduced = usePrefersReducedMotion();
+  const [i, setI] = useState(0);            // the run on the Pass right now
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (reduced || paused) return;
+    const t = setInterval(() => setI((n) => (n + 1) % RUNS.length), 2600);
+    return () => clearInterval(t);
+  }, [reduced, paused]);
+
+  const run = RUNS[i];
+  const used = (i + 1) / (RUNS.length + 3);   // one balance, drawn down by every model
+  const ledger = RUNS.slice(0, i + 1).slice(-4).reverse();
+
+  return (
+    <>
+      {/* ── 1. The promise ───────────────────────────────────────────── */}
+      <section className="kp-hero">
+        <div className="wrap">
+          <span className="kp-eyebrow">Kryex Pass <em>Coming soon</em></span>
+          <h1>
+            One pass.
+            <br />
+            <span className="kp-muted">Every model.</span>
+          </h1>
+          <p className="kp-sub">
+            Pay Kryex once and use Claude, GPT, Gemini and more inside Kryex Code. No API keys,
+            no account with each provider, one bill.
+          </p>
+          <div className="kp-cta">
+            <a className="btn btn-primary" href="#waitlist">Join the waitlist</a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. The object ────────────────────────────────────────────── */}
+      <section className="kp-stage" aria-label="One Kryex Pass, used across models">
+        <div className="wrap kp-stage-grid">
+          <div className="kp-card-col" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+            <div className="kp-card">
+              <div className="kp-card-top">
+                <span className="kp-card-brand">
+                  <span className="kp-mark" aria-hidden="true">K</span>
+                  Kryex Pass
+                </span>
+                <span className="kp-card-id">•••• 2026</span>
+              </div>
+
+              <div className="kp-card-now">
+                <span className="kp-label">Now running</span>
+                <span className="kp-model" key={run.model}>{run.model}</span>
+                <span className="kp-maker" key={run.maker + i}>{run.maker} · no key on this machine</span>
+              </div>
+
+              <div className="kp-card-foot">
+                <div className="kp-balance">
+                  <span className="kp-label">Balance</span>
+                  <span className="kp-bar"><span style={{ transform: `scaleX(${1 - used})` }} /></span>
+                </div>
+                <span className="kp-holder">Alex Chen</span>
+              </div>
+            </div>
+            <p className="kp-caption">The card never changes. The model behind it does.</p>
+          </div>
+
+          <div className="kp-side">
+            <div className="kp-picker" role="tablist" aria-label="Models on the Pass">
+              {RUNS.map((r, n) => (
+                <button
+                  key={r.model}
+                  type="button"
+                  role="tab"
+                  aria-selected={n === i}
+                  className={n === i ? "on" : ""}
+                  onClick={() => { setI(n); setPaused(true); }}
+                >
+                  {r.model}
+                </button>
+              ))}
+            </div>
+
+            <div className="kp-ledger">
+              <div className="kp-ledger-head">
+                <span>Today, in Kryex Code</span>
+                <span>Paid with</span>
+              </div>
+              <ol>
+                {ledger.map((r) => (
+                  <li key={r.task}>
+                    <span className="kp-task">{r.task}</span>
+                    <span className="kp-on">{r.model}</span>
+                    <span className="kp-paid">Kryex Pass</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="kp-ledger-foot">{ledger.length > 1 ? `${new Set(ledger.map((r) => r.maker)).size} providers · 1 pass · 0 keys` : "1 pass · 0 keys"}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. The contrast ──────────────────────────────────────────── */}
+      <section className="kp-vs">
+        <div className="wrap">
+          <h2>
+            Today, every model is another account.{" "}
+            <span className="kp-muted">With Kryex Pass, it&apos;s one.</span>
+          </h2>
+          <div className="kp-vs-grid">
+            <div className="kp-vs-col">
+              <div className="kp-vs-label">Without a pass</div>
+              <ul>
+                {WITHOUT.map((w) => (
+                  <li key={w.who}>
+                    <span>{w.who}</span>
+                    <code>{w.key}</code>
+                  </li>
+                ))}
+              </ul>
+              <div className="kp-vs-sum">5 accounts · 5 keys · 5 bills</div>
+            </div>
+            <div className="kp-vs-col kp-vs-one">
+              <div className="kp-vs-label">With Kryex Pass</div>
+              <ul>
+                <li>
+                  <span>Kryex Pass</span>
+                  <code className="kp-signed">Signed in</code>
+                </li>
+              </ul>
+              <div className="kp-unlocks">
+                <span className="kp-label">Every model on it</span>
+                <div className="kp-unlocks-list">
+                  {RUNS.map((r) => <span key={r.model}>{r.model}</span>)}
+                  <span className="kp-more">and more</span>
+                </div>
+              </div>
+              <div className="kp-vs-sum">1 account · 0 keys · 1 bill</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. Three facts ───────────────────────────────────────────── */}
+      <section className="kp-facts">
+        <div className="wrap"><div className="kp-facts-grid">
+          <div>
+            <span className="kp-num">01</span>
+            <h3>No API keys.</h3>
+            <p>Sign in to Kryex Code and every model on the Pass is ready. Nothing to paste, nothing to rotate.</p>
+          </div>
+          <div>
+            <span className="kp-num">02</span>
+            <h3>Any model, any task.</h3>
+            <p>Plan with one, review with another, switch whenever you like. The Pass goes with you.</p>
+          </div>
+          <div>
+            <span className="kp-num">03</span>
+            <h3>One bill.</h3>
+            <p>One balance across every provider, instead of a separate account and invoice for each.</p>
+          </div>
+        </div></div>
+      </section>
+
+      {/* ── 5. Close ─────────────────────────────────────────────────── */}
+      <section className="kp-close" id="waitlist">
+        <div className="wrap">
+          <h2>Kryex Pass is coming. <span className="kp-muted">Be first in.</span></h2>
+          <p className="kp-close-sub">
+            Join the waitlist and we&apos;ll email you when it opens. Nothing else.
+          </p>
+          <Waitlist />
+          <p className="kp-meanwhile">
+            Until then, Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free in Kryex Code, no API key
+            needed. <Link href="/download">Download Kryex Code</Link>
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

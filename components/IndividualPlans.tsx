@@ -49,6 +49,9 @@ export default function IndividualPlans() {
               Pay Kryex once and get credits for whichever model you want to use — no separate keys
               or accounts with each provider.
             </p>
+            <Link className="ipl-link" href="/pass">
+              Join the waitlist <I.ArrowRight className="ico" />
+            </Link>
           </article>
         </div>
 
