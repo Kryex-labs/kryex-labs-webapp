@@ -5,8 +5,6 @@ import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
 import CapabilityReveal from "@/components/CapabilityReveal";
 import Capabilities from "@/components/Capabilities";
-import AgentAtWork from "@/components/AgentAtWork";
-import LaunchVideo from "@/components/LaunchVideo";
 import IndividualPlans from "@/components/IndividualPlans";
 import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
@@ -32,8 +30,6 @@ export default function Home() {
         title="A real coding agent, end to end."
         sub="It plans the work, edits your code, runs commands, drives a browser, hands pieces to subagents and remembers your project — on the model you choose."
       />
-      <AgentAtWork sub="Not mockups — real product chrome, run to the actual end. Whatever the task looks like, it plans, reads, writes and checks with you before anything risky." />
-      <LaunchVideo title="Introducing Kryex Code." muted="Watch it work." />
       <IndividualPlans />
       <ToolConnectors edition="individual" />
       <Footer />

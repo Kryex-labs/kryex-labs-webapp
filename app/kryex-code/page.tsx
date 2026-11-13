@@ -8,8 +8,6 @@ import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
 import KryexCodeLive from "@/components/KryexCodeLive";
 import Capabilities from "@/components/Capabilities";
-import AgentAtWork from "@/components/AgentAtWork";
-import LaunchVideo from "@/components/LaunchVideo";
 import { WorkspaceMap, ModePicker } from "@/components/product/ProductFigures";
 import * as I from "@/components/Icons";
 import * as BI from "@/components/BrandIcons";
@@ -92,8 +90,6 @@ export default function KryexCodePage() {
             </div>
           </div>
         </header>
-
-        <LaunchVideo id="video" />
 
         <section className="pd-sec" id="workspace">
           <div className="wrap">
@@ -195,8 +191,6 @@ export default function KryexCodePage() {
             </ul>
           </div>
         </section>
-
-        <AgentAtWork />
 
         <section className="pd-sec" id="platforms">
           <div className="wrap">
