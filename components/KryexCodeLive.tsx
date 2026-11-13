@@ -16,7 +16,7 @@ import * as I from "./Icons";
 
    The app is laid out at desktop size (1366×768) and scaled to fit both the
    column's width and the visible height under the nav, so the whole window is
-   on screen at 100% zoom; it loads only when it scrolls into view and follows
+   on screen at 100% zoom; it starts loading a screen or so before it scrolls into view, and follows
    the site's theme (the footer switch). Below ~720px it would be too small to
    read, so phones get a link that opens it full screen instead.
 
@@ -52,7 +52,7 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
     const ro = new ResizeObserver(fit);
     ro.observe(wrap);
     window.addEventListener("resize", fit);
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { rootMargin: "200px" });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { rootMargin: "1200px 0px" });
     io.observe(wrap);
     return () => { ro.disconnect(); io.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
@@ -86,7 +86,6 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
               width={W}
               height={H}
               style={{ transform: `scale(${scale})` }}
-              loading="lazy"
             />
           )}
         </div>
