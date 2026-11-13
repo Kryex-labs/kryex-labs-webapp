@@ -5,7 +5,9 @@ import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
 import CapabilityReveal from "@/components/CapabilityReveal";
 import Capabilities from "@/components/Capabilities";
+import { KryexPassHome } from "@/components/KryexPass";
 import IndividualPlans from "@/components/IndividualPlans";
+import "./pass/pass.css";
 import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 
@@ -30,6 +32,7 @@ export default function Home() {
         title="A real coding agent, end to end."
         sub="It plans the work, edits your code, runs commands, drives a browser, hands pieces to subagents and remembers your project — on the model you choose."
       />
+      <KryexPassHome />
       <IndividualPlans />
       <ToolConnectors edition="individual" />
       <Footer />

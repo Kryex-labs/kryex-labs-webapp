@@ -180,3 +180,10 @@
 .kp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .kp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 480px) { .kp-wl-row { flex-direction: column; } .kp-wl-row input { flex: none; width: 100%; box-sizing: border-box; } .kp-wl-row .btn { width: 100%; justify-content: center; } }
+
+/* home page section (KryexPassHome) */
+.kp-home { padding: 120px 0 0; border-top: 1px solid var(--line); }
+.kp-home h2 { margin: 22px 0 0; font-size: clamp(40px, 5.4vw, 72px); line-height: 1; letter-spacing: -0.04em; }
+.kp-home .kp-cta { margin-top: 28px; }
+.kp-home .kp-stage { padding-bottom: 24px; }
+@media (max-width: 900px) { .kp-home { padding-top: 88px; } .kp-home .kp-stage { padding-bottom: 16px; } }

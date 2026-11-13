@@ -127,7 +127,8 @@ function Waitlist() {
   );
 }
 
-export default function KryexPass() {
+/* The Pass and its ledger -- shared by /pass and the home page. */
+export function PassStage() {
   const reduced = usePrefersReducedMotion();
   const [i, setI] = useState(0);            // the run on the Pass right now
   const [paused, setPaused] = useState(false);
@@ -142,6 +143,75 @@ export default function KryexPass() {
   const used = (i + 1) / (RUNS.length + 3);   // one balance, drawn down by every model
   const ledger = RUNS.slice(0, i + 1).slice(-4).reverse();
 
+  return (
+    <section className="kp-stage" aria-label="One Kryex Pass, used across models">
+      <div className="wrap kp-stage-grid">
+        <div className="kp-card-col" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          <div className="kp-card">
+            <div className="kp-card-top">
+              <span className="kp-card-brand">
+                <span className="kp-mark" aria-hidden="true">K</span>
+                Kryex Pass
+              </span>
+              <span className="kp-card-id">•••• 2026</span>
+            </div>
+
+            <div className="kp-card-now">
+              <span className="kp-label">Now running</span>
+              <span className="kp-model" key={run.model}>{run.model}</span>
+              <span className="kp-maker" key={run.maker + i}>{run.maker} · no key on this machine</span>
+            </div>
+
+            <div className="kp-card-foot">
+              <div className="kp-balance">
+                <span className="kp-label">Balance</span>
+                <span className="kp-bar"><span style={{ transform: `scaleX(${1 - used})` }} /></span>
+              </div>
+              <span className="kp-holder">Alex Chen</span>
+            </div>
+          </div>
+          <p className="kp-caption">The card never changes. The model behind it does.</p>
+        </div>
+
+        <div className="kp-side">
+          <div className="kp-picker" role="tablist" aria-label="Models on the Pass">
+            {RUNS.map((r, n) => (
+              <button
+                key={r.model}
+                type="button"
+                role="tab"
+                aria-selected={n === i}
+                className={n === i ? "on" : ""}
+                onClick={() => { setI(n); setPaused(true); }}
+              >
+                {r.model}
+              </button>
+            ))}
+          </div>
+
+          <div className="kp-ledger">
+            <div className="kp-ledger-head">
+              <span>Today, in Kryex Code</span>
+              <span>Paid with</span>
+            </div>
+            <ol>
+              {ledger.map((r) => (
+                <li key={r.task}>
+                  <span className="kp-task">{r.task}</span>
+                  <span className="kp-on">{r.model}</span>
+                  <span className="kp-paid">Kryex Pass</span>
+                </li>
+              ))}
+            </ol>
+            <div className="kp-ledger-foot">{ledger.length > 1 ? `${new Set(ledger.map((r) => r.maker)).size} providers · 1 pass · 0 keys` : "1 pass · 0 keys"}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function KryexPass() {
   return (
     <>
       {/* ── 1. The promise ───────────────────────────────────────────── */}
@@ -163,71 +233,7 @@ export default function KryexPass() {
         </div>
       </section>
 
-      {/* ── 2. The object ────────────────────────────────────────────── */}
-      <section className="kp-stage" aria-label="One Kryex Pass, used across models">
-        <div className="wrap kp-stage-grid">
-          <div className="kp-card-col" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-            <div className="kp-card">
-              <div className="kp-card-top">
-                <span className="kp-card-brand">
-                  <span className="kp-mark" aria-hidden="true">K</span>
-                  Kryex Pass
-                </span>
-                <span className="kp-card-id">•••• 2026</span>
-              </div>
-
-              <div className="kp-card-now">
-                <span className="kp-label">Now running</span>
-                <span className="kp-model" key={run.model}>{run.model}</span>
-                <span className="kp-maker" key={run.maker + i}>{run.maker} · no key on this machine</span>
-              </div>
-
-              <div className="kp-card-foot">
-                <div className="kp-balance">
-                  <span className="kp-label">Balance</span>
-                  <span className="kp-bar"><span style={{ transform: `scaleX(${1 - used})` }} /></span>
-                </div>
-                <span className="kp-holder">Alex Chen</span>
-              </div>
-            </div>
-            <p className="kp-caption">The card never changes. The model behind it does.</p>
-          </div>
-
-          <div className="kp-side">
-            <div className="kp-picker" role="tablist" aria-label="Models on the Pass">
-              {RUNS.map((r, n) => (
-                <button
-                  key={r.model}
-                  type="button"
-                  role="tab"
-                  aria-selected={n === i}
-                  className={n === i ? "on" : ""}
-                  onClick={() => { setI(n); setPaused(true); }}
-                >
-                  {r.model}
-                </button>
-              ))}
-            </div>
-
-            <div className="kp-ledger">
-              <div className="kp-ledger-head">
-                <span>Today, in Kryex Code</span>
-                <span>Paid with</span>
-              </div>
-              <ol>
-                {ledger.map((r) => (
-                  <li key={r.task}>
-                    <span className="kp-task">{r.task}</span>
-                    <span className="kp-on">{r.model}</span>
-                    <span className="kp-paid">Kryex Pass</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="kp-ledger-foot">{ledger.length > 1 ? `${new Set(ledger.map((r) => r.maker)).size} providers · 1 pass · 0 keys` : "1 pass · 0 keys"}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PassStage />
 
       {/* ── 3. The contrast ──────────────────────────────────────────── */}
       <section className="kp-vs">
@@ -306,5 +312,29 @@ export default function KryexPass() {
         </div>
       </section>
     </>
+  );
+}
+
+/* Home page (Individual): the same Pass as /pass, introduced in a sentence,
+   with the way in to the waitlist. */
+export function KryexPassHome() {
+  return (
+    <section className="kp-home" id="kryex-pass" aria-labelledby="kp-home-title">
+      <div className="wrap">
+        <span className="kp-eyebrow">Kryex Pass <em>Coming soon</em></span>
+        <h2 id="kp-home-title">
+          One pass. <span className="kp-muted">Every model.</span>
+        </h2>
+        <p className="kp-sub">
+          Pay Kryex once and use Claude, GPT, Gemini and more inside Kryex Code. No API keys, no
+          account with each provider, one bill.
+        </p>
+        <div className="kp-cta">
+          <Link className="btn btn-primary" href="/pass#waitlist">Join the waitlist</Link>
+          <Link className="btn btn-outline" href="/pass">See Kryex Pass</Link>
+        </div>
+      </div>
+      <PassStage />
+    </section>
   );
 }
