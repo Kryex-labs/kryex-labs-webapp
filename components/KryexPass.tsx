@@ -17,19 +17,28 @@ import { useEffect, useState } from "react";
    ═══════════════════════════════════════════════════════════════════════ */
 
 const RUNS = [
+  // Best first: the card opens on the top models, then every major lab, Chinese labs included.
   { model: "Claude Opus 5.5", maker: "Anthropic", task: "Plan the CSV export" },
-  { model: "GPT", maker: "OpenAI", task: "Review the change" },
-  { model: "Claude Sonnet 5.5", maker: "Anthropic", task: "Fix invoice rounding" },
+  { model: "GPT-6 Astra", maker: "OpenAI", task: "Review the change" },
+  { model: "Claude Fable 5.2", maker: "Anthropic", task: "Design the landing page" },
   { model: "Gemini", maker: "Google", task: "Read the 400-page spec" },
+  { model: "Kimi K3.1 Pro", maker: "Moonshot AI", task: "Refactor the billing module" },
+  { model: "DeepSeek", maker: "DeepSeek", task: "Find the race condition" },
+  { model: "GLM", maker: "Zhipu AI", task: "Write the API docs" },
   { model: "Qwen Coder", maker: "Alibaba", task: "Write the migrations" },
-  { model: "Claude Haiku 5.5", maker: "Anthropic", task: "Name the commits" },
+  { model: "Claude Sonnet 5.5", maker: "Anthropic", task: "Fix invoice rounding" },
+  { model: "Llama", maker: "Meta", task: "Summarise the pull request" },
   { model: "Mistral", maker: "Mistral AI", task: "Translate the error messages" },
+  { model: "Claude Haiku 5.5", maker: "Anthropic", task: "Name the commits" },
 ];
 
 const WITHOUT = [
   { who: "Anthropic", key: "sk-ant-api03-••••••••" },
   { who: "OpenAI", key: "sk-proj-••••••••••" },
   { who: "Google AI Studio", key: "AIzaSy••••••••••" },
+  { who: "Moonshot AI", key: "sk-••••••••••••" },
+  { who: "DeepSeek", key: "sk-••••••••••••" },
+  { who: "Zhipu AI", key: "••••••••.••••••" },
   { who: "Alibaba Cloud", key: "sk-••••••••••••" },
   { who: "Mistral", key: "••••••••••••••••" },
 ];
@@ -48,7 +57,7 @@ function usePrefersReducedMotion() {
 
 /* The waitlist (app/api/pass-waitlist): email, and optionally which models
    they'd use most -- demand per provider before Kryex Pass has a price. */
-const WAIT_MODELS = ["Claude", "GPT", "Gemini", "Qwen Coder", "Mistral", "Other"];
+const WAIT_MODELS = ["Claude", "GPT", "Gemini", "Kimi", "DeepSeek", "GLM", "Qwen", "Mistral", "Llama", "Other"];
 
 function Waitlist() {
   const [email, setEmail] = useState("");
@@ -224,7 +233,7 @@ export default function KryexPass() {
             <span className="kp-muted">Every model.</span>
           </h1>
           <p className="kp-sub">
-            Pay Kryex once and use Claude, GPT, Gemini and more inside Kryex Code. No API keys,
+            Pay Kryex once and use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more inside Kryex Code. No API keys,
             no account with each provider, one bill.
           </p>
           <div className="kp-cta">
@@ -253,7 +262,7 @@ export default function KryexPass() {
                   </li>
                 ))}
               </ul>
-              <div className="kp-vs-sum">5 accounts · 5 keys · 5 bills</div>
+              <div className="kp-vs-sum">8 accounts · 8 keys · 8 bills</div>
             </div>
             <div className="kp-vs-col kp-vs-one">
               <div className="kp-vs-label">With Kryex Pass</div>
@@ -326,7 +335,7 @@ export function KryexPassHome() {
           One pass. <span className="kp-muted">Every model.</span>
         </h2>
         <p className="kp-sub">
-          Pay Kryex once and use Claude, GPT, Gemini and more inside Kryex Code. No API keys, no
+          Pay Kryex once and use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more inside Kryex Code. No API keys, no
           account with each provider, one bill.
         </p>
         <div className="kp-cta">

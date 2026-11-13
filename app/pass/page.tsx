@@ -11,7 +11,7 @@ import KryexPass from "@/components/KryexPass";
 export const metadata: Metadata = pageMeta({
   title: "Kryex Pass — One Pass, Every Model in Kryex Code | Kryex",
   description:
-    "Kryex Pass is coming: pay Kryex once and use Claude, GPT, Gemini and more inside Kryex Code. No API keys, no account with each provider, one bill. Join the waitlist.",
+    "Kryex Pass is coming: pay Kryex once and use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more inside Kryex Code. No API keys, no account with each provider, one bill. Join the waitlist.",
   path: "/pass",
   card: "One pass. Every model.",
   kicker: "Kryex Pass",

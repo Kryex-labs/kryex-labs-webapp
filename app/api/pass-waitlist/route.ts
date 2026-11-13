@@ -27,7 +27,7 @@ const RATE_POLICY = { perIp: [{ max: 3, windowMs: 10 * 60_000 }, { max: 6, windo
 const MAX_BODY_BYTES = 2 * 1024;
 const MIN_FILL_TIME_MS = 1500;
 const EMAIL_RE = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;
-const MODELS = ["Claude", "GPT", "Gemini", "Qwen Coder", "Mistral", "Other"] as const;
+const MODELS = ["Claude", "GPT", "Gemini", "Kimi", "DeepSeek", "GLM", "Qwen", "Mistral", "Llama", "Other"] as const;
 
 const NO_CONFIRM_DOMAIN = /(^|\.)(example\.(com|net|org)|test|invalid|localhost|local|example)$/i;
 const CONFIRM_ONCE_MS = 24 * 60 * 60_000;
@@ -76,7 +76,7 @@ function confirmationHTML(): string {
         <h1 style="margin:0 0 8px;font-size:26px;font-weight:700;color:#F3F5F9;line-height:1.2;letter-spacing:-0.01em;">You're on the list.</h1>
         <p style="margin:20px 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
           Thanks for joining the Kryex Pass waitlist. Kryex Pass is one pass for every model in Kryex Code:
-          pay Kryex once, use Claude, GPT, Gemini and more, with no API keys and one bill.
+          pay Kryex once, use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more, with no API keys and one bill.
         </p>
         <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
           We'll email you when it opens. Until then, Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free in
