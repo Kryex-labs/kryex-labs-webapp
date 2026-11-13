@@ -655,7 +655,7 @@ export default function AgentWindow({ workflowIds, startWith }: { workflowIds?: 
           <div className="kx-account">
             <span className="kx-avatar">DK</span>
             <span>
-              <div className="kx-acc-name">Deepak K</div>
+              <div className="kx-acc-name">Maya R</div>
               <div className="kx-acc-tier">Enterprise · self-hosted</div>
             </span>
             <I.ChevronDown className="ico ico-xs kx-chev" />

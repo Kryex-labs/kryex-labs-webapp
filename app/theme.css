@@ -238,6 +238,5 @@ body .pd-kicker { color: var(--text-3); }
 .ent-demo { padding: 96px 0 24px; }
 .ent-demo-h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; letter-spacing: -0.02em; max-width: 900px; margin: 0 0 14px; }
 .ent-demo-sub { color: var(--text-3); font-size: 17px; line-height: 1.55; max-width: 680px; margin: 0 0 36px; }
-.ent-demo-stage { border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-:root[data-theme="light"] .ent-demo-stage { box-shadow: 0 18px 50px rgba(0,0,0,.12); }
+.ent-demo-cap { margin-top: 18px; }
 @media (max-width: 640px) { .ent-demo { padding-top: 64px; } }

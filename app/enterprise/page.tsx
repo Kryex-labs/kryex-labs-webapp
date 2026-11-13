@@ -15,7 +15,7 @@ import CapabilityReveal from "@/components/CapabilityReveal";
 import Capabilities from "@/components/Capabilities";
 import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
-import AgentWindow from "@/components/AgentWindow";
+import KryexCodeLive from "@/components/KryexCodeLive";
 import * as I from "@/components/Icons";
 
 export const metadata: Metadata = pageMeta({
@@ -99,13 +99,16 @@ export default function EnterprisePage() {
           <div className="wrap">
             <h2 className="ent-demo-h2">Watch Kryex refuse a call it isn&apos;t allowed to make.</h2>
             <p className="ent-demo-sub">
-              The agent sets out to fix a customer record. Kryex Server has granted it read
-              access only, so the write is denied before it runs, logged, and sent to an admin
-              to approve.
+              Maya asks Kryex Code to fix a customer record in production. Her access is read-only,
+              so Kryex Server refuses the write, even when she says try anyway. Kryex asks her admin
+              for access; the admin grants it but holds every call for approval, and the change runs
+              only once they approve it.
             </p>
-            <div className="ent-demo-stage">
-              <AgentWindow workflowIds={["data", "debug", "plan"]} startWith="data" />
-            </div>
+            <KryexCodeLive demo="enterprise" />
+            <p className="stage-caption ent-demo-cap">
+              The real Kryex Code app replaying a recorded session. The cards at the top right show what
+              Maya&apos;s admin does in Kryex Admin.
+            </p>
           </div>
         </section>
 

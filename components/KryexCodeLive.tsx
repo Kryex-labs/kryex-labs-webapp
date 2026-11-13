@@ -18,7 +18,11 @@ import * as I from "./Icons";
    column's width and the visible height under the nav, so the whole window is
    on screen at 100% zoom; it loads only when it scrolls into view and follows
    the site's theme (the footer switch). Below ~720px it would be too small to
-   read, so phones get a link that opens it full screen instead. ═════════ */
+   read, so phones get a link that opens it full screen instead.
+
+   demo="enterprise" plays the Enterprise recording instead: Maya's session,
+   where her organization's policy refuses a production write until her admin
+   grants it and approves the held call. ═════════════════════════════════ */
 
 const W = 1366;
 const H = 768;
@@ -28,7 +32,8 @@ const CHROME = 64 + 28;      // the site nav, and a little room under it
 const siteTheme = (): "dark" | "light" =>
   (typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light") ? "light" : "dark";
 
-export default function KryexCodeLive() {
+export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
+  const which = demo === "enterprise" ? "&demo=enterprise" : "";
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0);
@@ -64,7 +69,7 @@ export default function KryexCodeLive() {
   return (
     <div className="kcl" ref={wrapRef}>
       {narrow ? (
-        <a className="kcl-open" href={`${SRC}?autoplay=1`} target="_blank" rel="noopener">
+        <a className="kcl-open" href={`${SRC}?autoplay=1${which}`} target="_blank" rel="noopener">
           <I.Play className="ico" />
           <span>
             <strong>Watch Kryex Code work</strong>
@@ -76,8 +81,8 @@ export default function KryexCodeLive() {
           {visible && scale > 0 && (
             <iframe
               ref={frameRef}
-              src={`${SRC}?autoplay=1&theme=${startTheme}`}
-              title="Kryex Code, replaying a recorded session"
+              src={`${SRC}?autoplay=1${which}&theme=${startTheme}`}
+              title={demo === "enterprise" ? "Kryex Code refusing a production write, replaying a recorded session" : "Kryex Code, replaying a recorded session"}
               width={W}
               height={H}
               style={{ transform: `scale(${scale})` }}
