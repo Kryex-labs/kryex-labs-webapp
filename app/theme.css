@@ -297,3 +297,8 @@ body .pd-kicker { color: var(--text-3); }
 .kcl-spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--text-2); animation: kcl-rot 0.8s linear infinite; }
 @keyframes kcl-rot { to { transform: rotate(360deg); } }
 .kcl-loading button { height: 32px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer; font: 500 13px/1 Inter, system-ui, sans-serif; color: var(--page); background: var(--text-1); }
+
+/* Enterprise hero: the mission line is longer than a usual headline -- a touch smaller and wider, with the
+   muted half ("Without compromising your data or giving up control.") on its own line. */
+body .ent-hero h1 { font-size: clamp(32px, 3.7vw, 50px); line-height: 1.1; max-width: 1000px; }
+body .ent-hero h1 .pd-muted { display: block; margin-top: 4px; }

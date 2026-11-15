@@ -39,7 +39,7 @@ const jetbrains = localFont({
 });
 
 const BASE_URL = "https://www.kryexlabs.com";
-const TITLE = "Kryex — the coding agent structurally incapable of going around you";
+const TITLE = "Kryex — the software development lifecycle, easy for everybody, without giving up your data";
 const DESCRIPTION =
   "Kryex Code plans, writes, and runs real work inside your own infrastructure. Every action is authorized against a live grant before it runs, not after.";
 

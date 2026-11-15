@@ -108,18 +108,19 @@ export default function Hero() {
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>
-                Ship real work with an agent
+                Most agents start the work.
               </span>
             </span>
             <span className="reveal-line-mask">
               <span className="reveal-line hero-line-muted" ref={line2Ref}>
-                that can&apos;t go around you.
+                Kryex Code finishes it.
               </span>
             </span>
           </h1>
 
           <p className="hero-sub" ref={subRef}>
-            Kryex Code plans, delegates, and remembers — and still can&apos;t go around you.
+            Describe what you want once. It plans it, designs it, writes and tests the code, and hands
+            you the finished thing — on whichever model you choose.
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
