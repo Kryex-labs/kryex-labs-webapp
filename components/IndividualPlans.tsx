@@ -1,5 +1,6 @@
 import Link from "next/link";
 import * as I from "./Icons";
+import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 /* ═══════════════════════════════════════════════════════════════════════
    Individual home → three ways to run Kryex Code on your own machine.
@@ -12,7 +13,7 @@ export default function IndividualPlans() {
     <section className="ipl" id="plans">
       <div className="wrap">
         <h2 className="ipl-h2">
-          Three ways to put your team to work. <span className="ipl-muted">All on your desktop, all the same Kryex Code.</span>
+          Three ways to put your team to work. <span className="ipl-muted">In your browser or on your desktop — the same Kryex Code.</span>
         </h2>
 
         <div className="ipl-grid">
@@ -23,9 +24,9 @@ export default function IndividualPlans() {
               Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed. Plus GPT,
               Gemini, Qwen Coder, Mistral and more.
             </p>
-            <Link className="ipl-link" href="/download">
-              Download Kryex Code <I.ArrowRight className="ico" />
-            </Link>
+            <a className="ipl-link" href={WEB_APP_URL}>
+              {TRY_LABEL} <I.ArrowRight className="ico" />
+            </a>
           </article>
 
           <article className="ipl-card">

@@ -297,3 +297,19 @@
   .dl-help-sep { display: none; }
   .dl-help a { display: block; }
 }
+
+/* "No install needed" — the browser version, right under the installers. */
+.dl-web {
+  width: 100%; max-width: 680px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 18px 22px;
+  border-radius: var(--r-ovl);
+  background: var(--surface-1);
+  box-shadow: var(--ring);
+  color: var(--text-2); font-size: 14.5px; line-height: 1.5;
+  text-decoration: none;
+  transition: background var(--dur-2) var(--ease-out);
+}
+.dl-web:hover { background: var(--surface-2); }
+.dl-web strong { color: var(--text-1); font-weight: 600; }
+.dl-web-go { color: var(--accent); font-weight: 500; white-space: nowrap; }

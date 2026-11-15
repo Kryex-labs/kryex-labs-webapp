@@ -13,9 +13,9 @@ import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Code — Your Own Engineering Team, On Your Desktop",
+  title: "Kryex Code — Your Own Engineering Team, One Click Away",
   description:
-    "Your own engineering team, on your desktop. Tell Kryex Code what you want and it plans, designs, writes and tests it, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free, or bring your own model. Windows and Mac.",
+    "Your own engineering team, one click away. Try Kryex Code free in your browser — nothing to install — or download it for Windows and Mac. It plans, designs, writes and tests the code, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free.",
   path: "/",
 });
 

@@ -21,7 +21,7 @@ const ENTERPRISE_PATHS = [
   "/air-gapped-ai-coding-agent", "/on-premise-ai-coding-assistant", "/ai-coding-agent-governance",
   "/ai-agent-policy-enforcement", "/shadow-ai-coding-agents", "/mcp-server-security",
 ];
-const INDIVIDUAL_PATHS = ["/", "/kryex-code", "/download", "/pass"];
+const INDIVIDUAL_PATHS = ["/", "/kryex-code", "/download", "/pass", "/web"];
 
 const under = (path: string, base: string) => path === base || (base !== "/" && path.startsWith(base + "/"));
 

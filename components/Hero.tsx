@@ -10,6 +10,7 @@ import * as I from "./Icons";
 import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
 import type { Platform } from "@/lib/release";
+import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 const PLATFORMS: { id: Platform; label: string; tag?: string; icon: (p: { className?: string }) => React.ReactElement }[] = [
   { id: "windows", label: "Windows", icon: BI.WindowsColor },
@@ -113,7 +114,7 @@ export default function Hero() {
             </span>
             <span className="reveal-line-mask">
               <span className="reveal-line hero-line-muted" ref={line2Ref}>
-                On your desktop.
+                One click away.
               </span>
             </span>
           </h1>
@@ -124,10 +125,16 @@ export default function Hero() {
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
+            {/* The way in for everyone: the same Kryex Code in the browser, nothing to install. The desktop
+                downloads stay right beside it for people who want it on their own machine. */}
+            <a className="btn btn-primary hero-try" href={WEB_APP_URL}>
+              {TRY_LABEL}
+              <I.ArrowRight className="ico" />
+            </a>
             {PLATFORMS.map(({ id, label, tag, icon: Icon }) => (
               <Link
                 key={id}
-                className="btn btn-outline"
+                className="btn btn-outline hero-dl"
                 href={`/download#${id}`}
               >
                 <Icon className="hero-platform-ico" />
@@ -138,8 +145,9 @@ export default function Hero() {
           </div>
 
           <p className="hero-note" ref={noteRef}>
-            <span className="hero-free">Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed.</span>
-            Or bring your own key — Kryex never marks up your provider&apos;s bill.
+            <span className="hero-free">Free. Nothing to install. Sign in and start.</span>
+            Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included — no API key needed. Or bring your own key;
+            Kryex never marks up your provider&apos;s bill.
           </p>
         </div>
 

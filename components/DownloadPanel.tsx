@@ -1,5 +1,6 @@
 "use client";
 
+import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import * as I from "./Icons";
@@ -256,6 +257,14 @@ export default function DownloadPanel({
               <PlatformCard release={releases[detected]} recommended index={0} />
               <PlatformCard release={releases[other]} recommended={false} index={1} />
             </div>
+
+            {/* Can't or don't want to install (a work laptop, a Chromebook, a phone)? The same Kryex Code in the browser. */}
+            <a className="dl-web" href={WEB_APP_URL}>
+              <span className="dl-web-text">
+                <strong>No install needed.</strong> The same Kryex Code runs in your browser — sign in and start.
+              </span>
+              <span className="dl-web-go">{TRY_LABEL} →</span>
+            </a>
 
             {releases[detected].notes && (
               <div className="dl-notes">

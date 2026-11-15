@@ -147,7 +147,8 @@ const softwareSchema = {
   applicationCategory: "DeveloperApplication",
   url: `${BASE_URL}/kryex-code`,
   downloadUrl: `${BASE_URL}/download`,
-  operatingSystem: "Windows, macOS",
+  operatingSystem: "Windows, macOS, Web browser",
+  sameAs: ["https://app.kryexlabs.com/"],
   description: "The coding agent for regulated enterprises — plans, writes, and runs real work self-hosted in your own infrastructure, with every action authorized against a live grant before it executes.",
   provider: {
     "@type": "Organization",

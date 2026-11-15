@@ -8,6 +8,7 @@ import * as I from "./Icons";
 import EditionSwitch from "./EditionSwitch";
 import type { NavMegaMenu as NavMegaMenuT } from "@/lib/nav-data";
 import type { Edition } from "@/lib/edition";
+import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 type NavLink = { href: string; label: string; soon?: boolean };
 
@@ -144,7 +145,10 @@ export default function MobileNav({
           {edition === "enterprise" ? (
             <Link className="btn btn-primary" href="/demo" onClick={onClose}>Request a demo</Link>
           ) : (
-            <Link className="btn btn-primary" href="/download" onClick={onClose}>Download Kryex Code</Link>
+            <>
+              <a className="btn btn-primary" href={WEB_APP_URL} onClick={onClose}>{TRY_LABEL}</a>
+              <Link className="btn btn-outline" href="/download" onClick={onClose}>Download for Windows or Mac</Link>
+            </>
           )}
         </div>
       </div>

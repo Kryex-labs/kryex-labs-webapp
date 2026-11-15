@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: BASE_URL, changeFrequency: "weekly", priority: 1.0 },
     { url: `${BASE_URL}/kryex-code`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE_URL}/web`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE_URL}/kryex-admin`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE_URL}/enterprise`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE_URL}/security`, changeFrequency: "monthly", priority: 0.85 },

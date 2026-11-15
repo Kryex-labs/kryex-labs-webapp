@@ -187,6 +187,12 @@
 .nav-mega-foot-link:hover .ico { transform: translateX(2px); }
 
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+/* Individual nav: "Download" is a quiet text link beside the main "Try Kryex Code" button. */
+.nav-dl {
+  font-size: 14px; color: var(--text-2); text-decoration: none; padding: 0 6px;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.nav-dl:hover { color: var(--text-1); }
 
 .theme-toggle {
   width: 34px; height: 34px; flex: none;
@@ -217,6 +223,7 @@
 @media (max-width: 900px) {
   .nav-links { display: none; }
   .nav-hamburger { display: flex; }
+  .nav-dl { display: none; }
 }
 
 /* ═══ Mobile nav panel — drops from below the top bar ══════════════════ */
@@ -3060,4 +3067,9 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
   .lv { padding: 64px 0; }
   .lv-frame { border-radius: 10px; }
   .lv-sound { bottom: 14px; height: 40px; font-size: 13.5px; }
+}
+
+/* Phones can't run the desktop app: one clear way in, the browser. Download stays in the menu and on /download. */
+@media (max-width: 640px) {
+  .hero-ctas .hero-dl { display: none; }
 }

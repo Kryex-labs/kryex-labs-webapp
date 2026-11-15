@@ -11,6 +11,32 @@
 export type Faq = { q: string; a: string; link?: { href: string; label: string } };
 export type FaqGroup = { id: string; title: string; items: Faq[] };
 
+export const WEB_FAQS: Faq[] = [
+  {
+    q: "Can I use Kryex Code in my browser?",
+    a: "Yes. Open app.kryexlabs.com, sign in with Google, GitHub or email, and start — there's nothing to install. It's the same Kryex Code as the desktop app, with Chat and Code in one place.",
+    link: { href: "https://app.kryexlabs.com/", label: "Try Kryex Code" },
+  },
+  {
+    q: "Is Kryex Code on the web free?",
+    a: "Yes. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free, plus GPT, Gemini, Qwen Coder, Mistral and more, with no API key needed.",
+  },
+  {
+    q: "Where does my work run when I use Kryex Code in the browser?",
+    a: "On your own private cloud machine, run by Kryex Labs — one per person, never shared. Your sessions and files stay on it until you delete them.",
+  },
+  {
+    q: "Should I use the browser version or the desktop app?",
+    a: "Use the browser when you can't or don't want to install anything — a work laptop, a borrowed computer, a Chromebook. Use the desktop app when you want Kryex Code working directly on the files on your own computer, with the terminal and browser right beside the conversation.",
+    link: { href: "/download", label: "Download for Windows or Mac" },
+  },
+  {
+    q: "Is Kryex Code on the web part of Kryex Enterprise?",
+    a: "No. Kryex Enterprise runs Kryex Code inside your own infrastructure — self-hosted or air-gapped — so the browser version is turned off for Enterprise organizations.",
+    link: { href: "/enterprise", label: "Kryex Enterprise" },
+  },
+];
+
 export const FAQ_GROUPS: FaqGroup[] = [
   {
     id: "product",
@@ -23,7 +49,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "What is Kryex Code?",
-        a: "Kryex Code is a desktop AI coding agent for Windows and macOS. It plans the work, edits code, runs commands, drives a browser, delegates to subagents and remembers your project, on the model you choose. Anything that touches a governed system — a database, an MCP tool, the browser or web research — is checked on the server before it runs.",
+        a: "Kryex Code is an AI coding agent you can use in your browser at app.kryexlabs.com or as a desktop app for Windows and macOS. It plans the work, edits code, runs commands, drives a browser, delegates to subagents and remembers your project, on the model you choose. Anything that touches a governed system — a database, an MCP tool, the browser or web research — is checked on the server before it runs.",
         link: { href: "/kryex-code", label: "Kryex Code" },
       },
       {
@@ -42,6 +68,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
     ],
   },
+  { id: "web", title: "Kryex Code on the web", items: WEB_FAQS },
   {
     id: "deployment",
     title: "Deployment and models",

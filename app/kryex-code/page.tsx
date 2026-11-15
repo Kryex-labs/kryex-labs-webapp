@@ -11,11 +11,12 @@ import Capabilities from "@/components/Capabilities";
 import { WorkspaceMap, ModePicker } from "@/components/product/ProductFigures";
 import * as I from "@/components/Icons";
 import * as BI from "@/components/BrandIcons";
+import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Code — Governed AI Coding Agent for Windows and macOS",
+  title: "Kryex Code — AI Coding Agent in Your Browser, on Windows and macOS",
   description:
-    "A desktop AI coding agent that plans, edits, runs commands, drives a browser and delegates to subagents on any model, with every governed action checked on the server first.",
+    "An AI coding agent that plans, edits, runs commands, drives a browser and delegates to subagents on any model. Try it free in your browser at app.kryexlabs.com, or download it for Windows and macOS.",
   path: "/kryex-code",
   card: "The coding agent your security team will approve.",
   kicker: "Kryex Code",
@@ -63,7 +64,7 @@ export default function KryexCodePage() {
         <header className="pd-hero">
           <div className="wrap">
             <div className="pd-hero-head">
-              <span className="pd-kicker"><I.Terminal className="ico" />Kryex Code · desktop app</span>
+              <span className="pd-kicker"><I.Terminal className="ico" />Kryex Code · browser, Windows and Mac</span>
               <h1>
                 The coding agent your security team will approve.{" "}
                 <span className="pd-muted">Full power on the desktop, governed on every call.</span>
@@ -74,6 +75,10 @@ export default function KryexCodePage() {
                 that touches a governed system is checked on the server before it runs.
               </p>
               <div className="pd-ctas">
+                <a className="btn btn-primary" href={WEB_APP_URL}>
+                  {TRY_LABEL}
+                  <I.ArrowRight className="ico" />
+                </a>
                 <Link className="btn btn-outline" href="/download#windows">
                   <BI.WindowsColor className="hero-platform-ico" />
                   Download for Windows
@@ -83,7 +88,7 @@ export default function KryexCodePage() {
                   Download for Mac
                 </Link>
               </div>
-              <p className="pd-note">Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed.</p>
+              <p className="pd-note">Opens in your browser — nothing to install. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free.</p>
             </div>
             <div className="pd-stage">
               <KryexCodeLive />
@@ -196,9 +201,14 @@ export default function KryexCodePage() {
           <div className="wrap">
             <div className="pd-head">
               <span className="pd-eyebrow">Platforms</span>
-              <h2 className="pd-h2">Windows and macOS. <span className="pd-muted">One installer, everything included.</span></h2>
+              <h2 className="pd-h2">In your browser, or on your desktop. <span className="pd-muted">The same Kryex Code.</span></h2>
             </div>
-            <div className="pd-grid">
+            <div className="pd-grid four">
+              <a className="pd-cell" href={WEB_APP_URL}>
+                <I.Globe className="ico pd-cell-ico" />
+                <span className="pd-cell-t">In your browser</span>
+                <span className="pd-cell-d">Open app.kryexlabs.com and sign in — nothing to install. Your work runs on your own private cloud machine and stays there until you delete it.</span>
+              </a>
               <div className="pd-cell">
                 <BI.WindowsColor className="pd-cell-ico" />
                 <span className="pd-cell-t">Windows</span>
@@ -212,7 +222,7 @@ export default function KryexCodePage() {
               <div className="pd-cell">
                 <I.Server className="ico pd-cell-ico" />
                 <span className="pd-cell-t">Managed by your organization</span>
-                <span className="pd-cell-d">In an enterprise deployment, IT can point every machine at your own Kryex Server through MDM — Intune, Jamf or Group Policy.</span>
+                <span className="pd-cell-d">In an enterprise deployment, IT can point every machine at your own Kryex Server through MDM — Intune, Jamf or Group Policy. (The browser version isn&apos;t part of Enterprise.)</span>
               </div>
             </div>
           </div>
@@ -220,16 +230,18 @@ export default function KryexCodePage() {
 
         <section className="pd-close">
           <div className="wrap">
-            <h2 className="pd-h2">Try it on your machine today. <span className="pd-muted">Claude Opus 5.5 included free.</span></h2>
+            <h2 className="pd-h2">Try it now. <span className="pd-muted">Free, in your browser.</span></h2>
             <div className="pd-ctas">
-              <Link className="btn btn-primary" href="/download">
+              <a className="btn btn-primary" href={WEB_APP_URL}>
+                {TRY_LABEL}
+                <I.ArrowRight className="ico" />
+              </a>
+              <Link className="btn btn-outline" href="/download">
                 <I.Download className="ico" />
-                Download Kryex Code
-              </Link>
-              <Link className="btn btn-outline" href="/demo">
-                Talk to us about Enterprise <I.ArrowRight className="ico" />
+                Download for Windows or Mac
               </Link>
             </div>
+            <p className="pd-note"><Link href="/enterprise">Kryex for a team or a regulated company →</Link></p>
           </div>
         </section>
       </main>
