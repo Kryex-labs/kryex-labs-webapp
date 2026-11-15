@@ -172,6 +172,7 @@ export default function Footer() {
               <li><Link href="/pricing">Pricing</Link></li>
               <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
               <li><Link href="/blog">Blog</Link></li>
+              <li><Link href="/status">Status</Link></li>
             </ul>
           </div>
 

@@ -90,6 +90,7 @@ function guardRoute(path: string): string {
   if (path.startsWith("/api/voice/")) return "voice";
   if (path.startsWith("/api/contact")) return "contact";
   if (path.startsWith("/api/pass-waitlist")) return "contact";   // also sends mail: the same strict limits
+  if (path.startsWith("/api/status-subscribe")) return "contact"; // sends a confirmation email: the same limits
   if (path.startsWith("/api/download-notify")) return "notify";
   return "chat";                                  // /api/chat, /api/assistant
 }

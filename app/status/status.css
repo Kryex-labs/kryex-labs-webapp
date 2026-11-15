@@ -1,0 +1,139 @@
+/* kryexlabs.com/status. Flat and typographic like the rest of the site (no glows): state colours are plain fills,
+   used only for the dots, pills and bars. Site tokens, so light and dark both work. */
+
+.sp { --ok: #16a34a; --warn: #d97706; --part: #ea580c; --bad: #dc2626; --maint: #2563eb; }
+.sp-wrap { max-width: 960px; }
+.lv-operational { --c: var(--ok); }
+.lv-degraded { --c: var(--warn); }
+.lv-partial_outage { --c: var(--part); }
+.lv-major_outage { --c: var(--bad); }
+.lv-maintenance { --c: var(--maint); }
+.lv-none { --c: var(--line-strong); }
+
+.sp-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.sp-dot-lg { width: 14px; height: 14px; }
+
+/* now */
+.sp-head { padding: 120px 0 8px; }
+.sp-eyebrow { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.sp-overall { display: flex; align-items: center; gap: 16px; margin: 18px 0 0; font-size: clamp(32px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.035em; }
+.sp-sub-line { margin: 14px 0 0; font-size: 15px; color: var(--text-3); }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+.sp-notice {
+  display: flex; align-items: center; gap: 12px; margin: 104px 0 -88px; padding: 12px 14px; border-radius: 12px;
+  font-size: 14px; color: var(--text-1); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sp-notice button { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--text-3); background: transparent; }
+.sp-notice-check { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 12px; color: #fff; background: var(--ok); }
+
+/* sections */
+.sp-sec { margin-top: 64px; }
+.sp-h2 { margin: 0 0 18px; font-size: 22px; letter-spacing: -0.02em; }
+.sp-h2-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sp-legend { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+.sp-legend i { display: inline-block; width: 8px; height: 12px; margin-right: -6px; border-radius: 2px; background: var(--c); }
+.sp-empty { color: var(--text-3); }
+
+/* incidents */
+.sp-incident { padding: 20px; margin-bottom: 14px; border-radius: 14px; background: var(--surface-1); box-shadow: inset 3px 0 0 var(--ic, var(--warn)), inset 0 0 0 1px var(--line); }
+.im-minor { --ic: var(--warn); }
+.im-major { --ic: var(--part); }
+.im-critical { --ic: var(--bad); }
+.im-none, .im-maint { --ic: var(--maint); }
+.sp-inc-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.sp-inc-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-1); text-decoration: none; }
+.sp-inc-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sp-inc-meta { font-size: 13px; color: var(--text-3); }
+.sp-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sp-timeline li { padding-left: 14px; border-left: 1px solid var(--line-strong); }
+.sp-tl-head { display: flex; align-items: center; gap: 10px; }
+.sp-tl-head time { font-size: 12.5px; color: var(--text-3); }
+.sp-timeline p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-2); white-space: pre-line; }
+.sp-pill { padding: 2px 8px; border-radius: 999px; font: 600 11px/1.5 Inter, system-ui, sans-serif; letter-spacing: 0.02em; color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.st-investigating { color: var(--bad); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, transparent); }
+.st-identified { color: var(--part); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--part) 45%, transparent); }
+.st-monitoring, .st-scheduled, .st-in_progress { color: var(--maint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--maint) 45%, transparent); }
+.st-resolved, .st-completed { color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent); }
+
+/* components */
+.sp-comps { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.sp-comp { padding: 20px; }
+.sp-comp + .sp-comp { border-top: 1px solid var(--line); }
+.sp-comp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.sp-comp h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.sp-comp-head p { margin: 3px 0 0; font-size: 13px; color: var(--text-3); }
+.sp-state { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 13.5px; font-weight: 500; color: var(--c); }
+.lv-operational.sp-state { color: var(--ok); }
+.sp-bars-wrap { position: relative; }
+.sp-bars { display: flex; gap: 2px; height: 34px; }
+.sp-bar { flex: 1; min-width: 2px; height: 100%; padding: 0; border: 0; border-radius: 2px; cursor: pointer; background: var(--c); transition: opacity 0.12s ease; }
+.sp-bars:hover .sp-bar { opacity: 0.55; }
+.sp-bars:hover .sp-bar:hover, .sp-bar:focus-visible { opacity: 1; outline: none; }
+.sp-bar:focus-visible { box-shadow: 0 0 0 2px var(--text-1); }
+.sp-comp-foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+.sp-rule { flex: 1; height: 1px; background: var(--line); }
+.sp-tip {
+  position: absolute; z-index: 5; top: 44px; transform: translateX(-50%); min-width: 240px; max-width: 300px;
+  padding: 12px 14px; border-radius: 12px; font-size: 13px; color: var(--text-2);
+  background: var(--surface-1); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
+}
+.sp-tip-date { font-weight: 600; color: var(--text-1); margin-bottom: 6px; }
+.sp-tip-state { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--text-1); }
+.sp-tip-up { margin-left: auto; color: var(--text-3); }
+.sp-tip-inc { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+
+/* past */
+.sp-past { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sp-past li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.sp-past time { font: 500 12.5px/1.6 "JetBrains Mono", ui-monospace, monospace; color: var(--text-3); }
+.sp-past-title { font-size: 16px; font-weight: 600; color: var(--text-1); text-decoration: none; }
+.sp-past-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sp-past-meta { display: block; margin-top: 3px; font-size: 13px; color: var(--text-3); }
+.sp-past p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+
+/* subscribe + support */
+.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 120px; }
+.sp-box { padding: 24px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); scroll-margin-top: 96px; }
+.sp-box .sp-h2 { margin-bottom: 8px; font-size: 20px; }
+.sp-box-sub { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+.sp-sub-row { display: flex; gap: 8px; }
+.sp-sub-row input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 16px; border: 0; border-radius: 999px;
+  font: 400 14.5px/1 Inter, system-ui, sans-serif; color: var(--text-1); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sp-sub-row input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--text-1); }
+.sp-sub-row input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
+.sp-sub-row .btn { height: 42px; flex: none; }
+.sp-sub-row .btn:disabled { opacity: 0.6; }
+.sp-err { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; color: var(--text-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, transparent); }
+.sp-err button { margin-left: auto; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer; font: 500 12.5px/1 Inter, system-ui, sans-serif; color: var(--page); background: var(--text-1); }
+.sp-sub-fine { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }
+.sp-sub-done { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sp-sub-done div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-3); }
+.sp-sub-done strong { font-weight: 500; color: var(--text-1); }
+.sp-feed { margin: 16px 0 0; font-size: 13px; color: var(--text-3); }
+.sp-feed a, .sp-support a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
+.sp-support { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sp-support li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.sp-support strong { font-weight: 600; color: var(--text-1); }
+.sp-support span { color: var(--text-3); }
+.sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* incident page */
+.sp-back { display: table; margin-bottom: 22px; font-size: 14px; color: var(--text-3); text-decoration: none; }
+.sp-back:hover { color: var(--text-1); }
+.sp-detail-title { margin: 14px 0 0; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -0.03em; }
+.sp-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-3); }
+.sp-facts b { color: var(--text-1); font-weight: 500; }
+.sp-detail .sp-incident { margin-top: 32px; }
+
+@media (max-width: 760px) {
+  .sp-head { padding-top: 96px; }
+  .sp-two { grid-template-columns: 1fr; }
+  .sp-past li { grid-template-columns: 1fr; gap: 6px; }
+  .sp-comp-head { flex-direction: column; gap: 8px; }
+  .sp-bars { gap: 1px; height: 28px; }
+}
+@media (max-width: 480px) { .sp-sub-row { flex-direction: column; } .sp-sub-row input { flex: none; width: 100%; box-sizing: border-box; } }
