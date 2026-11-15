@@ -10,7 +10,7 @@ export type Incident = {
   scheduled_for: string | null; scheduled_until: string | null; updates: Update[];
 };
 export type Day = { day: string; uptime: number | null; level: Level; incidents: { id: number; title: string }[] };
-export type Component = { id: string; name: string; description: string; state: State; label: string; uptime: number | null; days: Day[] };
+export type Component = { id: string; name: string; description: string; state: State; label: string; checked_at: string | null; uptime: number | null; days: Day[] };
 export type Status = {
   generated_at: string; overall: { state: State; label: string }; components: Component[];
   active: Incident[]; maintenance: Incident[]; history: Incident[];

@@ -4,7 +4,8 @@ import { pageMeta } from "@/lib/seo";
 import "./status.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import StatusBars from "@/components/status/StatusBars";
+import StatusMatrix from "@/components/status/StatusMatrix";
+import TimeAgo from "@/components/status/TimeAgo";
 import StatusSubscribe, { StatusNotice } from "@/components/status/StatusSubscribe";
 import { getStatus, fmtWhen, duration, STATUS_LABEL, IMPACT_LABEL, type Incident } from "@/lib/status";
 
@@ -104,63 +105,72 @@ export default async function StatusPage() {
             </section>
           )}
 
-          {/* ── Components ── */}
+          {/* ── Right now: one tile per system ── */}
           {s && (
-            <section className="sp-sec" aria-labelledby="sp-comps">
-              <div className="sp-h2-row">
-                <h2 id="sp-comps" className="sp-h2">Systems</h2>
-                <span className="sp-legend" aria-hidden="true">
-                  <i className="lv-operational" />No problems <i className="lv-degraded" />Degraded <i className="lv-partial_outage" />Partial
-                  <i className="lv-major_outage" />Major <i className="lv-none" />No data
-                </span>
-              </div>
-              <div className="sp-comps">
+            <section className="sp-sec" aria-labelledby="sp-now">
+              <h2 id="sp-now" className="sp-h2">Right now</h2>
+              <div className="sp-tiles">
                 {s.components.map((c) => (
-                  <div key={c.id} className="sp-comp">
-                    <div className="sp-comp-head">
-                      <div>
-                        <h3>{c.name}</h3>
-                        <p>{c.description}</p>
-                      </div>
-                      <span className={`sp-state lv-${c.state}`}><span className="sp-dot" aria-hidden="true" />{c.label}</span>
-                    </div>
-                    <StatusBars days={c.days} name={c.name} />
-                    <div className="sp-comp-foot">
-                      <span>{c.days.length} days ago</span>
-                      <span className="sp-rule" aria-hidden="true" />
-                      <span>{c.uptime != null ? `${c.uptime}% uptime` : "Collecting data"}</span>
-                      <span className="sp-rule" aria-hidden="true" />
-                      <span>Today</span>
-                    </div>
+                  <div key={c.id} className={`sp-tile lv-${c.state}`}>
+                    <span className="sp-tile-state"><span className="sp-dot" aria-hidden="true" />{c.label}</span>
+                    <h3>{c.name}</h3>
+                    <p>{c.description}</p>
+                    <span className="sp-tile-when"><TimeAgo iso={c.checked_at} prefix="Checked " /></span>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* ── Past ── */}
+          {/* ── The last 90 days, every system in one picture ── */}
+          {s && (
+            <section className="sp-sec" aria-labelledby="sp-90">
+              <div className="sp-h2-row">
+                <h2 id="sp-90" className="sp-h2">Last 90 days</h2>
+                <span className="sp-legend" aria-hidden="true">
+                  <i className="lv-operational" />No problems <i className="lv-degraded" />Degraded <i className="lv-partial_outage" />Partial
+                  <i className="lv-major_outage" />Major <i className="lv-none" />No data
+                </span>
+              </div>
+              <StatusMatrix components={s.components} />
+            </section>
+          )}
+
+          {/* ── History: every incident and maintenance on one timeline, by month ── */}
           {s && (
             <section className="sp-sec" aria-labelledby="sp-past">
-              <h2 id="sp-past" className="sp-h2">Past incidents</h2>
+              <h2 id="sp-past" className="sp-h2">History</h2>
               {s.history.length === 0 ? (
                 <p className="sp-empty">No incidents in the last 90 days.</p>
               ) : (
-                <ul className="sp-past">
-                  {s.history.map((inc) => (
-                    <li key={inc.id}>
-                      <time dateTime={inc.started_at}>{fmtWhen(inc.started_at, false)}</time>
-                      <div>
-                        <Link href={`/status/incidents/${inc.id}`} className="sp-past-title">{inc.title}</Link>
-                        <span className="sp-past-meta">
-                          {affects(inc)}
-                          {inc.kind === "incident" ? ` · ${IMPACT_LABEL[inc.impact]}` : " · Maintenance"}
-                          {inc.resolved_at ? ` · ${inc.kind === "incident" ? "resolved" : "completed"} after ${duration(inc.started_at, inc.resolved_at)}` : ""}
-                        </span>
-                        {inc.updates[0] && <p>{inc.updates[0].body}</p>}
-                      </div>
-                    </li>
+                <div className="sp-hist">
+                  {Object.entries(
+                    s.history.reduce<Record<string, Incident[]>>((acc, inc) => {
+                      const k = new Date(inc.started_at).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+                      (acc[k] ||= []).push(inc);
+                      return acc;
+                    }, {}),
+                  ).map(([month, list]) => (
+                    <div key={month} className="sp-hist-month">
+                      <h3>{month}</h3>
+                      <ol>
+                        {list.map((inc) => (
+                          <li key={inc.id} className={`im-${inc.kind === "maintenance" ? "maint" : inc.impact}`}>
+                            <span className="sp-hist-dot" aria-hidden="true" />
+                            <time dateTime={inc.started_at}>{fmtWhen(inc.started_at, false)}</time>
+                            <Link href={`/status/incidents/${inc.id}`} className="sp-past-title">{inc.title}</Link>
+                            <span className="sp-past-meta">
+                              {affects(inc)}
+                              {inc.kind === "incident" ? ` · ${IMPACT_LABEL[inc.impact]}` : " · Maintenance"}
+                              {inc.resolved_at ? ` · ${inc.kind === "incident" ? "resolved" : "completed"} after ${duration(inc.started_at, inc.resolved_at)}` : ""}
+                            </span>
+                            {inc.updates[0] && <p>{inc.updates[0].body}</p>}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
             </section>
           )}
