@@ -39,19 +39,28 @@ const siteTheme = (): "dark" | "light" =>
 
 type Box = { compact: boolean; side: boolean; w: number; h: number; scale: number };
 
+const READY_WAIT_MS = 12_000;  // no "ready" from the app by then: reload it (a stalled request)
+const MAX_TRIES = 3;
+
 export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
   const ent = demo === "enterprise";
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [startTheme, setStartTheme] = useState<"dark" | "light">("dark");
+  const [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = useState(false);
+  const readyRef = useRef(false);
+  const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const fit = () => {
       const cw = wrap.clientWidth;
+      if (!cw) return;                         // not laid out yet (page CSS still arriving)
       const vh = window.innerHeight;
       if (cw < 720) {
         const scale = cw / PHONE_W;
@@ -64,12 +73,15 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
       setBox({ compact: false, side, w: W, h: H, scale: Math.min(room / W, Math.max(vh - CHROME, 320) / H) });
     };
     fit();
+    // Mount the app only once the layout has settled: after a client-side page switch the page's CSS can
+    // land a moment later, and a phone/desktop flip then would throw away a half-loaded app.
+    const settle = window.setTimeout(() => { fit(); setSettled(true); }, 250);
     const ro = new ResizeObserver(fit);
     ro.observe(wrap);
     window.addEventListener("resize", fit);
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { rootMargin: "1200px 0px" });
     io.observe(wrap);
-    return () => { ro.disconnect(); io.disconnect(); window.removeEventListener("resize", fit); };
+    return () => { clearTimeout(settle); ro.disconnect(); io.disconnect(); window.removeEventListener("resize", fit); };
   }, [ent]);
 
   /* Start in the site's theme and follow the footer switch. */
@@ -81,15 +93,37 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
     return () => mo.disconnect();
   }, []);
 
-  const params = `autoplay=1${ent ? "&demo=enterprise" : ""}${box?.compact ? "&compact=1" : ""}&theme=${startTheme}`;
+  const mounted = visible && settled && !!box;
+  const mode = box?.compact ? "compact" : "desktop";
+
+  /* The app says when it's up (replay-host posts kryex-demo-status "ready"). Until then the page shows
+     "Starting Kryex Code..."; if it never comes (a request that stalled), reload the app, up to 3 tries. */
+  useEffect(() => {
+    if (!mounted) return;
+    setReady(false);
+    readyRef.current = false;
+    const on = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.kind !== "kryex-demo-status") return;
+      if (frameRef.current && e.source === frameRef.current.contentWindow && e.data.state === "ready") { readyRef.current = true; setReady(true); }
+    };
+    window.addEventListener("message", on);
+    const t = window.setTimeout(() => {
+      if (readyRef.current) return;
+      if (attempt + 1 < MAX_TRIES) setAttempt((a) => a + 1);
+      else setStuck(true);
+    }, READY_WAIT_MS);
+    return () => { window.removeEventListener("message", on); clearTimeout(t); };
+  }, [mounted, mode, attempt]);
+
+  const params = `autoplay=1${ent ? "&demo=enterprise" : ""}${box?.compact ? "&compact=1" : ""}&theme=${startTheme}${attempt ? `&try=${attempt}` : ""}`;
   const shown = box ? { width: box.w * box.scale, height: box.h * box.scale } : undefined;
 
   return (
     <div className={`kcl ${ent ? "kcl-ent" : ""} ${box?.side ? "kcl-side" : ""}`} ref={wrapRef}>
       <div className="kcl-screen" style={shown}>
-        {visible && box && (
+        {mounted && box && (
           <iframe
-            key={box.compact ? "compact" : "desktop"}
+            key={`${mode}-${attempt}`}
             ref={frameRef}
             src={`${SRC}?${params}`}
             title={ent ? "Kryex Code refusing a production write, replaying a recorded session" : "Kryex Code, replaying a recorded session"}
@@ -99,10 +133,23 @@ export default function KryexCodeLive({ demo }: { demo?: "enterprise" } = {}) {
             /* Phones: watch-only, so a swipe over the (nearly screen-tall) app scrolls the page, never traps it. */
           />
         )}
+        <div className={`kcl-loading ${ready ? "done" : ""}`} aria-hidden={ready}>
+          {stuck ? (
+            <>
+              <span>The demo is taking longer than usual.</span>
+              <button type="button" onClick={() => { setStuck(false); setAttempt((a) => a + 1); }}>Reload demo</button>
+            </>
+          ) : (
+            <>
+              <span className="kcl-spin" aria-hidden="true" />
+              <span>Starting Kryex Code…</span>
+            </>
+          )}
+        </div>
       </div>
       {ent && (
         <div className="kcl-admin" style={box?.side && shown ? { height: shown.height } : undefined}>
-          <AdminScreen key={box?.compact ? "compact" : "desktop"} />
+          <AdminScreen key={`${mode}-${attempt}`} />
         </div>
       )}
     </div>
