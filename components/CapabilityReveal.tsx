@@ -56,12 +56,15 @@ const BEATS_ALL = [
   },
 ];
 
-/* Individual edition: the same first three beats; the fourth is about
-   what a developer controls on their own machine, not the server. */
-const INDIVIDUAL_LAST = {
-  h: "It asks before anything risky.",
-  s: "Five permission modes decide when it stops to ask — from planning only to fully on its own. Destructive commands wait for your yes.",
-};
+/* Individual edition: the four things your own engineering team does,
+   on your machine (the home page's "Your own engineering team. On your
+   desktop."). Same facts as the Enterprise beats, told as a team. */
+const BEATS_INDIVIDUAL = [
+  { h: "It plans the work.", s: "A live checklist you sign off before it touches anything — and you watch every step get done." },
+  { h: "It splits the work.", s: "Big jobs go to subagents that work side by side, each with its own tracked budget." },
+  { h: "It knows your project.", s: "Project rules, past corrections, approaches it's already ruled out — remembered, next session." },
+  { h: "It checks with you.", s: "Anything risky waits for your yes. Five permission modes, from planning only to fully on its own." },
+];
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -88,7 +91,7 @@ function useNarrowViewport(breakpoint = 720) {
 }
 
 export default function CapabilityReveal({ edition = "enterprise" }: { edition?: "individual" | "enterprise" }) {
-  const BEATS = edition === "individual" ? [...BEATS_ALL.slice(0, 3), INDIVIDUAL_LAST] : BEATS_ALL;
+  const BEATS = edition === "individual" ? BEATS_INDIVIDUAL : BEATS_ALL;
   const reducedMotion = useReducedMotion();
   const narrow = useNarrowViewport();
   // Individual: all four side by side, read at a glance; Enterprise keeps the one-at-a-time scroll story.

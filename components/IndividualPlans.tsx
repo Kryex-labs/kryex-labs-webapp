@@ -12,7 +12,7 @@ export default function IndividualPlans() {
     <section className="ipl" id="plans">
       <div className="wrap">
         <h2 className="ipl-h2">
-          Three ways to run it. <span className="ipl-muted">All on your machine, all the same agent.</span>
+          Three ways to put your team to work. <span className="ipl-muted">All on your desktop, all the same Kryex Code.</span>
         </h2>
 
         <div className="ipl-grid">

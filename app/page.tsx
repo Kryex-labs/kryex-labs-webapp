@@ -28,9 +28,9 @@ export default function Home() {
       <ModelMarquee />
       <CapabilityReveal edition="individual" />
       <Capabilities
-        eyebrow="What Kryex Code does"
-        title="A real coding agent, end to end."
-        sub="It plans the work, edits your code, runs commands, drives a browser, hands pieces to subagents and remembers your project — on the model you choose."
+        eyebrow="Your team, at work"
+        title="Plan, design, build, test — in one app."
+        sub="Kryex Code plans the work, designs the screens, writes the code, runs the commands, tests in a real browser, hands pieces to subagents and remembers your project — on the model you choose."
       />
       <KryexPassHome />
       <IndividualPlans />

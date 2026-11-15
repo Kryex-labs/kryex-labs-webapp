@@ -147,8 +147,8 @@ export default function Hero() {
           <KryexCodeLive />
           <p className="stage-caption">
             <I.Shield className="ico" />
-            A real session: Kryex Code sketches a landing page, builds it and serves it, then turns a
-            CSV of invoices into a live revenue dashboard. Open the earlier sessions in the sidebar too.
+            Your team at work, in a real session: Kryex Code sketches a landing page, builds it and serves
+            it, then turns a CSV of invoices into a live revenue dashboard. Open the earlier sessions too.
           </p>
         </div>
       </div>

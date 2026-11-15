@@ -69,26 +69,27 @@ export default function EnterprisePage() {
             <div className="proof-grid">
               <div className="proof-cell">
                 <I.Shield className="ico" />
-                <span className="proof-k">Blocked before it runs</span>
+                <span className="proof-k">Own it</span>
                 <span className="proof-v">
-                  The agent&apos;s own process never holds the decision. The
-                  <span className="mono"> ALTER TABLE</span> never reaches your database.
+                  Self-hosted or air-gapped. The decision to run anything lives in your Kryex Server,
+                  never in the agent — an unapproved <span className="mono">ALTER TABLE</span> never
+                  reaches your database.
                 </span>
               </div>
               <div className="proof-cell">
                 <I.Cpu className="ico" />
-                <span className="proof-k">Any model, no markup</span>
+                <span className="proof-k">Connect anything</span>
                 <span className="proof-v">
-                  Point it at your own endpoint or corporate gateway. You pay your model bill
-                  directly — no percentage, no surcharge.
+                  Your repositories, databases, MCP tools and any model endpoint you run. You pay your
+                  model bill directly — no percentage, no surcharge.
                 </span>
               </div>
               <div className="proof-cell">
                 <I.Database className="ico" />
-                <span className="proof-k">Audit you own</span>
+                <span className="proof-k">Give up nothing</span>
                 <span className="proof-v">
-                  Every prompt, tool call, and edit lands in your S3 or SIEM. Kryex Labs
-                  cannot read it.
+                  Every prompt, tool call and edit lands in your S3 or SIEM. Your code and data stay
+                  yours — Kryex Labs cannot read them.
                 </span>
               </div>
             </div>
@@ -125,8 +126,8 @@ export default function EnterprisePage() {
         <section className="ent-cta">
           <div className="wrap">
             <h2>
-              See it on your own systems.{" "}
-              <span className="ent-cta-muted">A walkthrough with the team that builds it.</span>
+              Own your software development lifecycle.{" "}
+              <span className="ent-cta-muted">See it on your own systems, with the team that builds it.</span>
             </h2>
             <div className="pd-ctas">
               <Link className="btn btn-primary" href="/demo">Request a demo</Link>

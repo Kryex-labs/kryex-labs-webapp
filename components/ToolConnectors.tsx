@@ -74,10 +74,10 @@ export default function ToolConnectors({ edition = "enterprise" }: { edition?: "
         <div className="tcx-head">
           <span className="tcx-eyebrow">Connectors</span>
           <h2>
-            Connect your tools once.
+            {individual ? "Give your team your tools." : "Connect anything."}
             <br />
             <span className="tcx-muted">
-              {individual ? "The agent works across all of them." : "The agent works across all of them, governed."}
+              {individual ? "Connect once — Kryex Code works across all of them." : "Every connection governed, inside your walls."}
             </span>
           </h2>
         </div>
