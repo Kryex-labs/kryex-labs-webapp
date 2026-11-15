@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./window.css";
 import "./site.css";
@@ -8,27 +8,32 @@ import "./theme.css";
 import KrixProvider from "@/components/Krix";
 import RouteScrollRefresh from "@/components/RouteScrollRefresh";
 
+/* The three typefaces, self-hosted (app/fonts/, the Latin variable files from Google Fonts). They used to
+   be fetched from Google at build time by next/font/google; on 15 Nov 2026 Google started answering
+   Vercel's build machines with font URLs next/font can't parse, and every deploy failed. Same fonts,
+   same weights, same CSS variables -- and a build no longer depends on Google. */
+
 /* Marketing voice — precise, engineered, deliberately not the product's UI
    face. Instrument Sans carries the headlines only. */
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const instrument = localFont({
+  src: "./fonts/instrument-sans-latin.woff2",
+  weight: "400 700",
   variable: "--font-instrument",
   display: "swap",
 });
 
 /* Product voice — Inter and JetBrains Mono are what Kryex Code actually
    renders, so the embedded frame stays true to the app. */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "400 700",
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
+  weight: "400 700",
   variable: "--font-jetbrains",
   display: "swap",
 });
