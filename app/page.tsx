@@ -12,9 +12,9 @@ import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Code — The AI Coding Agent That Finishes the Work",
+  title: "Kryex Code — Your Own Engineering Team, On Your Desktop",
   description:
-    "Most agents start the work. Kryex Code finishes it: describe what you want and it plans, designs, writes and tests it, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free, or bring your own model. Windows and Mac.",
+    "Your own engineering team, on your desktop. Tell Kryex Code what you want and it plans, designs, writes and tests it, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free, or bring your own model. Windows and Mac.",
   path: "/",
 });
 

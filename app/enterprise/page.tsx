@@ -43,13 +43,13 @@ export default function EnterprisePage() {
                 Kryex Enterprise
               </span>
               <h1>
-                The software development lifecycle, easy and accessible to everybody.{" "}
-                <span className="pd-muted">Without compromising your data or giving up control.</span>
+                Own your software development lifecycle.{" "}
+                <span className="pd-muted">Connect anything. Give up nothing.</span>
               </h1>
               <p className="pd-lede">
-                Self-hosted in your VPC or fully air-gapped. Kryex Code does the work; Kryex Admin
-                decides who can do what, on which system, with which model — and every action is
-                checked before it runs. Runs only the models you connect, inside your walls.
+                Self-hosted in your VPC or fully air-gapped. Connect your repositories, databases, tools
+                and models; Kryex Code does the work, Kryex Admin decides who can do what — and every
+                action is checked before it runs, inside your walls.
               </p>
               <div className="pd-ctas">
                 <Link className="btn btn-primary" href="/demo">Request a demo</Link>
