@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import ModelMarquee from "@/components/ModelMarquee";
 import CapabilityReveal from "@/components/CapabilityReveal";
+import Testimonials from "@/components/Testimonials";
 import Capabilities from "@/components/Capabilities";
 import { KryexPassHome } from "@/components/KryexPass";
 import IndividualPlans from "@/components/IndividualPlans";
@@ -27,6 +28,7 @@ export default function Home() {
       <Hero />
       <ModelMarquee />
       <CapabilityReveal edition="individual" />
+      <Testimonials />
       <Capabilities
         eyebrow="Your team, at work"
         title="Plan, design, build, test — in one app."
