@@ -1,0 +1,155 @@
+import { NextRequest, NextResponse, after } from "next/server";
+import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { logError } from "@/lib/safe-log";
+import { MAIL_ADDRESS, MAIL_FROM, escapeHtml, isMailConfigured, makeTransporter } from "@/lib/mailer";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Careers applications (app/careers/*, components/CareersApplyForm.tsx) — through the same shared mailer as the demo
+   form and the Kryex Pass waitlist (lib/mailer.ts). Each application sends:
+     • to us: "Application: <role> — <name>", every field escaped, the sample post in full;
+     • to them: a short "we received it" confirmation (at most once a day per address, never to fake domains).
+   Same protections as /api/pass-waitlist: honeypot, minimum fill time, per-visitor + global rate limits, size caps,
+   one application per address per role per day. Only known roles are accepted.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const ROLES: Record<string, string> = { "content-marketing-intern": "Content & Community Intern" };
+const RATE_POLICY = { perIp: [{ max: 3, windowMs: 30 * 60_000 }, { max: 6, windowMs: 24 * 60 * 60_000 }], global: windows.perHour(40) };
+const MAX_BODY_BYTES = 12 * 1024;
+const MIN_FILL_TIME_MS = 4_000;         // bots submit instantly; a person pasting a prepared post still takes longer
+const EMAIL_RE = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;
+const NO_CONFIRM_DOMAIN = /(^|\.)(example\.(com|net|org)|test|invalid|localhost|local|example)$/i;
+const YEARS = new Set(["1st year", "2nd year", "3rd year", "4th year", "5th year", "Postgraduate", "Graduated"]);
+const DAY = 24 * 60 * 60_000;
+const seen = new Map<string, number>();
+
+function once(key: string): boolean {
+  const now = Date.now();
+  if (seen.size > 10000) seen.clear();
+  const last = seen.get(key);
+  if (last && now - last < DAY) return false;
+  seen.set(key, now);
+  return true;
+}
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\u0000/g, "").trim().slice(0, max) : "");
+const httpsUrl = (v: string) => (/^https:\/\/[^\s<>"']+$/i.test(v) ? v : "");
+
+function row(label: string, value: string, pre = false): string {
+  if (!value) return "";
+  return `<p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7A8090;">${label}</p>
+    <p style="margin:0 0 18px;font-size:14px;color:#F3F5F9;line-height:1.65;${pre ? "white-space:pre-wrap;" : ""}">${value}</p>`;
+}
+
+function notificationHTML(a: Record<string, string>, roleTitle: string, where: string): string {
+  const ts = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+  const link = (u: string) => (u ? `<a href="${u}" style="color:#2E90FF;text-decoration:none;">${u}</a>` : "");
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>New application — Kryex Labs</title></head>
+<body style="margin:0;padding:0;background:#06070A;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#06070A;padding:40px 20px;"><tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="background:#0F1116;border-radius:14px;overflow:hidden;">
+      <tr><td style="padding:22px 32px;border-bottom:1px solid #1A1D25;">
+        <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#2E90FF;">New application · ${roleTitle}</p>
+        <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#F3F5F9;">${a.name}</h1>
+        <p style="margin:6px 0 0;font-size:12.5px;color:#7A8090;">${a.college} · ${a.year}${where ? ` · ${where}` : ""}</p>
+      </td></tr>
+      <tr><td style="padding:28px 32px;">
+        ${row("Email", `<a href="mailto:${a.email}" style="color:#2E90FF;text-decoration:none;">${a.email}</a>`)}
+        ${row("Phone", a.phone)}
+        ${row("LinkedIn", link(a.linkedin))}
+        ${row("Writing samples", a.samples, true)}
+        ${row("Sample post about Kryex Code", a.post, true)}
+        ${row("Why this role", a.why, true)}
+        <p style="margin:24px 0 0;font-size:11px;color:#545A69;">Received: ${ts} IST</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+}
+
+function confirmationHTML(name: string, roleTitle: string): string {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>We received your application — Kryex Labs</title></head>
+<body style="margin:0;padding:0;background:#06070A;font-family:Inter,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#06070A;padding:48px 20px;"><tr><td align="center">
+    <table width="560" cellpadding="0" cellspacing="0" style="background:#0F1116;border-radius:16px;overflow:hidden;">
+      <tr><td style="height:3px;background:linear-gradient(90deg,#2E90FF 0%,#0A2460 100%);"></td></tr>
+      <tr><td style="padding:36px 44px 8px;">
+        <div style="display:inline-block;background:#F3F5F9;border-radius:8px;padding:10px 14px;margin:0 0 28px;line-height:0;">
+          <img src="https://www.kryexlabs.com/kryex-logo.png" alt="Kryex Labs" width="110" style="display:block;height:auto;" />
+        </div>
+        <h1 style="margin:0 0 8px;font-size:26px;font-weight:700;color:#F3F5F9;line-height:1.2;">Application received.</h1>
+        <p style="margin:24px 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">Hi ${name},</p>
+        <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
+          Thanks for applying for <strong style="color:#F3F5F9;">${roleTitle}</strong> at Kryex Labs. We read every
+          application ourselves, and you'll hear from us within a week, either way.
+        </p>
+        <div style="height:1px;background:#1A1D25;margin:28px 0;"></div>
+        <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
+        <p style="margin:8px 0 32px;font-size:12px;color:#545A69;">You're receiving this because this address was used to apply on kryexlabs.com/careers. If that wasn't you, ignore this email.</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const limited = checkRateLimit("careers-apply", req, RATE_POLICY);
+    if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { error: "Too many tries from this connection. Please wait a while and try again." });
+    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "That's longer than we can take — please shorten your answers." : "Malformed request." }, { status: parsed.status });
+    const b = parsed.body as Record<string, unknown>;
+    const role = str(b.role, 60);
+    const roleTitle = ROLES[role];
+    if (!roleTitle) return NextResponse.json({ error: "That role isn't open." }, { status: 400 });
+    const a = {
+      name: str(b.name, 100), email: str(b.email, 254), phone: str(b.phone, 20).replace(/[^\d+()\s-]/g, ""),
+      college: str(b.college, 160), year: str(b.year, 20), linkedin: httpsUrl(str(b.linkedin, 300)),
+      samples: str(b.samples, 1000), post: str(b.post, 3000), why: str(b.why, 800),
+    };
+    if (!a.name || !a.college || !YEARS.has(a.year) || a.post.length < 200) {
+      return NextResponse.json({ error: "Please fill in your name, college, year and the sample post (at least 200 characters)." }, { status: 400 });
+    }
+    if (!EMAIL_RE.test(a.email)) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    // Bots: a filled honeypot or an instant submit get a quiet success and no email.
+    if ((typeof b.website === "string" && b.website.trim()) || (typeof b.loadedAt === "number" && Date.now() - b.loadedAt < MIN_FILL_TIME_MS)) {
+      return NextResponse.json({ ok: true });
+    }
+    if (!isMailConfigured()) {
+      logError("careers-apply: SMTP_PASSWORD not set");
+      return NextResponse.json({ error: "Applications aren't open right now. Please try again later." }, { status: 503 });
+    }
+    if (!once(`${role}:${a.email.toLowerCase()}`)) return NextResponse.json({ ok: true, already: true });
+
+    const safe = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, escapeHtml(v)])) as Record<string, string>;
+    const city = req.headers.get("x-vercel-ip-city");
+    const country = req.headers.get("x-vercel-ip-country");
+    const where = escapeHtml([city ? decodeURIComponent(city) : "", country || ""].filter(Boolean).join(", ")).slice(0, 120);
+    const domain = a.email.split("@").pop()?.toLowerCase() || "";
+    const confirm = !NO_CONFIRM_DOMAIN.test(domain) && once(`confirm:${a.email.toLowerCase()}`);
+
+    after(async () => {
+      const transporter = makeTransporter();
+      const send = async (opts: Parameters<typeof transporter.sendMail>[0], what: string) => {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try { await transporter.sendMail(opts); return; } catch (e) {
+            if (attempt === 2) logError(`careers-apply: ${what} failed twice`, e);
+            else await new Promise((r) => setTimeout(r, 1500));
+          }
+        }
+      };
+      await send({ from: MAIL_FROM, to: MAIL_ADDRESS, replyTo: a.email,
+        subject: `Application: ${roleTitle} — ${a.name}`.slice(0, 200),
+        html: notificationHTML(safe, roleTitle, where) }, "notification");
+      if (confirm) {
+        await send({ from: MAIL_FROM, to: a.email, subject: `We received your application — ${roleTitle}`,
+          html: confirmationHTML(safe.name, roleTitle) }, "confirmation");
+      }
+    });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    logError("careers-apply", e);
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  }
+}

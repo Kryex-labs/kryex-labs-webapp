@@ -23,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/status`, changeFrequency: "always", priority: 0.6 },
     { url: `${BASE_URL}/legal/eula`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/about`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/careers`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${BASE_URL}/careers/content-marketing-intern`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE_URL}/demo`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/faq`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE_URL}/air-gapped-ai-coding-agent`, changeFrequency: "monthly", priority: 0.85 },

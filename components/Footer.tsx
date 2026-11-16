@@ -171,7 +171,7 @@ export default function Footer() {
               <li><Link href="/about">About</Link></li>
               <li><Link href="/demo">Contact</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
-              <li className="foot-soon"><span>Careers<em className="foot-soon-tag">Soon</em></span></li>
+              <li><Link href="/careers">Careers</Link></li>
               <li><Link href="/blog">Blog</Link></li>
               <li><Link href="/status">Status</Link></li>
             </ul>
