@@ -90,3 +90,5 @@
 .careers-alt:hover { text-decoration: underline; }
 .careers-form input.careers-file { padding: 8px 10px; font-size: 13px; color: var(--text-2); }
 .careers-file::file-selector-button { margin-right: 10px; padding: 5px 10px; border: 0; border-radius: 7px; background: var(--surface-3); color: var(--text-1); font: inherit; font-size: 12.5px; cursor: pointer; }
+.careers-contact { margin: 18px 0 0; font-size: 13.5px; color: var(--text-3); }
+.careers-contact a { color: var(--text-1); }

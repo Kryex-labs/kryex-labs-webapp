@@ -74,6 +74,7 @@ export default function CareersPage() {
               <li><b>A short call</b><span>Plus a small live task, close to the real work — shortlisted applicants only. No take-home assignment.</span></li>
               <li><b>Start</b><span>With real work from day one, and someone to ask.</span></li>
             </ol>
+            <p className="careers-contact">Questions? Email <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a>.</p>
           </div>
         </section>
       </main>

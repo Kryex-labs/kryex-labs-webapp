@@ -104,6 +104,7 @@ export default function ContentInternPage() {
               profile and paste the link here.
             </p>
             <CareersApplyForm role="content-marketing-intern" roleTitle="Content & Community Intern" />
+            <p className="careers-contact">Questions about this role? Email <a href="mailto:deepak@kryexlabs.com">deepak@kryexlabs.com</a>.</p>
           </aside>
         </div>
       </main>

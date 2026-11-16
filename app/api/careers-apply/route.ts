@@ -9,13 +9,14 @@ export const dynamic = "force-dynamic";
 /* ═══════════════════════════════════════════════════════════════════════
    Careers applications (app/careers/*, components/CareersApplyForm.tsx) — through the same shared mailer as the demo
    form and the Kryex Pass waitlist (lib/mailer.ts). Each application sends:
-     • to us: "Application: <role> — <name>", every field escaped, the LinkedIn post link first (or the post text), the
+     • to us: "New application: <role> — <name>", every field escaped, the LinkedIn post link first (or the post text), the
        resume attached (PDF, checked by its %PDF header, never stored or sent back);
-     • to them: a short "we received it" confirmation (at most once a day per address, never to fake domains).
+     • to them: a thank-you (Reply-To the careers contact) (at most once a day per address, never to fake domains).
    Same protections as /api/pass-waitlist: honeypot, minimum fill time, per-visitor + global rate limits, size caps,
    one application per address per role per day. Only known roles are accepted.
    ═══════════════════════════════════════════════════════════════════════ */
 
+const CAREERS_CONTACT = "deepak@kryexlabs.com";   // applicants can reply straight to the founder
 const ROLES: Record<string, string> = { "content-marketing-intern": "Content & Community Intern" };
 const RATE_POLICY = { perIp: [{ max: 3, windowMs: 30 * 60_000 }, { max: 6, windowMs: 24 * 60 * 60_000 }], global: windows.perHour(40) };
 const RESUME_MAX = 2 * 1024 * 1024;
@@ -88,11 +89,14 @@ function confirmationHTML(name: string, roleTitle: string): string {
         <div style="display:inline-block;background:#F3F5F9;border-radius:8px;padding:10px 14px;margin:0 0 28px;line-height:0;">
           <img src="https://www.kryexlabs.com/kryex-logo.png" alt="Kryex Labs" width="110" style="display:block;height:auto;" />
         </div>
-        <h1 style="margin:0 0 8px;font-size:26px;font-weight:700;color:#F3F5F9;line-height:1.2;">Application received.</h1>
+        <h1 style="margin:0 0 8px;font-size:26px;font-weight:700;color:#F3F5F9;line-height:1.2;">Thank you for applying.</h1>
         <p style="margin:24px 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">Hi ${name},</p>
         <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
-          Thanks for applying for <strong style="color:#F3F5F9;">${roleTitle}</strong> at Kryex Labs. We read every
-          application ourselves. If it's a fit, we'll email you to set up a call.
+          Thank you for applying for <strong style="color:#F3F5F9;">${roleTitle}</strong> at Kryex Labs. We've received
+          your application and will get back to you with an update.
+        </p>
+        <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
+          Questions in the meantime? Just reply to this email.
         </p>
         <div style="height:1px;background:#1A1D25;margin:28px 0;"></div>
         <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
@@ -101,6 +105,31 @@ function confirmationHTML(name: string, roleTitle: string): string {
     </table>
   </td></tr></table>
 </body></html>`;
+}
+
+/* Forward one application to Kryex Cloud (POST <KRYEX_CLOUD_URL>/v1/careers/applications, header X-Careers-Key).
+   Off until both CAREERS_INGEST_KEY and KRYEX_CLOUD_URL are set. Body shape is provisional until kryex-cloud's contract
+   lands; the resume travels as base64. Never logs field contents. */
+async function saveApplication(fields: Record<string, string>, resume: Buffer) {
+  const key = process.env.CAREERS_INGEST_KEY;
+  const base = (process.env.KRYEX_CLOUD_URL || "").replace(/\/+$/, "");
+  if (!key || !/^https:\/\//.test(base)) return;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const r = await fetch(`${base}/v1/careers/applications`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Careers-Key": key },
+        body: JSON.stringify({ ...fields, resume_pdf_base64: resume.toString("base64") }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (r.ok) return;
+      if (r.status < 500) { logError(`careers-apply: save refused (HTTP ${r.status})`); return; }
+    } catch (e) {
+      if (attempt === 2) { logError("careers-apply: save failed twice", e); return; }
+    }
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  logError("careers-apply: save failed twice (server error)");
 }
 
 export async function POST(req: NextRequest) {
@@ -153,7 +182,8 @@ export async function POST(req: NextRequest) {
     const safe = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, escapeHtml(v)])) as Record<string, string>;
     const city = req.headers.get("x-vercel-ip-city");
     const country = req.headers.get("x-vercel-ip-country");
-    const where = escapeHtml([city ? safeDecode(city) : "", country || ""].filter(Boolean).join(", ")).slice(0, 120);
+    const rawWhere = [city ? safeDecode(city) : "", country || ""].filter(Boolean).join(", ").slice(0, 120);
+    const where = escapeHtml(rawWhere);
     const domain = a.email.split("@").pop()?.toLowerCase() || "";
     const confirm = !NO_CONFIRM_DOMAIN.test(domain) && once(`confirm:${a.email.toLowerCase()}`);
 
@@ -168,14 +198,18 @@ export async function POST(req: NextRequest) {
         }
       };
       await send({ from: MAIL_FROM, to: MAIL_ADDRESS, replyTo: a.email,
-        subject: `Application: ${roleTitle} — ${a.name}`.slice(0, 200),
+        subject: `New application: ${roleTitle} — ${a.name}`.slice(0, 200),
         html: notificationHTML(safe, roleTitle, where),
         attachments: [{ filename: resumeName, content: pdf, contentType: "application/pdf" }] }, "notification");
       if (confirm) {
-        await send({ from: MAIL_FROM, to: a.email, subject: `We received your application — ${roleTitle}`,
+        await send({ from: MAIL_FROM, to: a.email, replyTo: CAREERS_CONTACT,
+          subject: `Thank you for applying — ${roleTitle} at Kryex Labs`,
           html: confirmationHTML(safe.name, roleTitle) }, "confirmation");
       }
     });
+    // Saved for the Applicants page in Kryex Admin (kryex-cloud), only once that's configured. Runs on its own, so a
+    // slow or failing save never delays or blocks the emails above.
+    after(() => saveApplication({ role, roleTitle, ...a, where: rawWhere, resumeName }, pdf));
     return NextResponse.json({ ok: true });
   } catch (e) {
     logError("careers-apply", e);
