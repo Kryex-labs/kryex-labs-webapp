@@ -108,8 +108,9 @@ function confirmationHTML(name: string, roleTitle: string): string {
 }
 
 /* Forward one application to Kryex Cloud (POST <KRYEX_CLOUD_URL>/v1/careers/applications, header X-Careers-Key).
-   Off until both CAREERS_INGEST_KEY and KRYEX_CLOUD_URL are set. Body shape is provisional until kryex-cloud's contract
-   lands; the resume travels as base64. Never logs field contents. */
+   Off until both CAREERS_INGEST_KEY and KRYEX_CLOUD_URL are set. Contract: kryex-cloud migration 084 / careers endpoint
+   (200 {ok,id[,duplicate]}, 422/413 validation, 401 wrong key, 503 not configured). The resume travels as base64.
+   Never logs field contents; the key never reaches the browser. */
 async function saveApplication(fields: Record<string, string>, resume: Buffer) {
   const key = process.env.CAREERS_INGEST_KEY;
   const base = (process.env.KRYEX_CLOUD_URL || "").replace(/\/+$/, "");
@@ -119,8 +120,13 @@ async function saveApplication(fields: Record<string, string>, resume: Buffer) {
       const r = await fetch(`${base}/v1/careers/applications`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Careers-Key": key },
-        body: JSON.stringify({ ...fields, resume_pdf_base64: resume.toString("base64") }),
-        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({
+          role: fields.role, name: fields.name, email: fields.email, phone: fields.phone, college: fields.college,
+          year: fields.year, linkedin: fields.linkedin, post_url: fields.postUrl, post_text: fields.post,
+          samples: fields.samples, why: fields.why, location: fields.where,
+          resume_name: fields.resumeName, resume_b64: resume.toString("base64"),
+        }),
+        signal: AbortSignal.timeout(10_000),
       });
       if (r.ok) return;
       if (r.status < 500) { logError(`careers-apply: save refused (HTTP ${r.status})`); return; }
@@ -209,7 +215,7 @@ export async function POST(req: NextRequest) {
     });
     // Saved for the Applicants page in Kryex Admin (kryex-cloud), only once that's configured. Runs on its own, so a
     // slow or failing save never delays or blocks the emails above.
-    after(() => saveApplication({ role, roleTitle, ...a, where: rawWhere, resumeName }, pdf));
+    after(() => saveApplication({ role, ...a, where: rawWhere, resumeName }, pdf));
     return NextResponse.json({ ok: true });
   } catch (e) {
     logError("careers-apply", e);
