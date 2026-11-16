@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             icon={I.Lock}
             kicker="Legal"
             title="Privacy Policy"
-            lede="Last updated August 2026. This covers kryexlabs.com — this website. It does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
+            lede="Last updated November 2026. This covers kryexlabs.com — this website — and Kryex Code on the web at app.kryexlabs.com (section 10). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
           />
 
           <div className="docs-content">
@@ -41,7 +41,8 @@ export default function PrivacyPage() {
               submit the demo form, or use the AI assistant embedded on the site. It does not
               govern how Kryex Code — the product — handles your organization&apos;s code, data,
               or credentials once you deploy it; that is governed by your own infrastructure&apos;s
-              security boundary and, once you&apos;re a customer, by a separate agreement.
+              security boundary and, once you&apos;re a customer, by a separate agreement. The one
+              exception is Kryex Code on the web, covered in <a href="#kryex-code-web">section 10</a>.
             </p>
 
             <h2 id="what-we-collect">2. What we collect</h2>
@@ -158,14 +159,26 @@ export default function PrivacyPage() {
               don&apos;t knowingly collect information from anyone under 16.
             </p>
 
-            <h2 id="changes">10. Changes to this policy</h2>
+            <h2 id="kryex-code-web">10. Kryex Code on the web</h2>
+            <p>
+              Kryex Code on the web (app.kryexlabs.com). When you use Kryex Code in your browser, your sessions
+              and files are kept on the private disk of your own cloud machine, not in a shared database. So that
+              the Kryex Code desktop app can list your cloud sessions without starting that machine, Kryex Cloud
+              keeps a short list of them: each session&apos;s title, whether it&apos;s a Chat or a Code session, its
+              GitHub repository name, and when it was last updated. Never the conversation itself. We also keep
+              the computers you&apos;ve allowed to open your cloud machine (their name, platform and last IP
+              address), and a security log of when they connected. The session list and your allowed computers
+              are deleted when you delete your account, and you can remove an allowed computer at any time.
+            </p>
+
+            <h2 id="changes">11. Changes to this policy</h2>
             <p>
               If what this site actually collects changes, this page changes with it — the date at
               the top will move, and material changes will be called out here, not buried in a
               version history you have to dig for.
             </p>
 
-            <h2 id="contact">11. Contact</h2>
+            <h2 id="contact">12. Contact</h2>
             <p>
               Questions about this policy, or a request regarding your data: <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>.
             </p>
