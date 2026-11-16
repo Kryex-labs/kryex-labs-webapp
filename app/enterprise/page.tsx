@@ -53,9 +53,7 @@ export default function EnterprisePage() {
               </p>
               <div className="pd-ctas">
                 <Link className="btn btn-primary" href="/demo">Request a demo</Link>
-                <Link className="btn btn-outline" href="/security">
-                  Security overview <I.ArrowRight className="ico" />
-                </Link>
+                <a className="btn btn-outline" href="#start">Start for free</a>
               </div>
             </div>
             <div className="pd-stage">
@@ -133,6 +131,16 @@ export default function EnterprisePage() {
               <Link className="btn btn-primary" href="/demo">Request a demo</Link>
               <Link className="btn btn-outline" href="/pricing">Pricing</Link>
             </div>
+          </div>
+        </section>
+
+        {/* No sales call needed to begin: one person starts on free Kryex Code (self-signup creates a free
+            individual account, kryex-cloud /signup/request), and the organization moves to Enterprise with us. */}
+        <section className="ent-start" id="start">
+          <div className="wrap">
+            <h2>Get started on your own.</h2>
+            <p>Try Kryex Code free on your own machine today. Bring your team onto Kryex Enterprise when you&apos;re ready.</p>
+            <Link className="btn btn-outline" href="/download">Start for free</Link>
           </div>
         </section>
       </main>

@@ -13,7 +13,7 @@ export default function IndividualPlans() {
     <section className="ipl" id="plans">
       <div className="wrap">
         <h2 className="ipl-h2">
-          Three ways to put your team to work. <span className="ipl-muted">In your browser or on your desktop — the same Kryex Code.</span>
+          Three ways to use Kryex Code. <span className="ipl-muted">In your browser or on your desktop.</span>
         </h2>
 
         <div className="ipl-grid">
@@ -45,7 +45,7 @@ export default function IndividualPlans() {
             <span className="ipl-tier">
               Kryex Pass <em className="ipl-soon">Coming soon</em>
             </span>
-            <h3>One pass, any model.</h3>
+            <h3>One pass. Any model. No markup.</h3>
             <p>
               Pay Kryex once and get credits for whichever model you want to use — no separate keys
               or accounts with each provider.

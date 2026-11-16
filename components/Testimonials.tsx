@@ -51,7 +51,7 @@ export default function Testimonials() {
           From engineers at Takumi
         </span>
         <h2 id="tm-title" className="tm-h2">
-          Already on the team.
+          In their own words.
         </h2>
 
         <figure className="tm-lead">

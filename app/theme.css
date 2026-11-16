@@ -179,6 +179,11 @@ body .pd-kicker { color: var(--text-3); }
 }
 .ent-cta-muted { color: var(--text-3); }
 .ent-cta .pd-ctas { margin-top: 32px; }
+/* "Get started on your own" — a quiet self-serve way in under the demo call to action. */
+.ent-start { padding: 72px 0 88px; border-top: 1px solid var(--line); }
+.ent-start h2 { margin: 0; font: 500 clamp(26px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--text-1); }
+.ent-start p { margin: 10px 0 0; max-width: 560px; font-size: 15.5px; line-height: 1.55; color: var(--text-2); }
+.ent-start .btn { margin-top: 24px; height: 44px; padding: 0 20px; }
 
 /* ── Hero: the real Kryex Code app (components/KryexCodeLive.tsx) ───── */
 .kcl { width: 100%; }

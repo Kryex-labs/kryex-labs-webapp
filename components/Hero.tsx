@@ -109,19 +109,19 @@ export default function Hero() {
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>
-                Your own engineering team.
+                Say what you want built.
               </span>
             </span>
             <span className="reveal-line-mask">
               <span className="reveal-line hero-line-muted" ref={line2Ref}>
-                One click away.
+                Kryex Code builds it.
               </span>
             </span>
           </h1>
 
           <p className="hero-sub" ref={subRef}>
-            Tell Kryex Code what you want. It plans it, designs it, writes and tests the code, and hands
-            you the finished thing — on whichever model you choose.
+            It plans the work, writes and tests the code, and hands you the finished thing — on
+            whichever model you choose.
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
@@ -155,7 +155,7 @@ export default function Hero() {
           <KryexCodeLive />
           <p className="stage-caption">
             <I.Shield className="ico" />
-            Your team at work, in a real session: Kryex Code sketches a landing page, builds it and serves
+            A real session: Kryex Code sketches a landing page, builds it and serves
             it, then turns a CSV of invoices into a live revenue dashboard. Open the earlier sessions too.
           </p>
         </div>

@@ -56,9 +56,7 @@ const BEATS_ALL = [
   },
 ];
 
-/* Individual edition: the four things your own engineering team does,
-   on your machine (the home page's "Your own engineering team. On your
-   desktop."). Same facts as the Enterprise beats, told as a team. */
+/* Individual edition: the four things Kryex Code does for you. Same facts as the Enterprise beats. */
 const BEATS_INDIVIDUAL = [
   { h: "It plans the work.", s: "A live checklist you sign off before it touches anything — and you watch every step get done." },
   { h: "It splits the work.", s: "Big jobs go to subagents that work side by side, each with its own tracked budget." },

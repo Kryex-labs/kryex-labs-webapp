@@ -74,7 +74,7 @@ export default function WebPage() {
             <div className="pd-hero-head">
               <span className="pd-kicker"><I.Globe className="ico" />Kryex Code on the web</span>
               <h1>
-                Your own engineering team. <span className="pd-muted">Right in your browser.</span>
+                Kryex Code. <span className="pd-muted">Right in your browser.</span>
               </h1>
               <p className="pd-lede">
                 The same Kryex Code, nothing to install. Tell it what you want — it plans it, designs it, writes and

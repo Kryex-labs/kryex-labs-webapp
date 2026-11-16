@@ -263,9 +263,9 @@ export default function KryexPass() {
         <div className="wrap">
           <span className="kp-eyebrow">Kryex Pass <em>Coming soon</em></span>
           <h1>
-            One pass.
+            One pass. Any model.
             <br />
-            <span className="kp-muted">Every model.</span>
+            <span className="kp-muted">No markup.</span>
           </h1>
           <p className="kp-sub">
             Pay Kryex once and use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more inside Kryex Code. No API keys,
@@ -367,7 +367,7 @@ export function KryexPassHome() {
       <div className="wrap">
         <span className="kp-eyebrow">Kryex Pass <em>Coming soon</em></span>
         <h2 id="kp-home-title">
-          One pass. <span className="kp-muted">Every model.</span>
+          One pass. Any model. <span className="kp-muted">No markup.</span>
         </h2>
         <p className="kp-sub">
           Pay Kryex once and use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more inside Kryex Code. No API keys, no

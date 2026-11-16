@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { brandMark } from "../lib/og-brand";
 
 export const runtime = "edge";
-export const alt = "Kryex Code — your own engineering team, one click away";
+export const alt = "Kryex Code — say what you want built, Kryex Code builds it";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -43,7 +43,7 @@ export default async function OpengraphImage() {
             maxWidth: 980,
           }}
         >
-          Your own engineering team. One click away.
+          Say what you want built. Kryex Code builds it.
         </div>
 
         <div
