@@ -111,10 +111,11 @@ function confirmationHTML(name: string, roleTitle: string): string {
    Off until both CAREERS_INGEST_KEY and KRYEX_CLOUD_URL are set. Contract: kryex-cloud migration 084 / careers endpoint
    (200 {ok,id[,duplicate]}, 422/413 validation, 401 wrong key, 503 not configured). The resume travels as base64.
    Never logs field contents; the key never reaches the browser. */
-async function saveApplication(fields: Record<string, string>, resume: Buffer) {
+/* true = saved, false = tried and failed, null = storage not configured. */
+async function saveApplication(fields: Record<string, string>, resume: Buffer): Promise<boolean | null> {
   const key = process.env.CAREERS_INGEST_KEY;
   const base = (process.env.KRYEX_CLOUD_URL || "").replace(/\/+$/, "");
-  if (!key || !/^https:\/\//.test(base)) return;
+  if (!key || !/^https:\/\//.test(base)) return null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const r = await fetch(`${base}/v1/careers/applications`, {
@@ -128,14 +129,15 @@ async function saveApplication(fields: Record<string, string>, resume: Buffer) {
         }),
         signal: AbortSignal.timeout(10_000),
       });
-      if (r.ok) return;
-      if (r.status < 500) { logError(`careers-apply: save refused (HTTP ${r.status})`); return; }
+      if (r.ok) return true;
+      if (r.status < 500) { logError(`careers-apply: save refused (HTTP ${r.status})`); return false; }
     } catch (e) {
-      if (attempt === 2) { logError("careers-apply: save failed twice", e); return; }
+      if (attempt === 2) { logError("careers-apply: save failed twice", e); return false; }
     }
     await new Promise((res) => setTimeout(res, 1500));
   }
   logError("careers-apply: save failed twice (server error)");
+  return false;
 }
 
 export async function POST(req: NextRequest) {
@@ -194,6 +196,8 @@ export async function POST(req: NextRequest) {
     const confirm = !NO_CONFIRM_DOMAIN.test(domain) && once(`confirm:${a.email.toLowerCase()}`);
 
     after(async () => {
+      // Save first (for the Applicants page), then email; a failed save only marks the notification's subject.
+      const saved = await saveApplication({ role, ...a, where: rawWhere, resumeName }, pdf);
       const transporter = makeTransporter();
       const send = async (opts: Parameters<typeof transporter.sendMail>[0], what: string) => {
         for (let attempt = 1; attempt <= 2; attempt++) {
@@ -204,7 +208,7 @@ export async function POST(req: NextRequest) {
         }
       };
       await send({ from: MAIL_FROM, to: MAIL_ADDRESS, replyTo: a.email,
-        subject: `New application: ${roleTitle} — ${a.name}`.slice(0, 200),
+        subject: `New application: ${roleTitle} — ${a.name}`.slice(0, 170) + (saved === false ? " (not saved to Applicants)" : ""),
         html: notificationHTML(safe, roleTitle, where),
         attachments: [{ filename: resumeName, content: pdf, contentType: "application/pdf" }] }, "notification");
       if (confirm) {
@@ -213,9 +217,6 @@ export async function POST(req: NextRequest) {
           html: confirmationHTML(safe.name, roleTitle) }, "confirmation");
       }
     });
-    // Saved for the Applicants page in Kryex Admin (kryex-cloud), only once that's configured. Runs on its own, so a
-    // slow or failing save never delays or blocks the emails above.
-    after(() => saveApplication({ role, ...a, where: rawWhere, resumeName }, pdf));
     return NextResponse.json({ ok: true });
   } catch (e) {
     logError("careers-apply", e);
