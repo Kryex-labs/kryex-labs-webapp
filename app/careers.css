@@ -92,3 +92,11 @@
 .careers-file::file-selector-button { margin-right: 10px; padding: 5px 10px; border: 0; border-radius: 7px; background: var(--surface-3); color: var(--text-1); font: inherit; font-size: 12.5px; cursor: pointer; }
 .careers-contact { margin: 18px 0 0; font-size: 13.5px; color: var(--text-3); }
 .careers-contact a { color: var(--text-1); }
+.careers-post { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.careers-post legend { padding: 0; margin-bottom: 2px; font-size: 13px; font-weight: 500; color: var(--text-1); }
+.careers-seg { display: inline-flex; align-self: flex-start; padding: 3px; gap: 2px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.careers-seg button { padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.careers-seg button.on { background: var(--surface-3); color: var(--text-1); }
+.careers-post .careers-sr-label { font-size: 12.5px; font-weight: 400; color: var(--text-3); }
+.careers-task { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.careers-task a { color: var(--text-1); }

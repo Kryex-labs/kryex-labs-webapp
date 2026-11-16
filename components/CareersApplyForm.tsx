@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 /* The application form on a careers role page. Posts multipart/form-data to /api/careers-apply (honeypot + minimum
    fill time + rate limits + PDF check on the server). The task instead of a cover letter: use Kryex Code, publish a
-   LinkedIn post about it, paste the link (or, if they'd rather not publish yet, the post text). */
+   LinkedIn post about what they tried, then send it published (the link) or as a draft (the text) — their choice. */
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Postgraduate", "Graduated"];
 const POST_MAX = 3000;
@@ -18,7 +18,7 @@ type Props = { role: string; roleTitle: string };
 export default function CareersApplyForm({ role, roleTitle }: Props) {
   const [f, setF] = useState({ name: "", email: "", phone: "", college: "", year: "", linkedin: "", postUrl: "", post: "", samples: "", why: "" });
   const [resume, setResume] = useState<File | null>(null);
-  const [showText, setShowText] = useState(false);
+  const [mode, setMode] = useState<"draft" | "link">("draft");
   const [honey, setHoney] = useState("");
   const [loadedAt] = useState(() => Date.now());
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -46,18 +46,16 @@ export default function CareersApplyForm({ role, roleTitle }: Props) {
     }
     if (!PROFILE_RE.test(f.linkedin.trim())) { setErr("Please add your LinkedIn profile link (https://www.linkedin.com/in/…)."); return; }
     if (!resume) { setErr("Please attach your resume (PDF, up to 2 MB)."); return; }
-    const url = f.postUrl.trim();
-    if (url && !POST_LINK_RE.test(url)) { setErr("The post link should be a LinkedIn link (https://www.linkedin.com/…)."); return; }
-    if (!url && f.post.trim().length < POST_MIN) {
-      setErr(showText
-        ? `The post looks very short — write the post you'd really publish (at least ${POST_MIN} characters).`
-        : "Please paste the link to your LinkedIn post about Kryex Code — or paste the post text instead.");
-      return;
+    const url = mode === "link" ? f.postUrl.trim() : "";
+    const draft = mode === "draft" ? f.post.trim() : "";
+    if (mode === "link" && !POST_LINK_RE.test(url)) { setErr("Please paste the link to your LinkedIn post (https://www.linkedin.com/…)."); return; }
+    if (mode === "draft" && draft.length < POST_MIN) {
+      setErr(`Your draft looks very short — write the post you'd really publish (at least ${POST_MIN} characters).`); return;
     }
     setState("sending");
     try {
       const body = new FormData();
-      Object.entries(f).forEach(([k, v]) => body.append(k, v));
+      Object.entries({ ...f, postUrl: url, post: draft }).forEach(([k, v]) => body.append(k, v));
       body.append("role", role);
       body.append("website", honey);
       body.append("loadedAt", String(loadedAt));
@@ -102,20 +100,24 @@ export default function CareersApplyForm({ role, roleTitle }: Props) {
       <label>College &amp; course<input value={f.college} onChange={set("college")} maxLength={160} placeholder="e.g. Christ University, BA Journalism" required /></label>
       <label>LinkedIn profile<input type="url" value={f.linkedin} onChange={set("linkedin")} maxLength={300} placeholder="https://www.linkedin.com/in/…" required /></label>
 
-      <label>Link to your LinkedIn post
-        <span className="careers-hint">Use Kryex Code, then publish a post about it on your own profile: what you tried, what surprised you, why a developer should care.</span>
-        <input type="url" value={f.postUrl} onChange={set("postUrl")} maxLength={500} placeholder="https://www.linkedin.com/posts/…" />
-      </label>
-      {!showText ? (
-        <button type="button" className="careers-alt" onClick={() => setShowText(true)}>
-          Rather not publish yet? Paste the post text instead
-        </button>
-      ) : (
-        <label>Your post <em>(if you&apos;d rather not publish yet)</em>
-          <textarea value={f.post} onChange={set("post")} maxLength={POST_MAX} rows={8} />
-          <span className={`careers-count${f.post.length > POST_MAX - 200 ? " near" : ""}`}>{f.post.length.toLocaleString()} / {POST_MAX.toLocaleString()}</span>
-        </label>
-      )}
+      <fieldset className="careers-post">
+        <legend>Your LinkedIn post about Kryex Code</legend>
+        <span className="careers-hint">Write a LinkedIn post about what you tried. Publish it or send it as a draft, your choice.</span>
+        <div className="careers-seg" role="radiogroup" aria-label="How you're sending the post">
+          <button type="button" role="radio" aria-checked={mode === "draft"} className={mode === "draft" ? "on" : ""} onClick={() => setMode("draft")}>Send the draft</button>
+          <button type="button" role="radio" aria-checked={mode === "link"} className={mode === "link" ? "on" : ""} onClick={() => setMode("link")}>I published it</button>
+        </div>
+        {mode === "draft" ? (
+          <label className="careers-sr-label">Your draft
+            <textarea value={f.post} onChange={set("post")} maxLength={POST_MAX} rows={8} placeholder="Paste the post you'd publish…" />
+            <span className={`careers-count${f.post.length > POST_MAX - 200 ? " near" : ""}`}>{f.post.length.toLocaleString()} / {POST_MAX.toLocaleString()}</span>
+          </label>
+        ) : (
+          <label className="careers-sr-label">Link to your post
+            <input type="url" value={f.postUrl} onChange={set("postUrl")} maxLength={500} placeholder="https://www.linkedin.com/posts/…" />
+          </label>
+        )}
+      </fieldset>
 
       <label>Resume <em>(PDF, up to 2 MB)</em>
         <input ref={fileRef} className="careers-file" type="file" accept="application/pdf,.pdf" onChange={pickResume} required />

@@ -20,7 +20,7 @@ const ROLES = [
     href: "/careers/content-marketing-intern",
     title: "Content & Community Intern",
     team: "Marketing",
-    meta: ["Remote (India)", "Internship"],
+    meta: ["Remote (India)", "Paid, part-time internship"],
     blurb:
       "Use Kryex Code every week and turn what it really does into posts developers want to read — on LinkedIn for Kryex Labs and its founders.",
   },
@@ -69,7 +69,7 @@ export default function CareersPage() {
           <div className="wrap">
             <h2 id="how-we-hire" className="careers-h2">How we hire</h2>
             <ol className="careers-steps">
-              <li><b>Apply with your LinkedIn post</b><span>Use Kryex Code, post about it on your own profile, and send us the link with your resume. No cover letter.</span></li>
+              <li><b>Apply with a LinkedIn post</b><span>Use Kryex Code, write a LinkedIn post about what you tried, and send it with your resume — published or as a draft, your choice. No cover letter.</span></li>
               <li><b>We read every application</b><span>Ourselves, every word. If it&apos;s a fit, we email you to set up a call.</span></li>
               <li><b>A short call</b><span>Plus a small live task, close to the real work — shortlisted applicants only. No take-home assignment.</span></li>
               <li><b>Start</b><span>With real work from day one, and someone to ask.</span></li>
