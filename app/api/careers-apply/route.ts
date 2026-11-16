@@ -34,6 +34,9 @@ function once(key: string): boolean {
   return true;
 }
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\u0000/g, "").trim().slice(0, max) : "");
+// Single-line fields (they reach the email subject): no line breaks or control characters.
+const line = (v: unknown, max: number) => str(v, max).replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+const safeDecode = (v: string) => { try { return decodeURIComponent(v); } catch { return ""; } };
 const httpsUrl = (v: string) => (/^https:\/\/[^\s<>"']+$/i.test(v) ? v : "");
 
 function row(label: string, value: string, pre = false): string {
@@ -82,7 +85,7 @@ function confirmationHTML(name: string, roleTitle: string): string {
         <p style="margin:24px 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">Hi ${name},</p>
         <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
           Thanks for applying for <strong style="color:#F3F5F9;">${roleTitle}</strong> at Kryex Labs. We read every
-          application ourselves, and you'll hear from us within a week, either way.
+          application ourselves. If it's a fit, we'll email you to set up a call.
         </p>
         <div style="height:1px;background:#1A1D25;margin:28px 0;"></div>
         <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
@@ -104,8 +107,8 @@ export async function POST(req: NextRequest) {
     const roleTitle = ROLES[role];
     if (!roleTitle) return NextResponse.json({ error: "That role isn't open." }, { status: 400 });
     const a = {
-      name: str(b.name, 100), email: str(b.email, 254), phone: str(b.phone, 20).replace(/[^\d+()\s-]/g, ""),
-      college: str(b.college, 160), year: str(b.year, 20), linkedin: httpsUrl(str(b.linkedin, 300)),
+      name: line(b.name, 100), email: line(b.email, 254), phone: line(b.phone, 20).replace(/[^\d+()\s-]/g, ""),
+      college: line(b.college, 160), year: line(b.year, 20), linkedin: httpsUrl(str(b.linkedin, 300)),
       samples: str(b.samples, 1000), post: str(b.post, 3000), why: str(b.why, 800),
     };
     if (!a.name || !a.college || !YEARS.has(a.year) || a.post.length < 200) {
@@ -125,7 +128,7 @@ export async function POST(req: NextRequest) {
     const safe = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, escapeHtml(v)])) as Record<string, string>;
     const city = req.headers.get("x-vercel-ip-city");
     const country = req.headers.get("x-vercel-ip-country");
-    const where = escapeHtml([city ? decodeURIComponent(city) : "", country || ""].filter(Boolean).join(", ")).slice(0, 120);
+    const where = escapeHtml([city ? safeDecode(city) : "", country || ""].filter(Boolean).join(", ")).slice(0, 120);
     const domain = a.email.split("@").pop()?.toLowerCase() || "";
     const confirm = !NO_CONFIRM_DOMAIN.test(domain) && once(`confirm:${a.email.toLowerCase()}`);
 

@@ -46,7 +46,7 @@ export default function PrivacyPage() {
             </p>
 
             <h2 id="what-we-collect">2. What we collect</h2>
-            <p>We collect exactly five things, and nothing beyond them:</p>
+            <p>We collect exactly six things, and nothing beyond them:</p>
             <ul>
               <li>
                 <strong>Demo requests.</strong> When you submit the form on the{" "}
@@ -58,6 +58,11 @@ export default function PrivacyPage() {
                 and the interactive chat mode in the homepage product demo, send what you type — and
                 the page&apos;s own visible text, when relevant to your question — to our AI provider
                 to generate a response.
+              </li>
+              <li>
+                <strong>Job applications.</strong> When you apply on the{" "}
+                <Link href="/careers">Careers</Link> page: your name, email, phone (optional), college,
+                course and year, LinkedIn profile (optional), and what you write in the form.
               </li>
               <li>
                 <strong>Aggregate analytics.</strong> Which pages get visited, in aggregate, via
@@ -73,8 +78,8 @@ export default function PrivacyPage() {
                 not include your IP address, your name, or your email.
               </li>
               <li>
-                <strong>Abuse-prevention data.</strong> When you submit the demo form, use the
-                assistant, or click Download, your IP address is held in server memory briefly to
+                <strong>Abuse-prevention data.</strong> When you submit the demo form or a job
+                application, use the assistant, or click Download, your IP address is held in server memory briefly to
                 rate-limit abuse, then discarded. It is never written to disk.
               </li>
             </ul>
@@ -97,6 +102,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Demo request details are used to respond to you and follow up about Kryex.</li>
               <li>Assistant conversations are used only to generate the answer you asked for.</li>
+              <li>Job applications are used only to consider you for the role you applied for.</li>
               <li>Analytics are used in aggregate, to understand which pages are actually useful.</li>
               <li>Download notifications are used only to see how many people download Kryex Code, and roughly from where.</li>
               <li>Abuse-prevention data is used only to stop automated abuse of the demo form, the assistant, and the download button.</li>
@@ -119,7 +125,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Hostinger</strong> — delivers the confirmation and notification emails sent
-                after a demo request, and the download notifications described above.
+                after a demo request or a job application, and the download notifications described above.
               </li>
             </ul>
             <p>
@@ -129,7 +135,7 @@ export default function PrivacyPage() {
 
             <h2 id="retention">6. How long we keep it</h2>
             <p>
-              Demo request details and download notifications live in email, not a database —
+              Demo request details, job applications and download notifications live in email, not a database —
               retained per our normal mailbox practice, not indefinitely by design. AI assistant conversations are not persisted on
               our servers beyond the single request/response that answers your question. Analytics
               are retained in aggregate, per Vercel&apos;s standard window, and were never tied to

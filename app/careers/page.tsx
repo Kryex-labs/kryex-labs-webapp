@@ -70,9 +70,9 @@ export default function CareersPage() {
             <h2 id="how-we-hire" className="careers-h2">How we hire</h2>
             <ol className="careers-steps">
               <li><b>Apply here</b><span>A short form and one small task — no cover letters to write for the sake of it.</span></li>
-              <li><b>We read every application</b><span>You hear back within a week, either way.</span></li>
-              <li><b>A 20-minute conversation</b><span>Plus a short live task, close to the real work.</span></li>
-              <li><b>Start</b><span>With real work in your first week, and someone to ask.</span></li>
+              <li><b>We read every application</b><span>Ourselves, every word. If it&apos;s a fit, we email you to set up a call.</span></li>
+              <li><b>A short conversation</b><span>Plus a small live task, close to the real work.</span></li>
+              <li><b>Start</b><span>With real work from day one, and someone to ask.</span></li>
             </ol>
           </div>
         </section>

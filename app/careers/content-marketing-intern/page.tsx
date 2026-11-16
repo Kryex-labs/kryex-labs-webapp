@@ -40,7 +40,7 @@ export default function ContentInternPage() {
                 Kryex Code is an AI coding agent: you describe what you want built, and it reads your project, writes
                 the code, runs it and checks it — on your computer, on a Kryex cloud machine at app.kryexlabs.com, or
                 self-hosted inside a company. It works with Claude, GPT, Gemini and other models, has plugins, connects
-                to tools like GitHub, Gmail and Jira, and keeps companies in control of what agents can do.
+                to tools like GitHub, Jira and Notion, and keeps companies in control of what agents can do.
               </p>
             </section>
 

@@ -48,7 +48,7 @@ export default function CareersApplyForm({ role, roleTitle }: Props) {
         <span className="careers-done-check" aria-hidden="true">✓</span>
         <div>
           <b>Application sent.</b>
-          <p>Thanks for applying for {roleTitle}. We read every application and you&apos;ll hear from us within a week. A copy is on its way to your inbox.</p>
+          <p>Thanks for applying for {roleTitle}. We read every application ourselves. A copy is on its way to your inbox.</p>
         </div>
       </div>
     );
@@ -87,7 +87,7 @@ export default function CareersApplyForm({ role, roleTitle }: Props) {
       <button className="btn btn-primary careers-submit" type="submit" disabled={state === "sending"}>
         {state === "sending" ? "Sending…" : "Send application"}
       </button>
-      <p className="careers-privacy">We use what you send only to consider your application, and delete it within 6 months if we don&apos;t hire you.</p>
+      <p className="careers-privacy">We use what you send only to consider your application. Email support@kryexlabs.com any time and we&apos;ll delete it.</p>
     </form>
   );
 }
