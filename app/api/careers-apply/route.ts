@@ -99,7 +99,8 @@ function confirmationHTML(name: string, roleTitle: string): string {
           Questions in the meantime? Just reply to this email.
         </p>
         <div style="height:1px;background:#1A1D25;margin:28px 0;"></div>
-        <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">— The Kryex Labs team</p>
+        <p style="margin:0 0 3px;font-size:14.5px;font-weight:700;color:#F3F5F9;">Deepak Khimavath</p>
+        <p style="margin:0 0 3px;font-size:13px;color:#7A8090;">Founder, Kryex Labs</p>
         <p style="margin:8px 0 32px;font-size:12px;color:#545A69;">You're receiving this because this address was used to apply on kryexlabs.com/careers. If that wasn't you, ignore this email.</p>
       </td></tr>
     </table>
