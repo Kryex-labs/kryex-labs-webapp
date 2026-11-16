@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
+import { checkRateLimit, tooManyRequests, windows } from "@/lib/rate-limit";
 import { logError } from "@/lib/safe-log";
 import { MAIL_ADDRESS, MAIL_FROM, escapeHtml, isMailConfigured, makeTransporter } from "@/lib/mailer";
 
@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 /* ═══════════════════════════════════════════════════════════════════════
    Careers applications (app/careers/*, components/CareersApplyForm.tsx) — through the same shared mailer as the demo
    form and the Kryex Pass waitlist (lib/mailer.ts). Each application sends:
-     • to us: "Application: <role> — <name>", every field escaped, the sample post in full;
+     • to us: "Application: <role> — <name>", every field escaped, the LinkedIn post link first (or the post text), the
+       resume attached (PDF, checked by its %PDF header, never stored or sent back);
      • to them: a short "we received it" confirmation (at most once a day per address, never to fake domains).
    Same protections as /api/pass-waitlist: honeypot, minimum fill time, per-visitor + global rate limits, size caps,
    one application per address per role per day. Only known roles are accepted.
@@ -17,7 +18,10 @@ export const dynamic = "force-dynamic";
 
 const ROLES: Record<string, string> = { "content-marketing-intern": "Content & Community Intern" };
 const RATE_POLICY = { perIp: [{ max: 3, windowMs: 30 * 60_000 }, { max: 6, windowMs: 24 * 60 * 60_000 }], global: windows.perHour(40) };
-const MAX_BODY_BYTES = 12 * 1024;
+const RESUME_MAX = 2 * 1024 * 1024;
+const MAX_BODY_BYTES = RESUME_MAX + 64 * 1024;   // the resume plus the text fields and multipart overhead (Vercel's cap is 4.5 MB)
+const POST_LINK_RE = /^https:\/\/(www\.)?linkedin\.com\/[^\s<>"']+$/i;
+const PROFILE_RE = /^https:\/\/(www\.)?linkedin\.com\/in\/[^\s/?#<>"']+\/?(\?[^\s<>"']*)?$/i;
 const MIN_FILL_TIME_MS = 4_000;         // bots submit instantly; a person pasting a prepared post still takes longer
 const EMAIL_RE = /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]+$/;
 const NO_CONFIRM_DOMAIN = /(^|\.)(example\.(com|net|org)|test|invalid|localhost|local|example)$/i;
@@ -37,7 +41,6 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\u0
 // Single-line fields (they reach the email subject): no line breaks or control characters.
 const line = (v: unknown, max: number) => str(v, max).replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 const safeDecode = (v: string) => { try { return decodeURIComponent(v); } catch { return ""; } };
-const httpsUrl = (v: string) => (/^https:\/\/[^\s<>"']+$/i.test(v) ? v : "");
 
 function row(label: string, value: string, pre = false): string {
   if (!value) return "";
@@ -60,9 +63,13 @@ function notificationHTML(a: Record<string, string>, roleTitle: string, where: s
       <tr><td style="padding:28px 32px;">
         ${row("Email", `<a href="mailto:${a.email}" style="color:#2E90FF;text-decoration:none;">${a.email}</a>`)}
         ${row("Phone", a.phone)}
-        ${row("LinkedIn", link(a.linkedin))}
+        ${a.postUrl ? `<div style="margin:0 0 22px;padding:16px 18px;border-radius:10px;background:#141821;">
+          <p style="margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7A8090;">Their LinkedIn post about Kryex Code</p>
+          <a href="${a.postUrl}" style="font-size:15px;font-weight:600;color:#2E90FF;text-decoration:none;word-break:break-all;">${a.postUrl}</a></div>` : ""}
+        ${row("LinkedIn profile", link(a.linkedin))}
+        ${row("Resume", "Attached (PDF)")}
+        ${row(a.postUrl ? "Post text" : "Post text (not published)", a.post, true)}
         ${row("Writing samples", a.samples, true)}
-        ${row("Sample post about Kryex Code", a.post, true)}
         ${row("Why this role", a.why, true)}
         <p style="margin:24px 0 0;font-size:11px;color:#545A69;">Received: ${ts} IST</p>
       </td></tr>
@@ -100,23 +107,41 @@ export async function POST(req: NextRequest) {
   try {
     const limited = checkRateLimit("careers-apply", req, RATE_POLICY);
     if (!limited.ok) return tooManyRequests(limited.retryAfterSec, { error: "Too many tries from this connection. Please wait a while and try again." });
-    const parsed = await readJsonBody(req, MAX_BODY_BYTES);
-    if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "That's longer than we can take — please shorten your answers." : "Malformed request." }, { status: parsed.status });
-    const b = parsed.body as Record<string, unknown>;
+    const declared = Number(req.headers.get("content-length") || "0");
+    if (!declared || declared > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: declared ? "That's too large — keep your resume under 2 MB." : "Malformed request." }, { status: declared ? 413 : 411 });
+    }
+    if (!(req.headers.get("content-type") || "").startsWith("multipart/form-data")) return NextResponse.json({ error: "Malformed request." }, { status: 400 });
+    let form: FormData;
+    try { form = await req.formData(); } catch { return NextResponse.json({ error: "Malformed request." }, { status: 400 }); }
+    const b = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
     const role = str(b.role, 60);
     const roleTitle = ROLES[role];
     if (!roleTitle) return NextResponse.json({ error: "That role isn't open." }, { status: 400 });
     const a = {
       name: line(b.name, 100), email: line(b.email, 254), phone: line(b.phone, 20).replace(/[^\d+()\s-]/g, ""),
-      college: line(b.college, 160), year: line(b.year, 20), linkedin: httpsUrl(str(b.linkedin, 300)),
+      college: line(b.college, 160), year: line(b.year, 20), linkedin: line(b.linkedin, 300), postUrl: line(b.postUrl, 500),
       samples: str(b.samples, 1000), post: str(b.post, 3000), why: str(b.why, 800),
     };
-    if (!a.name || !a.college || !YEARS.has(a.year) || a.post.length < 200) {
-      return NextResponse.json({ error: "Please fill in your name, college, year and the sample post (at least 200 characters)." }, { status: 400 });
+    if (!a.name || !a.college || !YEARS.has(a.year)) {
+      return NextResponse.json({ error: "Please fill in your name, college and year." }, { status: 400 });
     }
+    if (!PROFILE_RE.test(a.linkedin)) return NextResponse.json({ error: "Please add your LinkedIn profile link (https://www.linkedin.com/in/…)." }, { status: 400 });
+    if (a.postUrl && !POST_LINK_RE.test(a.postUrl)) return NextResponse.json({ error: "The post link should be a LinkedIn link (https://www.linkedin.com/…)." }, { status: 400 });
+    if (!a.postUrl && a.post.length < 200) {
+      return NextResponse.json({ error: "Please paste the link to your LinkedIn post — or the post text (at least 200 characters)." }, { status: 400 });
+    }
+    // The resume: required, PDF by its content (the %PDF- header), not by its name or declared type.
+    const file = form.get("resume");
+    if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: "Please attach your resume (PDF, up to 2 MB)." }, { status: 400 });
+    if (file.size > RESUME_MAX) return NextResponse.json({ error: "Your resume is over 2 MB — please export a smaller PDF." }, { status: 413 });
+    const pdf = Buffer.from(await file.arrayBuffer());
+    if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return NextResponse.json({ error: "Please upload your resume as a PDF." }, { status: 400 });
+    const resumeName = `Resume - ${a.name.replace(/[^\p{L}\p{N} ._-]+/gu, "").slice(0, 60) || "applicant"}.pdf`;
     if (!EMAIL_RE.test(a.email)) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     // Bots: a filled honeypot or an instant submit get a quiet success and no email.
-    if ((typeof b.website === "string" && b.website.trim()) || (typeof b.loadedAt === "number" && Date.now() - b.loadedAt < MIN_FILL_TIME_MS)) {
+    const loadedAt = Number(b.loadedAt);
+    if ((b.website || "").trim() || !Number.isFinite(loadedAt) || Date.now() - loadedAt < MIN_FILL_TIME_MS) {
       return NextResponse.json({ ok: true });
     }
     if (!isMailConfigured()) {
@@ -144,7 +169,8 @@ export async function POST(req: NextRequest) {
       };
       await send({ from: MAIL_FROM, to: MAIL_ADDRESS, replyTo: a.email,
         subject: `Application: ${roleTitle} — ${a.name}`.slice(0, 200),
-        html: notificationHTML(safe, roleTitle, where) }, "notification");
+        html: notificationHTML(safe, roleTitle, where),
+        attachments: [{ filename: resumeName, content: pdf, contentType: "application/pdf" }] }, "notification");
       if (confirm) {
         await send({ from: MAIL_FROM, to: a.email, subject: `We received your application — ${roleTitle}`,
           html: confirmationHTML(safe.name, roleTitle) }, "confirmation");

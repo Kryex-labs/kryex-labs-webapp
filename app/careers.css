@@ -86,3 +86,7 @@
   .careers-row, .careers-steps { grid-template-columns: 1fr; }
   .careers-apply { padding: 18px; }
 }
+.careers-alt { align-self: flex-start; margin-top: -4px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.careers-alt:hover { text-decoration: underline; }
+.careers-form input.careers-file { padding: 8px 10px; font-size: 13px; color: var(--text-2); }
+.careers-file::file-selector-button { margin-right: 10px; padding: 5px 10px; border: 0; border-radius: 7px; background: var(--surface-3); color: var(--text-1); font: inherit; font-size: 12.5px; cursor: pointer; }

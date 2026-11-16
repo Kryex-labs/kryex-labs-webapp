@@ -98,9 +98,10 @@ export default function ContentInternPage() {
           <aside className="careers-apply" id="apply" aria-labelledby="apply-title">
             <h2 id="apply-title">Apply</h2>
             <p className="careers-apply-sub">
-              One small task instead of a cover letter: try Kryex Code (it&apos;s free —{" "}
+              One real task instead of a cover letter: use Kryex Code (free —{" "}
               <a href="https://www.kryexlabs.com/download">download it</a> or use{" "}
-              <a href="https://app.kryexlabs.com">app.kryexlabs.com</a>) and write the LinkedIn post you&apos;d publish about it.
+              <a href="https://app.kryexlabs.com">app.kryexlabs.com</a>), then publish a LinkedIn post about it on your own
+              profile and paste the link here.
             </p>
             <CareersApplyForm role="content-marketing-intern" roleTitle="Content & Community Intern" />
           </aside>

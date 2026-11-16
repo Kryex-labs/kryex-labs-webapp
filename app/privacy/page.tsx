@@ -62,7 +62,8 @@ export default function PrivacyPage() {
               <li>
                 <strong>Job applications.</strong> When you apply on the{" "}
                 <Link href="/careers">Careers</Link> page: your name, email, phone (optional), college,
-                course and year, LinkedIn profile (optional), and what you write in the form.
+                course and year, your LinkedIn profile, the link to your post (or its text), your resume (a PDF,
+                sent to us by email — not stored on this website), and what else you write in the form.
               </li>
               <li>
                 <strong>Aggregate analytics.</strong> Which pages get visited, in aggregate, via

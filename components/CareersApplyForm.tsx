@@ -1,38 +1,68 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-/* The application form on a careers role page. Posts to /api/careers-apply (honeypot + minimum fill time + rate limits
-   on the server). The sample post is the one task we ask for instead of a cover letter. */
+/* The application form on a careers role page. Posts multipart/form-data to /api/careers-apply (honeypot + minimum
+   fill time + rate limits + PDF check on the server). The task instead of a cover letter: use Kryex Code, publish a
+   LinkedIn post about it, paste the link (or, if they'd rather not publish yet, the post text). */
 
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Postgraduate", "Graduated"];
 const POST_MAX = 3000;
+const POST_MIN = 200;
+const RESUME_MAX = 2 * 1024 * 1024;
+const POST_LINK_RE = /^https:\/\/(www\.)?linkedin\.com\/\S+$/i;
+const PROFILE_RE = /^https:\/\/(www\.)?linkedin\.com\/in\/[^\s/?#]+\/?(\?\S*)?$/i;
 
 type Props = { role: string; roleTitle: string };
 
 export default function CareersApplyForm({ role, roleTitle }: Props) {
-  const [f, setF] = useState({ name: "", email: "", phone: "", college: "", year: "", linkedin: "", samples: "", post: "", why: "" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", college: "", year: "", linkedin: "", postUrl: "", post: "", samples: "", why: "" });
+  const [resume, setResume] = useState<File | null>(null);
+  const [showText, setShowText] = useState(false);
   const [honey, setHoney] = useState("");
   const [loadedAt] = useState(() => Date.now());
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setF({ ...f, [k]: e.target.value });
 
-  async function send() {
+  function pickResume(e: React.ChangeEvent<HTMLInputElement>) {
     setErr("");
-    if (!f.name.trim() || !f.email.trim() || !f.college.trim() || !f.year || !f.post.trim()) {
-      setErr("Please fill in your name, email, college, year and the sample post.");
+    const file = e.target.files?.[0] || null;
+    if (file && (file.size > RESUME_MAX || !/\.pdf$/i.test(file.name))) {
+      setErr(file.size > RESUME_MAX ? "Your resume is over 2 MB — please export a smaller PDF." : "Please upload your resume as a PDF.");
+      setResume(null);
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
-    if (f.post.trim().length < 200) { setErr("The sample post looks very short — write the post you'd really publish (at least 200 characters)."); return; }
+    setResume(file);
+  }
+
+  async function send() {
+    setErr("");
+    if (!f.name.trim() || !f.email.trim() || !f.college.trim() || !f.year) {
+      setErr("Please fill in your name, email, college and year."); return;
+    }
+    if (!PROFILE_RE.test(f.linkedin.trim())) { setErr("Please add your LinkedIn profile link (https://www.linkedin.com/in/…)."); return; }
+    if (!resume) { setErr("Please attach your resume (PDF, up to 2 MB)."); return; }
+    const url = f.postUrl.trim();
+    if (url && !POST_LINK_RE.test(url)) { setErr("The post link should be a LinkedIn link (https://www.linkedin.com/…)."); return; }
+    if (!url && f.post.trim().length < POST_MIN) {
+      setErr(showText
+        ? `The post looks very short — write the post you'd really publish (at least ${POST_MIN} characters).`
+        : "Please paste the link to your LinkedIn post about Kryex Code — or paste the post text instead.");
+      return;
+    }
     setState("sending");
     try {
-      const r = await fetch("/api/careers-apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...f, role, website: honey, loadedAt }),
-      });
+      const body = new FormData();
+      Object.entries(f).forEach(([k, v]) => body.append(k, v));
+      body.append("role", role);
+      body.append("website", honey);
+      body.append("loadedAt", String(loadedAt));
+      body.append("resume", resume, resume.name);
+      const r = await fetch("/api/careers-apply", { method: "POST", body });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setState("idle"); setErr(j.error || "Something went wrong. Please try again."); return; }
       setState("done");
@@ -70,14 +100,28 @@ export default function CareersApplyForm({ role, roleTitle }: Props) {
         </label>
       </div>
       <label>College &amp; course<input value={f.college} onChange={set("college")} maxLength={160} placeholder="e.g. Christ University, BA Journalism" required /></label>
-      <label>LinkedIn profile <em>(optional)</em><input type="url" value={f.linkedin} onChange={set("linkedin")} maxLength={300} placeholder="https://www.linkedin.com/in/…" /></label>
-      <label>Anything you&apos;ve written <em>(optional — links to posts, a blog, a portfolio)</em>
-        <textarea value={f.samples} onChange={set("samples")} maxLength={1000} rows={2} />
+      <label>LinkedIn profile<input type="url" value={f.linkedin} onChange={set("linkedin")} maxLength={300} placeholder="https://www.linkedin.com/in/…" required /></label>
+
+      <label>Link to your LinkedIn post
+        <span className="careers-hint">Use Kryex Code, then publish a post about it on your own profile: what you tried, what surprised you, why a developer should care.</span>
+        <input type="url" value={f.postUrl} onChange={set("postUrl")} maxLength={500} placeholder="https://www.linkedin.com/posts/…" />
       </label>
-      <label>Your sample post about Kryex Code
-        <span className="careers-hint">Try it first, then write the LinkedIn post you&apos;d publish: what you tried, what surprised you, why a developer should care. No filler.</span>
-        <textarea value={f.post} onChange={set("post")} maxLength={POST_MAX} rows={9} required />
-        <span className={`careers-count${f.post.length > POST_MAX - 200 ? " near" : ""}`}>{f.post.length.toLocaleString()} / {POST_MAX.toLocaleString()}</span>
+      {!showText ? (
+        <button type="button" className="careers-alt" onClick={() => setShowText(true)}>
+          Rather not publish yet? Paste the post text instead
+        </button>
+      ) : (
+        <label>Your post <em>(if you&apos;d rather not publish yet)</em>
+          <textarea value={f.post} onChange={set("post")} maxLength={POST_MAX} rows={8} />
+          <span className={`careers-count${f.post.length > POST_MAX - 200 ? " near" : ""}`}>{f.post.length.toLocaleString()} / {POST_MAX.toLocaleString()}</span>
+        </label>
+      )}
+
+      <label>Resume <em>(PDF, up to 2 MB)</em>
+        <input ref={fileRef} className="careers-file" type="file" accept="application/pdf,.pdf" onChange={pickResume} required />
+      </label>
+      <label>Anything else you&apos;ve written <em>(optional — links to posts, a blog, a portfolio)</em>
+        <textarea value={f.samples} onChange={set("samples")} maxLength={1000} rows={2} />
       </label>
       <label>Why this role? <em>(optional, a few lines)</em>
         <textarea value={f.why} onChange={set("why")} maxLength={800} rows={3} />

@@ -69,9 +69,9 @@ export default function CareersPage() {
           <div className="wrap">
             <h2 id="how-we-hire" className="careers-h2">How we hire</h2>
             <ol className="careers-steps">
-              <li><b>Apply here</b><span>A short form and one small task — no cover letters to write for the sake of it.</span></li>
+              <li><b>Apply with your LinkedIn post</b><span>Use Kryex Code, post about it on your own profile, and send us the link with your resume. No cover letter.</span></li>
               <li><b>We read every application</b><span>Ourselves, every word. If it&apos;s a fit, we email you to set up a call.</span></li>
-              <li><b>A short conversation</b><span>Plus a small live task, close to the real work.</span></li>
+              <li><b>A short call</b><span>Plus a small live task, close to the real work — shortlisted applicants only. No take-home assignment.</span></li>
               <li><b>Start</b><span>With real work from day one, and someone to ask.</span></li>
             </ol>
           </div>
