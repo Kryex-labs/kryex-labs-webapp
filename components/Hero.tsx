@@ -109,7 +109,7 @@ export default function Hero() {
           <h1>
             <span className="reveal-line-mask">
               <span className="reveal-line" ref={line1Ref}>
-                Say what you want built.
+                Give Kryex Code the whole job.
               </span>
             </span>
             <span className="reveal-line-mask">

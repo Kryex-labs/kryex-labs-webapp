@@ -13,9 +13,9 @@ import ToolConnectors from "@/components/ToolConnectors";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Code — Say What You Want Built. Kryex Code Builds It.",
+  title: "Kryex Code — Give Kryex Code the Whole Job. Kryex Code Builds It.",
   description:
-    "Say what you want built — Kryex Code builds it. Try it free in your browser — nothing to install — or download it for Windows and Mac. It plans, designs, writes and tests the code, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free.",
+    "Give Kryex Code the whole job — Kryex Code builds it. Try it free in your browser — nothing to install — or download it for Windows and Mac. It plans, designs, writes and tests the code, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free.",
   path: "/",
 });
 
