@@ -28,6 +28,13 @@ import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
       same one Kryex's server uses. Off when KRYEX_EDGE_KEY isn't set; if
       Kryex doesn't answer within GUARD_TIMEOUT_MS the request goes through
       on the local checks alone (the site never breaks because of the guard).
+
+   5. Where visitors come from (page visits only, never the API): the first time someone lands on the site, a small
+      first-party cookie `kx_src` on .kryexlabs.com notes the referring site (host only, e.g. google.com or
+      chatgpt.com), any utm_source / utm_medium / utm_campaign, the landing page and the time -- no IDs, nothing
+      personal. Kryex's sign-in page (auth.kryexlabs.com, same parent domain) reads it when that person signs up, so
+      the admin console can show where new people found Kryex (kryex-cloud app/signup_sources.py). A later visit
+      replaces only a "direct" note, never a real source. 90 days.
    ═══════════════════════════════════════════════════════════════════════ */
 
 const GUARDED = /^\/api\/(contact|download-notify|chat|assistant|voice\/(chat|speak|transcribe))\/?$/;
@@ -129,8 +136,55 @@ function refuse(status: number, retryAfterSec?: number) {
   );
 }
 
+const SRC_COOKIE = "kx_src";
+const SRC_MAX_AGE_S = 90 * 24 * 3600;
+
+/* The first-visit note (see 5 above), or null when the visitor already has one worth keeping. */
+function sourceNote(req: NextRequest): string | null {
+  const q = req.nextUrl.searchParams;
+  const s = (q.get("utm_source") || "").slice(0, 80);
+  const m = (q.get("utm_medium") || "").slice(0, 80);
+  const c = (q.get("utm_campaign") || "").slice(0, 120);
+  let r = "";
+  try {
+    const ref = req.headers.get("referer");
+    if (ref) {
+      const h = new URL(ref).hostname.toLowerCase().replace(/^www\./, "");
+      if (h && !/(^|\.)kryexlabs\.com$/.test(h) && h !== req.nextUrl.hostname) r = h.slice(0, 120);
+    }
+  } catch {
+    r = "";
+  }
+  const real = Boolean(r || s || c);
+  const existing = req.cookies.get(SRC_COOKIE)?.value;
+  if (existing) {
+    let p: URLSearchParams;
+    try {
+      p = new URLSearchParams(existing);
+    } catch {
+      p = new URLSearchParams();
+    }
+    if (!real || p.get("r") || p.get("s") || p.get("c")) return null;   // keep a real source; replace only "direct"
+  }
+  return new URLSearchParams({ r, s, m, c, l: req.nextUrl.pathname.slice(0, 200), t: String(Math.floor(Date.now() / 1000)) }).toString();
+}
+
+function notePageVisit(req: NextRequest): NextResponse {
+  const res = NextResponse.next();
+  const note = sourceNote(req);
+  if (note) {
+    const onKryex = /(^|\.)kryexlabs\.com$/.test(req.nextUrl.hostname);
+    res.cookies.set(SRC_COOKIE, note, {
+      path: "/", maxAge: SRC_MAX_AGE_S, sameSite: "lax", secure: req.nextUrl.protocol === "https:", httpOnly: true,
+      ...(onKryex ? { domain: ".kryexlabs.com" } : {}),            // shared with auth.kryexlabs.com's sign-in page
+    });
+  }
+  return res;
+}
+
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const path = req.nextUrl.pathname;
+  if (!path.startsWith("/api/")) return notePageVisit(req);         // page visits: the first-visit note only
   if (!GUARDED.test(path)) return NextResponse.next();
   const now = Date.now();
   sweep(now);
@@ -180,4 +234,5 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/api/:path*"] };
+// The API routes (the guard) and page visits (the first-visit note); never Next's own files or static assets.
+export const config = { matcher: ["/api/:path*", "/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"] };
