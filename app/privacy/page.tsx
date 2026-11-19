@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             icon={I.Lock}
             kicker="Legal"
             title="Privacy Policy"
-            lede="Last updated November 2026. This covers kryexlabs.com — this website — and Kryex Code on the web at app.kryexlabs.com (section 10). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
+            lede="Last updated 19 November 2026. This covers kryexlabs.com — this website — and Kryex Code on the web at app.kryexlabs.com (section 10). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
           />
 
           <div className="docs-content">
@@ -67,9 +67,15 @@ export default function PrivacyPage() {
                 records, not on this website.
               </li>
               <li>
-                <strong>Aggregate analytics.</strong> Which pages get visited, in aggregate, via
-                Vercel Analytics. This does not use cookies and does not build a persistent profile
-                of you as an individual visitor.
+                <strong>Site analytics.</strong> For each page you open and each Download click: the page, the
+                site that sent you here (its name only, e.g. google.com or chatgpt.com) and any campaign tags in
+                the link, your approximate location (country, region and city, from our hosting provider), whether
+                you&apos;re on a phone, tablet or computer, and the time. To count unique visitors without a cookie,
+                your IP address and browser are turned into a code using a secret that changes every day; the IP
+                address itself is never stored, and the code can&apos;t be reversed or used to follow you from one
+                day to the next. Where analytics cookies are allowed (see Cookies below), a random id in a cookie
+                ties your visits together and, if you create a Kryex account, to that account, so we can see which
+                pages and sources lead people to sign up. We also use Vercel Analytics for aggregate page counts.
               </li>
               <li>
                 <strong>Download notifications.</strong> When you click Download on the{" "}
@@ -86,18 +92,34 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p>
-              We do not use advertising trackers, social media pixels, session-replay tools, or
-              browser fingerprinting. We do not sell information to anyone, for any reason.
+              We do not use advertising trackers, social media pixels, or session-replay tools, and we
+              don&apos;t use your browser&apos;s characteristics to recognise you across days. We do not sell
+              information to anyone, for any reason.
             </p>
 
             <h2 id="cookies">3. Cookies</h2>
             <p>
-              This site does not use cookies for tracking. Your theme preference (dark or light)
-              and the assistant panel&apos;s width are saved in your browser&apos;s local storage —
-              a technical setting, not a cookie, and not something we can read or that leaves your
-              device. Because there&apos;s no tracking to consent to, there&apos;s no cookie banner
-              on this site. If that ever changes, this policy will change with it, publicly and
-              first.
+              We use two first-party analytics cookies, set on kryexlabs.com and shared with our sign-in page
+              (auth.kryexlabs.com), never with anyone else:
+            </p>
+            <ul>
+              <li>
+                <strong>kx_vid</strong> — a random id (nothing about you is in it) that ties your visits together
+                and, if you sign up, to your Kryex account. Kept for a year.
+              </li>
+              <li>
+                <strong>kx_src</strong> — a note of how you first found us: the referring site&apos;s name, any
+                campaign tags, the first page you saw and when. Kept for 90 days.
+              </li>
+            </ul>
+            <p>
+              If you&apos;re in the EU, the EEA, the UK or Switzerland, we ask before setting them, and nothing is
+              set unless you choose Allow. Elsewhere they&apos;re set by default. You can say no at any time by
+              clearing this site&apos;s cookies (in the EU, the EEA, the UK and Switzerland you&apos;ll be asked
+              again) or by emailing us; choosing No thanks removes them. Your choice itself is remembered in a
+              <strong> kx_consent</strong> cookie for a year, and a short-lived <strong>kx_ask</strong> cookie
+              only tells the page to show the question. Your theme preference and the assistant panel&apos;s width
+              are kept in your browser&apos;s local storage, which never leaves your device.
             </p>
 
             <h2 id="how-we-use-it">4. How we use it</h2>
@@ -105,7 +127,7 @@ export default function PrivacyPage() {
               <li>Demo request details are used to respond to you and follow up about Kryex.</li>
               <li>Assistant conversations are used only to generate the answer you asked for.</li>
               <li>Job applications are used only to consider you for the role you applied for.</li>
-              <li>Analytics are used in aggregate, to understand which pages are actually useful.</li>
+              <li>Site analytics are used to understand which pages are useful, where visitors come from, and what leads people to try Kryex — never for advertising.</li>
               <li>Download notifications are used only to see how many people download Kryex Code, and roughly from where.</li>
               <li>Abuse-prevention data is used only to stop automated abuse of the demo form, the assistant, and the download button.</li>
             </ul>
@@ -122,8 +144,8 @@ export default function PrivacyPage() {
                 we don&apos;t maintain a stored conversation history on our servers.
               </li>
               <li>
-                <strong>Vercel</strong> (United States) — hosts this site and provides the
-                cookie-free analytics described above.
+                <strong>Vercel</strong> (United States) — hosts this site, provides the approximate location
+                used in site analytics, and the aggregate Vercel Analytics described above.
               </li>
               <li>
                 <strong>Hostinger</strong> — delivers the confirmation and notification emails sent
@@ -139,16 +161,17 @@ export default function PrivacyPage() {
             <p>
               Demo request details, job applications and download notifications live in email, not a database —
               retained per our normal mailbox practice, not indefinitely by design. AI assistant conversations are not persisted on
-              our servers beyond the single request/response that answers your question. Analytics
-              are retained in aggregate, per Vercel&apos;s standard window, and were never tied to
-              your identity in the first place.
+              our servers beyond the single request/response that answers your question. Site analytics
+              (described in section 2) are stored by Kryex Labs so we can look back at trends; they hold no IP
+              addresses, and a visit is linked to a person only through the kx_vid cookie, where that&apos;s
+              allowed, if they sign up. Ask us and we&apos;ll delete what&apos;s linked to you.
             </p>
 
             <h2 id="your-rights">7. Your rights</h2>
             <p>
               Wherever you are, you can ask us to tell you what we hold about you, correct it, or
-              delete it. Given how little we actually store — no database of visitor profiles, no
-              persisted chat history — most requests resolve immediately. Email{" "}
+              delete it, including the site analytics linked to your account. We keep no persisted chat history,
+              and visits are stored without IP addresses, so most requests resolve immediately. Email{" "}
               <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a> and we&apos;ll handle
               it directly, not through a support queue.
             </p>

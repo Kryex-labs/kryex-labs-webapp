@@ -7,6 +7,8 @@ import "./site.css";
 import "./theme.css";
 import KrixProvider from "@/components/Krix";
 import RouteScrollRefresh from "@/components/RouteScrollRefresh";
+import AnalyticsConsent from "@/components/AnalyticsConsent";
+import VisitTracker from "@/components/VisitTracker";
 
 /* The three typefaces, self-hosted (app/fonts/, the Latin variable files from Google Fonts). They used to
    be fetched from Google at build time by next/font/google; on 15 Nov 2026 Google started answering
@@ -202,6 +204,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
         />
         <Analytics />
+        <AnalyticsConsent />
+        <VisitTracker />
       </body>
     </html>
   );

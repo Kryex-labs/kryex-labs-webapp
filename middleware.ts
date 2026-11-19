@@ -1,4 +1,5 @@
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import { analyticsChoice, ASK_COOKIE, newVisitorId, VID_COOKIE, VID_MAX_AGE_S } from "@/lib/visit";
 
 /* ═══════════════════════════════════════════════════════════════════════
    Front door for the public API routes that spend a paid key or send
@@ -29,12 +30,14 @@ import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
       Kryex doesn't answer within GUARD_TIMEOUT_MS the request goes through
       on the local checks alone (the site never breaks because of the guard).
 
-   5. Where visitors come from (page visits only, never the API): the first time someone lands on the site, a small
-      first-party cookie `kx_src` on .kryexlabs.com notes the referring site (host only, e.g. google.com or
-      chatgpt.com), any utm_source / utm_medium / utm_campaign, the landing page and the time -- no IDs, nothing
-      personal. Kryex's sign-in page (auth.kryexlabs.com, same parent domain) reads it when that person signs up, so
-      the admin console can show where new people found Kryex (kryex-cloud app/signup_sources.py). A later visit
-      replaces only a "direct" note, never a real source. 90 days.
+   5. Site analytics cookies (page visits only, never the API; see /privacy and lib/visit.ts), where allowed --
+      asked first in the EU / EEA, the UK and Switzerland (components/AnalyticsConsent):
+      - kx_src: how a visitor first found us (referring site host, utm tags, landing page, time). Kryex's sign-in
+        page (auth.kryexlabs.com) reads it at sign-up (kryex-cloud app/signup_sources.py). A later visit replaces
+        only a "direct" note. 90 days.
+      - kx_vid: a random id tying a browser's visits together and, at sign-up, to the account. A year.
+      Not allowed (declined, or not answered yet where we ask): both are removed. Counting page views is
+      components/VisitTracker -> /api/visit.
    ═══════════════════════════════════════════════════════════════════════ */
 
 const GUARDED = /^\/api\/(contact|download-notify|chat|assistant|voice\/(chat|speak|transcribe))\/?$/;
@@ -169,22 +172,38 @@ function sourceNote(req: NextRequest): string | null {
   return new URLSearchParams({ r, s, m, c, l: req.nextUrl.pathname.slice(0, 200), t: String(Math.floor(Date.now() / 1000)) }).toString();
 }
 
+/* Page visits: the analytics cookies (counting a view is components/VisitTracker -> /api/visit, because Next
+   strips its prefetch headers before the middleware runs). */
 function notePageVisit(req: NextRequest): NextResponse {
   const res = NextResponse.next();
-  const note = sourceNote(req);
-  if (note) {
-    const onKryex = /(^|\.)kryexlabs\.com$/.test(req.nextUrl.hostname);
-    res.cookies.set(SRC_COOKIE, note, {
-      path: "/", maxAge: SRC_MAX_AGE_S, sameSite: "lax", secure: req.nextUrl.protocol === "https:", httpOnly: true,
-      ...(onKryex ? { domain: ".kryexlabs.com" } : {}),            // shared with auth.kryexlabs.com's sign-in page
-    });
+  const onKryex = /(^|\.)kryexlabs\.com$/.test(req.nextUrl.hostname);
+  const shared = {
+    path: "/", sameSite: "lax" as const, secure: req.nextUrl.protocol === "https:",
+    ...(onKryex ? { domain: ".kryexlabs.com" } : {}),             // shared with auth.kryexlabs.com's sign-in page
+  };
+  const { allowed, ask } = analyticsChoice(req.cookies, req.headers.get("x-vercel-ip-country"));
+  let vid = "";
+  if (allowed) {
+    const note = sourceNote(req);
+    if (note) res.cookies.set(SRC_COOKIE, note, { ...shared, maxAge: SRC_MAX_AGE_S, httpOnly: true });
+    vid = req.cookies.get(VID_COOKIE)?.value || "";
+    if (!/^[a-f0-9]{32}$/.test(vid)) {
+      vid = newVisitorId();
+      res.cookies.set(VID_COOKIE, vid, { ...shared, maxAge: VID_MAX_AGE_S, httpOnly: true });
+    }
+  } else {
+    // Not allowed (declined, or not answered yet where we ask first): none of our analytics cookies stay.
+    for (const name of [SRC_COOKIE, VID_COOKIE]) {
+      if (req.cookies.get(name)) res.cookies.set(name, "", { ...shared, maxAge: 0, httpOnly: true });
+    }
+    if (ask && !req.cookies.get(ASK_COOKIE)) res.cookies.set(ASK_COOKIE, "1", { path: "/", sameSite: "lax", secure: shared.secure });
   }
   return res;
 }
 
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const path = req.nextUrl.pathname;
-  if (!path.startsWith("/api/")) return notePageVisit(req);         // page visits: the first-visit note only
+  if (!path.startsWith("/api/")) return notePageVisit(req);         // page visits: the analytics cookies
   if (!GUARDED.test(path)) return NextResponse.next();
   const now = Date.now();
   sweep(now);

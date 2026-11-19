@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { analyticsChoice, sendVisit, VID_COOKIE } from "@/lib/visit";
 import { checkRateLimit, readJsonBody, tooManyRequests, windows } from "@/lib/rate-limit";
 import { logError } from "@/lib/safe-log";
 import { MAIL_ADDRESS, MAIL_FROM, escapeHtml, isMailConfigured, makeTransporter } from "@/lib/mailer";
@@ -108,6 +109,16 @@ export async function POST(req: NextRequest) {
 
   const platformKey = typeof parsed.body.platform === "string" ? parsed.body.platform : "";
   const platformLabel = PLATFORM_LABEL[platformKey] ?? "Unknown platform";
+
+  // Site analytics (lib/visit.ts, /privacy): the click counts as a download on the admin console's Analytics page,
+  // whether or not the email below is configured. After the response, so the visitor never waits for it.
+  {
+    const { allowed } = analyticsChoice(req.cookies, req.headers.get("x-vercel-ip-country"));
+    const vid = allowed ? (req.cookies.get(VID_COOKIE)?.value || "") : "";
+    const ip = req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+    const headers = new Headers(req.headers);
+    after(() => sendVisit(headers, ip, { kind: "download", path: "/download", platform: platformKey.slice(0, 12), vid }));
+  }
 
   if (!isMailConfigured()) return NextResponse.json({ ok: true, sent: false });
 
