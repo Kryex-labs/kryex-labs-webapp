@@ -1,3 +1,6 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import * as I from "./Icons";
 import type { NavMegaMenu as NavMegaMenuT } from "@/lib/nav-data";
@@ -10,8 +13,31 @@ import type { NavMegaMenu as NavMegaMenuT } from "@/lib/nav-data";
    each an icon + title + one-line description; plain link columns beside
    it; and a footer row of arrow links. Data: lib/nav-data.ts. */
 export default function NavMegaMenu({ menu, onNavigate }: { menu: NavMegaMenuT; onNavigate?: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  /* Keep the panel on screen. It opens under its trigger, but a panel from a right-hand trigger (Docs, Resources)
+     is wider than the space left of the window's edge, so it slides left just enough to keep a 16px margin.
+     Measured on mount, on resize and once fonts settle; the mid-width rule in site.css (centred panels) ignores it. */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const wrap = el.parentElement;
+      if (!wrap) return;
+      const viewport = document.documentElement.clientWidth;
+      const naturalLeft = wrap.getBoundingClientRect().left - 16;
+      const overflow = naturalLeft + el.offsetWidth - (viewport - 16);
+      const shift = overflow > 0 ? Math.min(overflow, Math.max(0, naturalLeft - 16)) : 0;
+      el.style.setProperty("--nav-mega-shift", `${-Math.round(shift)}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
   return (
-    <div className="nav-mega" role="menu" style={{ ["--nav-mega-cols" as string]: menu.columns.length }}>
+    <div ref={ref} className="nav-mega" role="menu" style={{ ["--nav-mega-cols" as string]: menu.columns.length }}>
       <div className="nav-mega-body">
         <div className="nav-mega-featured">
           <span className="nav-mega-heading">{menu.featuredHeading}</span>

@@ -75,7 +75,7 @@
 
 .nav-mega {
   --nav-mega-cols: 2; /* set inline per-menu in NavMegaMenu.tsx, read by both sizing and the grid below */
-  position: absolute; top: 100%; left: -16px;
+  position: absolute; top: 100%; left: calc(-16px + var(--nav-mega-shift, 0px));
   margin-top: 14px;
   width: calc(292px + var(--nav-mega-cols) * 214px);
   max-width: calc(100vw - 32px);
