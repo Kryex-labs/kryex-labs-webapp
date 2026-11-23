@@ -20,7 +20,7 @@ import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 export const metadata: Metadata = pageMeta({
   title: "Kryex Code on the Web — Free AI Coding Agent in Your Browser",
   description:
-    "Use Kryex Code in your browser at app.kryexlabs.com. Nothing to install: sign in and tell it what you want — it plans, designs, writes and tests the code. Claude Opus 5.5 and more included free.",
+    "Use Kryex Code in your browser at app.kryexlabs.com. Nothing to install: sign in and tell it what you want — it plans, designs, writes and tests the code. Free models included.",
   path: "/web",
   card: "Kryex Code, in your browser.",
   kicker: "Kryex Code on the web",
@@ -28,7 +28,7 @@ export const metadata: Metadata = pageMeta({
 
 const FACTS = [
   { Icon: I.Globe, t: "Nothing to install", d: "Open app.kryexlabs.com and sign in with Google, GitHub or email. That's it." },
-  { Icon: I.Spark, t: "Free models included", d: "Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5, plus GPT, Gemini, Qwen Coder, Mistral and more. No API key." },
+  { Icon: I.Spark, t: "Free models included", d: "GPT, Gemini, Qwen Coder, Mistral and more. No API key." },
   { Icon: I.Lock, t: "Your own machine", d: "Your work runs on a private cloud machine that's yours alone, and stays there until you delete it." },
 ];
 

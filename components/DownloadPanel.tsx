@@ -242,8 +242,8 @@ export default function DownloadPanel({
             <span className="dl-eyebrow">Download</span>
             <RevealText as="h1" lines={["Kryex Code for Windows or Mac."]} />
             <p className="dl-hero-sub">
-              Install the desktop app on your own machine. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5
-              are included free. Bring your own model and you pay your provider directly — Kryex
+              Install the desktop app on your own machine. Free models are
+              included. Bring your own model and you pay your provider directly — Kryex
               adds no markup.
             </p>
           </div>

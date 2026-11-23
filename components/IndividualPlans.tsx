@@ -21,8 +21,7 @@ export default function IndividualPlans() {
             <span className="ipl-tier">Free</span>
             <h3>Start in a minute.</h3>
             <p>
-              Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed. Plus GPT,
-              Gemini, Qwen Coder, Mistral and more.
+              Free models included — GPT, Gemini, Qwen Coder, Mistral and more. No API key needed.
             </p>
             <a className="ipl-link" href={WEB_APP_URL}>
               {TRY_LABEL} <I.ArrowRight className="ico" />

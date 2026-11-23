@@ -15,7 +15,7 @@ import { useReducedMotion, useReveal } from "./useReveal";
    destinations: the demo/contact form and the Windows download page,
    never a dead link. ═══════════════════════════════════════════════════ */
 
-const FREE_MODELS = "Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free — no API key needed";
+const FREE_MODELS = "Free models included — no API key needed";
 
 /* Shown as marks under the free-models line so the lineup reads at a
    glance. Monochrome, like every other brand mark on the site. Qwen has
@@ -23,7 +23,6 @@ const FREE_MODELS = "Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free —
    logo. Families only, never versions. */
 const FREE_MODEL_MARKS = [
   { label: "GPT", Logo: BI.OpenAI },
-  { label: "Claude", Logo: BI.Claude },
   { label: "Gemini", Logo: BI.GoogleGemini },
   { label: "Mistral", Logo: BI.MistralAI },
 ];
@@ -151,8 +150,7 @@ export default function PricingPlans() {
           <p>
             <strong>Free models, or bring your own</strong>
             <br />
-            Free includes Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5, plus GPT, Gemini, Qwen Coder,
-            Mistral and more. Bring your own key anytime and pay your provider directly; Kryex never marks up
+            Free includes GPT, Gemini, Qwen Coder, Mistral and more. Bring your own key anytime and pay your provider directly; Kryex never marks up
             your provider&apos;s bill. Enterprise runs only the models you connect, inside your
             walls.
           </p>

@@ -24,7 +24,7 @@ Key facts:
 - Credentials for governed systems stay encrypted on Kryex Server; they never reach the developer's machine.
 - Admins set Allow, Ask or Block per shell command category for every developer's agent, and can lock it on devices, even offline.
 - MCP tools stay quarantined until an admin approves them; a tool whose definition changes is re-quarantined.
-- Free plan: Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included, plus GPT, Gemini, Qwen Coder, Mistral and more; no API key needed. Bring your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
+- Free plan: free models included (GPT, Gemini, Qwen Coder, Mistral and more); no API key needed. Claude models are not on the free plan; use them with your own Anthropic key. Bring your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
 - Platforms: the web (app.kryexlabs.com — nothing to install; sign in with Google, GitHub or email; free models included; each person gets a private cloud machine; not part of Enterprise), Windows 10/11 (64-bit) and macOS (one universal app for Apple Silicon and Intel). No Linux build.
 
 ## Product

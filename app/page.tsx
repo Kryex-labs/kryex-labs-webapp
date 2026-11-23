@@ -15,7 +15,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = pageMeta({
   title: "Kryex Code — Give Kryex Code the Whole Job. Kryex Code Builds It.",
   description:
-    "Give Kryex Code the whole job — Kryex Code builds it. Try it free in your browser — nothing to install — or download it for Windows and Mac. It plans, designs, writes and tests the code, then hands you the finished thing. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included free.",
+    "Give Kryex Code the whole job — Kryex Code builds it. Try it free in your browser — nothing to install — or download it for Windows and Mac. It plans, designs, writes and tests the code, then hands you the finished thing. Free models included.",
   path: "/",
 });
 

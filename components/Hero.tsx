@@ -146,7 +146,7 @@ export default function Hero() {
 
           <p className="hero-note" ref={noteRef}>
             <span className="hero-free">Free. Nothing to install. Sign in and start.</span>
-            Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included — no API key needed. Or bring your own key;
+            Free models included — no API key needed. Or bring your own key;
             Kryex never marks up your provider&apos;s bill.
           </p>
         </div>

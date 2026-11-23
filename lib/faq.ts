@@ -19,7 +19,7 @@ export const WEB_FAQS: Faq[] = [
   },
   {
     q: "Is Kryex Code on the web free?",
-    a: "Yes. Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free, plus GPT, Gemini, Qwen Coder, Mistral and more, with no API key needed.",
+    a: "Yes. Free models are included — GPT, Gemini, Qwen Coder, Mistral and more — with no API key needed.",
   },
   {
     q: "Where does my work run when I use Kryex Code in the browser?",
@@ -80,12 +80,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Which AI models does Kryex Code work with?",
-        a: "Kryex Code works with the model you choose. The free plan includes Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5, plus GPT, Gemini, Qwen Coder, Mistral and more — with no API key needed. You can bring your own key for 20+ providers, point it at your company's OpenAI-compatible endpoint, or run fully local models with Ollama or LM Studio. Kryex never marks up your provider's bill.",
+        a: "Kryex Code works with the model you choose. The free plan includes free models — GPT, Gemini, Qwen Coder, Mistral and more — with no API key needed. You can bring your own key for 20+ providers, point it at your company's OpenAI-compatible endpoint, or run fully local models with Ollama or LM Studio. Kryex never marks up your provider's bill.",
         link: { href: "/docs/en/bring-your-own-model", label: "Bring your own model" },
       },
       {
         q: "Is Kryex Code free?",
-        a: "Yes, Kryex Code is free to start, with Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 included and no API key needed. Enterprise — self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail — is priced for your organization.",
+        a: "Yes, Kryex Code is free to start, with free models included and no API key needed. Enterprise — self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail — is priced for your organization.",
         link: { href: "/pricing", label: "Pricing" },
       },
       {

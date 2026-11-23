@@ -350,7 +350,7 @@ export default function KryexPass() {
           </p>
           <Waitlist />
           <p className="kp-meanwhile">
-            Until then, Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free in Kryex Code, no API key
+            Until then, Kryex Code comes with free models, no API key
             needed. <Link href="/download">Download Kryex Code</Link>
           </p>
         </div>

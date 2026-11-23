@@ -93,7 +93,7 @@ function confirmationHTML(): string {
           pay Kryex once, use Claude, GPT, Gemini, Kimi, DeepSeek, GLM and more, with no API keys and one bill.
         </p>
         <p style="margin:0 0 16px;font-size:14.5px;color:#B2B7C2;line-height:1.75;">
-          We'll email you when it opens. Until then, Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are included free in
+          We'll email you when it opens. Until then, free models are included in
           <a href="https://www.kryexlabs.com/download" style="color:#2E90FF;text-decoration:none;">Kryex Code</a>.
         </p>
         <div style="height:1px;background:#1A1D25;margin:28px 0;"></div>
