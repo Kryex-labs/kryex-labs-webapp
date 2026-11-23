@@ -20,7 +20,7 @@ export default function PricingHero() {
           <span className="pricing-eyebrow">Pricing</span>
           <RevealText as="h1" lines={["Simple pricing for real builders."]} />
           <p className="pricing-hero-sub">Start free. Go further with enterprise.</p>
-          <p className="pricing-hero-note">Free models included. Or bring your own — no markup.</p>
+          <p className="pricing-hero-note">Bring your own model and start working — no markup.</p>
         </div>
       </div>
     </header>

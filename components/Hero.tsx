@@ -146,8 +146,8 @@ export default function Hero() {
 
           <p className="hero-note" ref={noteRef}>
             <span className="hero-free">Free. Nothing to install. Sign in and start.</span>
-            Free models included — no API key needed. Or bring your own key;
-            Kryex never marks up your provider&apos;s bill.
+            Bring your own model and start working — Kryex never marks up your
+            provider&apos;s bill.
           </p>
         </div>
 

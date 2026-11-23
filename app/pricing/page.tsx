@@ -10,7 +10,7 @@ import AskAssistant from "@/components/AskAssistant";
 export const metadata: Metadata = pageMeta({
   title: "Pricing — Free AI Coding Agent, Self-Hosted Enterprise | Kryex",
   description:
-    "Start free with Kryex Code and included models, no API key needed. Enterprise adds self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail.",
+    "Start free with Kryex Code. Enterprise adds self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail.",
   path: "/pricing",
   card: "Simple pricing for real builders.",
   kicker: "Pricing",

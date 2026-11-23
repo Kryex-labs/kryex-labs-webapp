@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    Two editions of the site, one set of pages.
 
-   Individual — kryexlabs.com: Kryex Code on your own machine, free models,
+   Individual — kryexlabs.com: Kryex Code on your own machine,
    your own model. Enterprise — kryexlabs.com/enterprise: self-hosted or
    air-gapped, Kryex Admin, security. The switch in the nav (EditionSwitch)
    moves between them; both are real URLs, so a CISO can be sent straight

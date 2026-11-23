@@ -349,10 +349,6 @@ export default function KryexPass() {
             Join the waitlist and we&apos;ll email you when it opens. Nothing else.
           </p>
           <Waitlist />
-          <p className="kp-meanwhile">
-            Until then, Kryex Code comes with free models, no API key
-            needed. <Link href="/download">Download Kryex Code</Link>
-          </p>
         </div>
       </section>
     </>

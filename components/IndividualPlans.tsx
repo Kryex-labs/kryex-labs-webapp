@@ -21,7 +21,7 @@ export default function IndividualPlans() {
             <span className="ipl-tier">Free</span>
             <h3>Start in a minute.</h3>
             <p>
-              Free models included — GPT, Gemini, Qwen Coder, Mistral and more. No API key needed.
+              The full Kryex Code app. Bring your own model and start working.
             </p>
             <a className="ipl-link" href={WEB_APP_URL}>
               {TRY_LABEL} <I.ArrowRight className="ico" />

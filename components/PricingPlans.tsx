@@ -15,21 +15,10 @@ import { useReducedMotion, useReveal } from "./useReveal";
    destinations: the demo/contact form and the Windows download page,
    never a dead link. ═══════════════════════════════════════════════════ */
 
-const FREE_MODELS = "Free models included — no API key needed";
 
-/* Shown as marks under the free-models line so the lineup reads at a
-   glance. Monochrome, like every other brand mark on the site. Qwen has
-   no mark in BrandIcons yet, so it's a text tag rather than a guessed
-   logo. Families only, never versions. */
-const FREE_MODEL_MARKS = [
-  { label: "GPT", Logo: BI.OpenAI },
-  { label: "Gemini", Logo: BI.GoogleGemini },
-  { label: "Mistral", Logo: BI.MistralAI },
-];
 
 const FREE_FEATURES = [
   "Autonomous coding agent",
-  FREE_MODELS,
   "Plan Mode (task planning)",
   "Background tasks",
   "Subagents",
@@ -82,23 +71,7 @@ export default function PricingPlans() {
                   <span className="pricing-check">
                     <I.Check className="ico" />
                   </span>
-                  {f === FREE_MODELS ? (
-                    <span className="pricing-models">
-                      {f}
-                      <span className="pricing-model-row">
-                        {FREE_MODEL_MARKS.map(({ label, Logo }) => (
-                          <span className="pricing-model" key={label} title={label}>
-                            <Logo className="pricing-model-ico" />
-                            {label}
-                          </span>
-                        ))}
-                        <span className="pricing-model">Qwen Coder</span>
-                        <span className="pricing-model more">+ more</span>
-                      </span>
-                    </span>
-                  ) : (
-                    f
-                  )}
+                  {f}
                 </li>
               ))}
             </ul>
@@ -148,9 +121,9 @@ export default function PricingPlans() {
             <I.Info className="ico" />
           </span>
           <p>
-            <strong>Free models, or bring your own</strong>
+            <strong>Bring your own model</strong>
             <br />
-            Free includes GPT, Gemini, Qwen Coder, Mistral and more. Bring your own key anytime and pay your provider directly; Kryex never marks up
+            Bring your own key anytime and pay your provider directly; Kryex never marks up
             your provider&apos;s bill. Enterprise runs only the models you connect, inside your
             walls.
           </p>

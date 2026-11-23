@@ -4,11 +4,6 @@ import * as BI from "./BrandIcons";
 
 /* Same marks as the Pricing page's free-models line: monochrome, families
    only, Qwen as a text tag (no mark in BrandIcons yet). */
-const FREE_MODEL_MARKS = [
-  { label: "GPT", Logo: BI.OpenAI },
-  { label: "Gemini", Logo: BI.GoogleGemini },
-  { label: "Mistral", Logo: BI.MistralAI },
-];
 
 /* ═══════════════════════════════════════════════════════════════════════
    Home → pricing teaser. Sits right after "How it deploys": that section
@@ -36,18 +31,8 @@ export default function PricingTeaser() {
               <strong>$0</strong>
             </div>
             <p>
-              The full agent on your own machine, with free models included — no API key needed.
+              The full agent on your own machine. Bring your own model and start working — no markup.
             </p>
-            <div className="ptz-models" aria-label="Free models included: GPT, Gemini, Mistral, Qwen Coder and more">
-              {FREE_MODEL_MARKS.map(({ label, Logo }) => (
-                <span className="ptz-model" key={label}>
-                  <Logo className="ptz-model-ico" />
-                  {label}
-                </span>
-              ))}
-              <span className="ptz-model">Qwen Coder</span>
-              <span className="ptz-model more">+ more</span>
-            </div>
             <Link className="btn btn-primary" href="/download">
               Download Kryex Code
             </Link>

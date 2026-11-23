@@ -4,7 +4,7 @@
    surface says the same thing. Each answer leads with the direct answer
    in its first sentence — that's the line search snippets and AI answers
    quote. Facts only from the shipping product and the user-approved
-   positioning (free models: families only, no limits or data claims;
+   positioning (no free models are included;
    Enterprise runs only the models you connect).
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -16,10 +16,6 @@ export const WEB_FAQS: Faq[] = [
     q: "Can I use Kryex Code in my browser?",
     a: "Yes. Open app.kryexlabs.com, sign in with Google, GitHub or email, and start — there's nothing to install. It's the same Kryex Code as the desktop app, with Chat and Code in one place.",
     link: { href: "https://app.kryexlabs.com/", label: "Try Kryex Code" },
-  },
-  {
-    q: "Is Kryex Code on the web free?",
-    a: "Yes. Free models are included — GPT, Gemini, Qwen Coder, Mistral and more — with no API key needed.",
   },
   {
     q: "Where does my work run when I use Kryex Code in the browser?",
@@ -80,12 +76,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Which AI models does Kryex Code work with?",
-        a: "Kryex Code works with the model you choose. The free plan includes free models — GPT, Gemini, Qwen Coder, Mistral and more — with no API key needed. You can bring your own key for 20+ providers, point it at your company's OpenAI-compatible endpoint, or run fully local models with Ollama or LM Studio. Kryex never marks up your provider's bill.",
+        a: "Kryex Code works with the model you choose. You can bring your own key for 20+ providers, point it at your company's OpenAI-compatible endpoint, or run fully local models with Ollama or LM Studio. Kryex never marks up your provider's bill.",
         link: { href: "/docs/en/bring-your-own-model", label: "Bring your own model" },
       },
       {
         q: "Is Kryex Code free?",
-        a: "Yes, Kryex Code is free to start, with free models included and no API key needed. Enterprise — self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail — is priced for your organization.",
+        a: "Yes, Kryex Code is free to start: bring your own model and start working. Enterprise — self-hosted or air-gapped deployment, Read/Write/Admin control and a customer-owned audit trail — is priced for your organization.",
         link: { href: "/pricing", label: "Pricing" },
       },
       {
@@ -150,7 +146,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "How do I get started?",
-        a: "Download Kryex Code for Windows or Mac and start on the included models — no API key needed. To run Kryex for your organization, self-hosted or air-gapped, book a demo with the team.",
+        a: "Download Kryex Code for Windows or Mac, bring your own model and start working. To run Kryex for your organization, self-hosted or air-gapped, book a demo with the team.",
         link: { href: "/download", label: "Download Kryex Code" },
       },
     ],

@@ -242,9 +242,8 @@ export default function DownloadPanel({
             <span className="dl-eyebrow">Download</span>
             <RevealText as="h1" lines={["Kryex Code for Windows or Mac."]} />
             <p className="dl-hero-sub">
-              Install the desktop app on your own machine. Free models are
-              included. Bring your own model and you pay your provider directly — Kryex
-              adds no markup.
+              Install the desktop app on your own machine. Bring your own model and start working — you pay your provider directly,
+              and Kryex adds no markup.
             </p>
           </div>
         </div>
@@ -291,10 +290,6 @@ export default function DownloadPanel({
                 <li>
                   <span className="dl-notes-dot" aria-hidden="true" />
                   <span>Kryex Code runs on your machine. It doesn&apos;t upload your projects, and there&apos;s no tracking or analytics in the app.</span>
-                </li>
-                <li>
-                  <span className="dl-notes-dot" aria-hidden="true" />
-                  <span>On the included models, your prompt passes through Kryex to the model provider to get an answer. We don&apos;t store it, only usage counts.</span>
                 </li>
                 <li>
                   <span className="dl-notes-dot" aria-hidden="true" />

@@ -20,7 +20,7 @@ import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 export const metadata: Metadata = pageMeta({
   title: "Kryex Code on the Web — Free AI Coding Agent in Your Browser",
   description:
-    "Use Kryex Code in your browser at app.kryexlabs.com. Nothing to install: sign in and tell it what you want — it plans, designs, writes and tests the code. Free models included.",
+    "Use Kryex Code in your browser at app.kryexlabs.com. Nothing to install: sign in and tell it what you want — it plans, designs, writes and tests the code.",
   path: "/web",
   card: "Kryex Code, in your browser.",
   kicker: "Kryex Code on the web",
@@ -28,7 +28,7 @@ export const metadata: Metadata = pageMeta({
 
 const FACTS = [
   { Icon: I.Globe, t: "Nothing to install", d: "Open app.kryexlabs.com and sign in with Google, GitHub or email. That's it." },
-  { Icon: I.Spark, t: "Free models included", d: "GPT, Gemini, Qwen Coder, Mistral and more. No API key." },
+  { Icon: I.Spark, t: "Bring your own model", d: "Bring your own model and start working. Kryex never marks up your provider's bill." },
   { Icon: I.Lock, t: "Your own machine", d: "Your work runs on a private cloud machine that's yours alone, and stays there until you delete it." },
 ];
 
@@ -135,7 +135,7 @@ export default function WebPage() {
             <ul className="pd-bul" style={{ marginTop: 6 }}>
               <li><strong>In your browser.</strong> Nothing to install, any computer. Your work lives on your private cloud machine.</li>
               <li><strong>On your desktop.</strong> Kryex Code works directly on the files on your own computer, with a terminal and a browser right beside the conversation.</li>
-              <li><strong>Both.</strong> The same agent, the same free models.</li>
+              <li><strong>Both.</strong> The same agent, the same models.</li>
             </ul>
           </div>
         </section>

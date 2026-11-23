@@ -88,7 +88,7 @@ export default function KryexCodePage() {
                   Download for Mac
                 </Link>
               </div>
-              <p className="pd-note">Opens in your browser — nothing to install. Free models included.</p>
+              <p className="pd-note">Opens in your browser — nothing to install. Bring your own model and start working.</p>
             </div>
             <div className="pd-stage">
               <KryexCodeLive />
@@ -153,10 +153,9 @@ export default function KryexCodePage() {
           <div className="wrap pd-split">
             <div className="pd-head">
               <span className="pd-eyebrow">Any model</span>
-              <h2 className="pd-h2">Start on free models. <span className="pd-muted">Bring your own whenever you like.</span></h2>
+              <h2 className="pd-h2">Bring your own model. <span className="pd-muted">And start working.</span></h2>
               <p className="pd-sub">
-                Free models are included — GPT, Gemini, Qwen Coder, Mistral and more — with no API
-                key needed. Or add your own key for 20+
+                Add your own key for 20+
                 providers, point it at your company&apos;s endpoint, or run fully local with Ollama
                 or LM Studio. Kryex never marks up your provider&apos;s bill.
               </p>
