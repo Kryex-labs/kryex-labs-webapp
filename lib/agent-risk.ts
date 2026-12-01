@@ -96,3 +96,66 @@ export const STATS: Stat[] = [
     url: "https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls",
   },
 ];
+
+/* ── From the cofounder's Enterprise draft (2026-11-29), product facts confirmed by the founders 2026-12-01:
+   per-table Allow/Ask/Block, browser limits (observe / interact / full control), shell policy that holds
+   offline. Roadmap items are confirmed as public roadmap, not shipped. ── */
+
+/* One path for every action. */
+export const ACTION_PATH: string[] = [
+  "The session starts with the permissions that person holds right now.",
+  "The model proposes an action. It has no say over whether the action is allowed.",
+  "Kryex Server classifies it as read, write or admin. Anything it can't recognize is treated as highest risk.",
+  "The server compares that with the person's permissions, then allows it, holds it for approval or refuses it.",
+  "The decision is written to a tamper-evident log, with the rule that made it.",
+];
+
+export const REVIEW_NOW: string[] = [
+  "Architecture and data-flow walkthrough",
+  "Self-hosted and air-gapped deployment",
+  "A tamper-evident audit log you own",
+  "Published security disclosure policy",
+];
+
+export const REVIEW_ROADMAP: string[] = [
+  "SSO with Microsoft Entra ID and Okta (SAML / OIDC)",
+  "SCIM provisioning and group sync",
+  "SOC 2 Type I and ISO 27001",
+  "HIPAA and FedRAMP paths",
+];
+
+export const ENTERPRISE_FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
+  {
+    q: "We already control which models people use. Isn't that enough?",
+    a: "Model controls decide which model answers and what it costs. They say nothing about the statement the agent then runs against your database. Kryex also checks every action the agent takes — each database statement, shell command, MCP tool call and page visit — against that person's permissions, on a server you run, before it executes.",
+  },
+  {
+    q: "Our current tool already asks before risky actions. Isn't that enough?",
+    a: "An approval prompt asks the person running the agent. In Kryex, that person's answer can't go past their permissions: a developer with read access can't approve a write, and sensitive access can require an admin's sign-off on the exact call.",
+  },
+  {
+    q: "Can a developer or a prompt get around the limits?",
+    a: "Decisions are made on Kryex Server, and credentials never leave it. Changing the app, picking the most permissive local mode or calling the API directly doesn't change what the server allows.",
+  },
+  {
+    q: "Does this slow developers down?",
+    a: "Allowed actions run without interruption. When something is refused, the agent explains why and offers an access request, so the developer keeps moving. Approved changes apply on the next action.",
+  },
+  {
+    q: "Which models can we use?",
+    a: "Any provider or self-hosted endpoint you connect. You pay your provider directly, and Kryex adds no markup. You choose who can use which model, and token quotas are checked before each call.",
+  },
+  {
+    q: "Where do our code and data go?",
+    a: "In a self-hosted or air-gapped deployment, they stay in your environment. Kryex Labs has no access to your code, your prompts or your audit records.",
+  },
+  {
+    q: "What can the agent connect to?",
+    a: "GitHub, Bitbucket, Jira, Confluence, Linear, Notion, Sentry, Datadog, Databricks, PostgreSQL, MySQL and MongoDB, plus any MCP server. Every connection uses the same permissions and the same log.",
+    link: { href: "/docs/en/mcp-connectors", label: "How connectors are secured" },
+  },
+  {
+    q: "Do you support SSO, SCIM and SOC 2?",
+    a: "SSO through Microsoft Entra ID and Okta, SCIM provisioning and SOC 2 Type I are on the roadmap. Roles, teams, groups and device revocation are available today.",
+  },
+];

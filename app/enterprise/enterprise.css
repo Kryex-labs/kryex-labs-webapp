@@ -50,3 +50,55 @@
   .ent-stats { grid-template-columns: minmax(0, 1fr); }
   .ent-stat + .ent-stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* ── Motion (components/enterprise/Reveal.tsx) ───────────────────────────
+   Calm, not flashy: a 14px rise and a fade, 600ms with a long ease-out, staggered a beat between
+   siblings. Only below-the-fold elements are ever armed; reduced motion arms nothing. */
+.ent-r { transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ent-r-armed { opacity: 0; transform: translateY(14px); }
+@media (prefers-reduced-motion: reduce) { .ent-r, .ent-r-armed { transition: none; opacity: 1; transform: none; } }
+
+/* ── Touch and pointer ──────────────────────────────────────────────────
+   Links say where they go (arrow nudges on hover), show a clear focus ring for keyboards, and are at
+   least 40px tall on touch screens. */
+.ent-case-src .ico { transition: transform var(--dur-2) var(--ease-out); }
+.ent-case-src:hover .ico { transform: translateX(3px); }
+.ent-case-src:focus-visible, .ent-stat-src:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (hover: none) {
+  .ent-case-src, .ent-stat-src { min-height: 40px; display: inline-flex; align-items: center; }
+}
+.ent-stat-v { font-variant-numeric: tabular-nums; }
+
+/* 5 — one path for every action */
+.ent-path-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.ent-path-list li { display: flex; flex-direction: column; gap: 12px; padding: 24px 20px 24px 0; font-size: 15px; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+.ent-path-list li + li { padding-left: 20px; border-left: 1px solid var(--line); }
+.ent-path-close { margin: 28px 0 0; max-width: 64ch; font-size: 16px; line-height: 1.6; color: var(--text-1); }
+
+/* 7 — capability line sits tight above the connectors section */
+.ent-cap { padding-bottom: 8px; }
+.ent-cap .pd-head { margin-bottom: 0; }
+
+/* 8 — security review: available now / on the roadmap */
+.ent-review-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.ent-review-col { padding: 24px 28px 8px 0; }
+.ent-review-col + .ent-review-col { padding-left: 28px; border-left: 1px solid var(--line); }
+.ent-review-h { display: block; margin-bottom: 14px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.ent-review-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ent-review-col li { display: flex; align-items: baseline; gap: 10px; font-size: 15.5px; line-height: 1.5; color: var(--text-1); }
+.ent-review-col li .ico { width: 14px; height: 14px; flex: none; color: var(--text-2); transform: translateY(2px); }
+.ent-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-3); transform: translateY(-1px); }
+
+/* 10 — call to action line */
+.ent-cta-sub { margin: 14px 0 0; font-size: 16px; color: var(--text-2); }
+
+@media (max-width: 1000px) {
+  .ent-path-list { grid-template-columns: minmax(0, 1fr); }
+  .ent-path-list li { flex-direction: row; gap: 16px; padding: 18px 0; }
+  .ent-path-list li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 700px) {
+  .ent-review-grid { grid-template-columns: minmax(0, 1fr); }
+  .ent-review-col + .ent-review-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 12px; }
+}
+.ent-faq .gd-faq { max-width: 880px; }
