@@ -1,0 +1,52 @@
+/* /enterprise risk story (app/enterprise/page.tsx). Flat and typographic, like the rest of the site:
+   numbering, mono labels, hairlines, real links. No glows, no gradient text. */
+
+/* 2 — what a coding agent can do: three numbered rows */
+.ent-reach-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ent-reach-list li {
+  display: grid; grid-template-columns: 56px minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 24px; align-items: baseline;
+  padding: 26px 0; border-bottom: 1px solid var(--line);
+}
+.ent-num { font-size: 12px; color: var(--text-4); letter-spacing: 0.06em; }
+.ent-reach-k { font: 500 clamp(20px, 2vw, 26px)/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--text-1); }
+.ent-reach-v { font-size: 16px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
+.ent-reach-v .mono { font-size: 0.9em; color: var(--text-1); }
+
+/* 3 — incidents: date · what happened · source */
+.ent-case-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ent-case {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) 200px; gap: 28px; align-items: baseline;
+  padding: 26px 0; border-bottom: 1px solid var(--line);
+}
+.ent-case-when { font-size: 12.5px; color: var(--text-3); letter-spacing: 0.04em; }
+.ent-case-body h3 { margin: 0; font: 500 19px/1.35 var(--font-ui); letter-spacing: -0.01em; color: var(--text-1); }
+.ent-case-body p { margin: 8px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
+.ent-case-src {
+  justify-self: end; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text-3); text-decoration: none; text-align: right;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.ent-case-src:hover { color: var(--text-1); }
+
+/* the numbers, under the incidents */
+.ent-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 56px; border-top: 1px solid var(--line); }
+.ent-stat { display: flex; flex-direction: column; gap: 10px; padding: 28px 24px 4px 0; }
+.ent-stat + .ent-stat { padding-left: 24px; border-left: 1px solid var(--line); }
+.ent-stat-v { font: 500 clamp(40px, 4.4vw, 56px)/1 var(--font-display); letter-spacing: -0.04em; color: var(--text-1); }
+.ent-stat-l { font-size: 15px; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.ent-stat-src { margin-top: auto; padding-top: 6px; font-size: 12.5px; color: var(--text-3); text-decoration: none; }
+.ent-stat-src:hover { color: var(--text-1); text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .ent-reach-list li { grid-template-columns: 40px minmax(0, 1fr); gap: 6px 16px; }
+  .ent-reach-v { grid-column: 2; }
+  .ent-case { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ent-case-src { justify-self: start; text-align: left; }
+  .ent-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ent-stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ent-stat { padding-bottom: 20px; }
+}
+@media (max-width: 520px) {
+  .ent-stats { grid-template-columns: minmax(0, 1fr); }
+  .ent-stat + .ent-stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
