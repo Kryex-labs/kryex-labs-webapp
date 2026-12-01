@@ -229,6 +229,15 @@ body {
     transform var(--dur-1) var(--ease-out);
 }
 .btn:active { transform: translateY(0.5px); }
+/* Hover lift: the button rises 2px to meet the pointer and presses back down on click — quick and soft
+   (spring-like ease), never a bounce. Only on devices with a real hover (a tap must never leave a button
+   stuck lifted), and never under reduced motion. Disabled buttons don't move. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn { transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+                     box-shadow var(--dur-2) var(--ease-out), transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); transition-duration: 90ms; }
+}
 
 .btn-primary {
   color: var(--accent-text);
