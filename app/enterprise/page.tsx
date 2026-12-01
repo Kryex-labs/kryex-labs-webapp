@@ -293,10 +293,13 @@ export default function EnterprisePage() {
               <h2 id="ent-review-h" className="pd-h2">
                 Ready for your security review. <span className="pd-muted">Bring your questionnaire.</span>
               </h2>
-              <p className="pd-sub">
-                We&apos;ll answer it from how the system is built.{" "}
-                <Link className="ent-inline-link" href="/security/review">Read the answers now <I.ArrowRight className="ico ico-xs" /></Link>
-              </p>
+              <p className="pd-sub">We&apos;ll answer it from how the system is built — and most of the answers are already written.</p>
+              <div className="pd-ctas ent-review-ctas">
+                <Link className="btn btn-primary" href="/security/review">
+                  Read the security review <I.ArrowRight className="ico" />
+                </Link>
+                <Link className="btn btn-outline" href="/demo">Send us your questionnaire</Link>
+              </div>
             </Reveal>
             <div className="ent-review-grid">
               <Reveal className="ent-review-col">
