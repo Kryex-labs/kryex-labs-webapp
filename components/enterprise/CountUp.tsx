@@ -20,7 +20,11 @@ export default function CountUp({ value, className = "" }: { value: string; clas
     const [, pre, , post] = m;
     setShown(`${pre}0${post}`);
     let raf = 0;
+    let land = 0;
     const stop = onReach(el, 0.85, () => {
+      // Safety net: if animation frames never come (some screenshot tools and bots report "visible" but run
+      // none), the real number is set after a second anyway — the page must never show 0%.
+      land = window.setTimeout(() => setShown(value), 1000);
       // Background tab (no animation frames): land on the real value at once instead of waiting.
       if (document.visibilityState !== "visible") return setShown(value);
       const start = performance.now();
@@ -35,6 +39,7 @@ export default function CountUp({ value, className = "" }: { value: string; clas
     return () => {
       stop();
       cancelAnimationFrame(raf);
+      clearTimeout(land);
       setShown(value);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
