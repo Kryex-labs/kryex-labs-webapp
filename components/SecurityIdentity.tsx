@@ -90,7 +90,8 @@ export default function SecurityIdentity() {
           <div className="sec-closing">
             <h3>Have a security questionnaire?</h3>
             <p>Send it over — we&apos;ll fill it out against the architecture, not a template.</p>
-            <Link className="btn btn-primary" href="/demo">Request a security review</Link>
+            <Link className="btn btn-primary" href="/demo">Request a security review</Link>{" "}
+            <Link className="btn btn-outline" href="/security/review">See the answers</Link>
           </div>
         </div>
       </div>

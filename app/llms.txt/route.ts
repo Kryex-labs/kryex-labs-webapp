@@ -33,6 +33,7 @@ Key facts:
 - [Kryex Code — governed AI coding agent](${SITE_URL}/kryex-code)
 - [Kryex Admin — the admin console for Kryex Code](${SITE_URL}/kryex-admin)
 - [Security](${SITE_URL}/security)
+- [Security review: questionnaire answers](${SITE_URL}/security/review)
 - [Pricing](${SITE_URL}/pricing)
 - [Download](${SITE_URL}/download)
 

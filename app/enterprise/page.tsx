@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import KryexCodeLive from "@/components/KryexCodeLive";
 import JsonLd from "@/components/JsonLd";
 import FaqList, { faqSchema } from "@/components/FaqList";
+import Testimonials from "@/components/Testimonials";
 import Reveal from "@/components/enterprise/Reveal";
 import CountUp from "@/components/enterprise/CountUp";
 import * as I from "@/components/Icons";
@@ -264,6 +265,9 @@ export default function EnterprisePage() {
           </div>
         </section>
 
+        {/* Proof: people using Kryex Code, in their own words (components/Testimonials.tsx — same as home). */}
+        <Testimonials />
+
         {/* 7 ── A complete agent that connects anything */}
         <section className="pd-sec ent-cap" aria-labelledby="ent-cap-h">
           <div className="wrap">
@@ -289,14 +293,20 @@ export default function EnterprisePage() {
               <h2 id="ent-review-h" className="pd-h2">
                 Ready for your security review. <span className="pd-muted">Bring your questionnaire.</span>
               </h2>
-              <p className="pd-sub">We&apos;ll answer it from how the system is built.</p>
+              <p className="pd-sub">
+                We&apos;ll answer it from how the system is built.{" "}
+                <Link className="ent-inline-link" href="/security/review">Read the answers now <I.ArrowRight className="ico ico-xs" /></Link>
+              </p>
             </Reveal>
             <div className="ent-review-grid">
               <Reveal className="ent-review-col">
                 <span className="ent-review-h mono">Available now</span>
                 <ul>
                   {REVIEW_NOW.map((x) => (
-                    <li key={x}><I.Check className="ico" />{x}</li>
+                    <li key={x}>
+                      <I.Check className="ico" />
+                      {x === "Published security disclosure policy" ? <Link href="/security/disclosure">{x}</Link> : x}
+                    </li>
                   ))}
                 </ul>
               </Reveal>

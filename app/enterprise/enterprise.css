@@ -102,3 +102,8 @@
   .ent-review-col + .ent-review-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 12px; }
 }
 .ent-faq .gd-faq { max-width: 880px; }
+.ent-inline-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-1); text-decoration: none; white-space: nowrap; }
+.ent-inline-link .ico { transition: transform var(--dur-2) var(--ease-out); }
+.ent-inline-link:hover .ico { transform: translateX(3px); }
+.ent-review-col li a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ent-review-col li a:hover { text-decoration-color: var(--text-1); }

@@ -135,6 +135,7 @@ export default function Footer() {
               <li><Link href="/enterprise#system-architecture">Architecture</Link></li>
               <li><Link href="/enterprise#deployment">Deployment</Link></li>
               <li><Link href="/security">Security</Link></li>
+              <li><Link href="/security/review">Security review</Link></li>
               <li><Link href="/docs/en/mcp-connectors">MCP connectors</Link></li>
               <li><Link href="/download">Download</Link></li>
               <li><Link href="/demo">Request a demo</Link></li>

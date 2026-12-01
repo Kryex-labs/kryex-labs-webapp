@@ -1,0 +1,22 @@
+/* /security/review — an answer sheet: topic on the left, question → answer rows on the right, hairlines between.
+   Flat and typographic like the rest of the site; no motion (it's a page people read carefully). */
+.sr-toc { justify-content: flex-start; margin-top: 32px; }
+.sr-group { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+.sr-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 2fr); gap: 48px; align-items: start; }
+.sr-group-h { position: sticky; top: 96px; margin: 0; font: 500 clamp(20px, 2vw, 24px)/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--text-1); }
+.sr-list { margin: 0; }
+.sr-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.sr-row:first-child { padding-top: 4px; }
+.sr-row dt { font: 500 15.5px/1.45 var(--font-ui); color: var(--text-1); }
+.sr-row dd { margin: 0; font-size: 15px; line-height: 1.65; color: var(--text-2); text-wrap: pretty; }
+.sr-row dd a { color: var(--text-1); }
+.sr-planned {
+  display: inline-block; padding: 0 7px; border-radius: 5px; font-size: 12.5px; line-height: 20px; color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sr-close { padding: 96px 0 112px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .sr-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .sr-group-h { position: static; }
+  .sr-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
