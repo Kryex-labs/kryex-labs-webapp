@@ -21,10 +21,10 @@ import RevealText from "./RevealText";
 const LADDER = ["None", "Read", "Write", "Admin"];
 
 const MATRIX: { mode: string; file: string; shell: string; db: string }[] = [
-  { mode: "manual / plan", file: "Ask every time", shell: "Ask every time", db: "Ask every time" },
-  { mode: "accept_edits", file: "Auto-approved", shell: "Ask every time", db: "Ask every time" },
-  { mode: "auto", file: "Auto-approved", shell: "Ask if destructive", db: "Ask every time" },
-  { mode: "bypass", file: "Auto-approved", shell: "Auto-approved", db: "Auto-approved" },
+  { mode: "manual / plan", file: "Ask every time", shell: "Ask every time", db: "Server grant decides" },
+  { mode: "accept_edits", file: "Auto-approved", shell: "Ask every time", db: "Server grant decides" },
+  { mode: "auto", file: "Auto-approved", shell: "Ask if destructive", db: "Server grant decides" },
+  { mode: "bypass", file: "Auto-approved", shell: "Runs, within admin rules", db: "Server grant decides" },
 ];
 
 function cellClass(v: string) {
@@ -65,8 +65,9 @@ export default function SecurityAuthorization() {
           <p className="sec-arch-note" style={{ marginTop: 32 }}>
             Separately, the desktop app has its own local <strong>permission mode</strong> —
             purely a UX convenience for how much confirmation you want before the agent acts.
-            It never affects what the server-side grant allows; the governed-access column below
-            is asked every time in every mode, because that check cannot be turned off locally.
+            It never affects what the server-side grant allows: the governed-access column below is
+            decided by the server grant in every mode and never auto-approved by a local mode,
+            because that check cannot be turned off locally.
             An admin can also lock which mode a user is allowed to run in, and block specific
             destructive shell commands outright regardless of mode — including in{" "}
             <code>bypass</code>, where auto-approval below is subject to that admin policy, not a
@@ -97,7 +98,9 @@ export default function SecurityAuthorization() {
               signed, and stored at the OS level — default-deny unless explicitly allowed. It
               applies to Kryex Code&apos;s own terminal, not the user&apos;s machine as a whole: it
               governs what the agent can run inside the app, not what the user can run themselves
-              outside it.
+              outside it. For every model call through Kryex Server, each command the model proposes
+              is also checked there against the same rules, so a blocked command never reaches the
+              device, even if the app is modified.
             </p>
           </div>
 

@@ -101,7 +101,7 @@ export const STATS: Stat[] = [
    per-table Allow/Ask/Block, browser limits (observe / interact / full control), shell policy that holds
    offline. Roadmap items are confirmed as public roadmap, not shipped. ── */
 
-/* One path for every action. */
+/* One path for every governed action. */
 export const ACTION_PATH: string[] = [
   "The session starts with the permissions that person holds right now.",
   "The model proposes an action. It has no say over whether the action is allowed.",
@@ -127,7 +127,7 @@ export const REVIEW_ROADMAP: string[] = [
 export const ENTERPRISE_FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: "We already control which models people use. Isn't that enough?",
-    a: "Model controls decide which model answers and what it costs. They say nothing about the statement the agent then runs against your database. Kryex also checks every action the agent takes — each database statement, shell command, MCP tool call and page visit — against that person's permissions, on a server you run, before it executes.",
+    a: "Model controls decide which model answers and what it costs. Kryex also checks what the agent does with it: each database query, MCP tool call and page visit against that person's permissions, and each command it proposes against your company's rules — on a server you run, before it executes. A developer's own yes can't go beyond their permissions.",
   },
   {
     q: "Our current tool already asks before risky actions. Isn't that enough?",
@@ -135,7 +135,11 @@ export const ENTERPRISE_FAQS: { q: string; a: string; link?: { href: string; lab
   },
   {
     q: "Can a developer or a prompt get around the limits?",
-    a: "Decisions are made on Kryex Server, and credentials never leave it. Changing the app, picking the most permissive local mode or calling the API directly doesn't change what the server allows.",
+    a: "Decisions are made on Kryex Server, and credentials never leave it. Changing the app, picking the most permissive local mode or calling the API directly doesn't change what the server allows — and a blocked command never reaches the laptop, even from a modified app. Repeated attempts end the turn and email your admins.",
+  },
+  {
+    q: "What can't the server cover?",
+    a: "We'd rather you hear it from us. A person's own API keys and local models never pass through Kryex Server, so for the strictest setup use \"Kryex models only\" and turn personal keys off. Command rules match the command text: they catch the common and obvious cases, but they aren't a shell parser — turning the terminal off is the only absolute guarantee. The policy covers the agent's terminal inside Kryex Code, not commands a person types in their own terminal. And if a laptop already holds a password, in a .env file or a logged-in cloud CLI, the agent can reach that system through commands the rules allow. Governed systems are reachable only through Kryex Server as long as their credentials live only there.",
   },
   {
     q: "Does this slow developers down?",

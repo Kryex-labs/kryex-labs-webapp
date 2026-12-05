@@ -435,7 +435,7 @@ export default function AdminConsole() {
                 </div>
               ))}
             </div>
-            <div className="ka-foot">admin@acme.com<br />Phase 1 · data plane: Kryex Cloud</div>
+            <div className="ka-foot">admin@acme.com<br />data plane: your servers</div>
           </nav>
           <div className="ka-main">
             <div className="ka-top">

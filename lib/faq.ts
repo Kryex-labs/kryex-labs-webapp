@@ -101,7 +101,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "How does Kryex stop an AI agent from running dangerous commands?",
-        a: "Admins set one command policy for every developer's agent. Command categories such as destructive file deletes, Git history rewrites, and disk and system commands can each be set to Allow, Ask or Block, and Ask and Block apply in every permission mode, Bypass included. Admins can also turn shell commands off entirely, cap the furthest permission mode anyone may pick, and lock the policy on devices, even offline.",
+        a: "Admins set one command policy for every developer's agent. Command categories such as destructive file deletes, Git history rewrites, and disk and system commands can each be set to Allow, Ask or Block, and Ask and Block apply in every permission mode, Bypass included. For every model call through Kryex Server, each proposed command is also checked there, so a blocked one never reaches the laptop. Admins can also turn shell commands off entirely, cap the furthest permission mode anyone may pick, and lock the policy on devices, even offline.",
         link: { href: "/kryex-admin#code-policy", label: "Kryex Code policy" },
       },
       {

@@ -31,7 +31,7 @@ export const metadata: Metadata = pageMeta({
 /* Enterprise edition (lib/edition.ts). One story, told in the order a buyer feels it:
    1 own your SDLC → 2 what a coding agent can really do with your access (tension) →
    3 it has already happened: sourced incidents and numbers (proof) → 4 the coding agent built for
-   this (relief) → 5 one path for every action (how) → 6 watch it refuse (see it) → 7 a complete agent
+   this (relief) → 5 one path for every governed action (how) → 6 watch it refuse (see it) → 7 a complete agent
    that connects anything → 8 ready for your security review → 9 questions → 10 one call to action.
    Facts: lib/agent-risk.ts (sources) and the founders' confirmed product list. Copy says "permissions"
    (the buyer's word) for what the product calls grants. Motion: components/enterprise/Reveal + CountUp,
@@ -64,8 +64,8 @@ const REACH = [
 const ANSWERS = [
   {
     Icon: I.Shield,
-    k: "Nothing runs that you haven't allowed.",
-    v: "Every database statement, shell command, MCP tool call and page visit is checked on Kryex Server against that person's permissions before it runs. Default is deny. Go finer than the database: Allow, Ask or Block per table and operation.",
+    k: "No access you haven't granted.",
+    v: "Every database query, MCP tool call and page visit is checked on Kryex Server against that person's permissions before it runs. Default is deny. Go finer than the database: Allow, Ask or Block per table and operation.",
   },
   {
     Icon: I.Check,
@@ -89,8 +89,8 @@ const ANSWERS = [
   },
   {
     Icon: I.Terminal,
-    k: "Shell and browser, on a leash.",
-    v: "Allow, Ask or Block for each category of command, holding even on offline devices. In the browser, choose observe, interact or full control; allowed domains are enforced by the server.",
+    k: "Commands checked before they land.",
+    v: "Allow, Ask or Block per command category, plus your own rules. For every model call through Kryex Server, each proposed command is checked there first — a blocked one never reaches the laptop. Ask rules are confirmed under a signed device policy, even offline. Or turn the terminal off entirely.",
   },
   {
     Icon: I.List,
@@ -127,9 +127,10 @@ export default function EnterprisePage() {
                 <span className="pd-muted">Connect anything. Give up nothing.</span>
               </h1>
               <p className="pd-lede">
-                Kryex Code is the coding agent your security team can say yes to. It works in your repositories,
-                databases and tools — and every action is checked against that person&apos;s permissions before it
-                runs, inside your walls.
+                Kryex Code is the coding agent your security team can say yes to. Every database query, MCP tool
+                call and page visit is checked on Kryex Server against that person&apos;s permissions before it runs —
+                and every command the agent proposes is checked against your company&apos;s rules before it reaches
+                the laptop. All inside your walls.
               </p>
               <div className="pd-ctas">
                 <Link className="btn btn-primary" href="/demo">Request a demo</Link>
@@ -226,12 +227,12 @@ export default function EnterprisePage() {
           </div>
         </section>
 
-        {/* 5 ── One path for every action (how) */}
+        {/* 5 ── One path for every governed action (how) */}
         <section className="pd-sec ent-path" aria-labelledby="ent-path-h">
           <div className="wrap">
             <Reveal className="pd-head">
               <span className="pd-eyebrow">How an action is decided</span>
-              <h2 id="ent-path-h" className="pd-h2">One path for every action.</h2>
+              <h2 id="ent-path-h" className="pd-h2">One path for every governed action.</h2>
             </Reveal>
             <ol className="ent-path-list">
               {ACTION_PATH.map((step, i) => (

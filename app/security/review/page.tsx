@@ -53,7 +53,7 @@ const GROUPS: Group[] = [
     id: "authorization",
     title: "Authorization",
     items: [
-      { q: "What is checked, and when?", a: "Every database statement, shell command, MCP tool call and browser navigation is checked on Kryex Server against that person's permissions before it executes." },
+      { q: "What is checked, and when?", a: "Every database query, MCP tool call and browser navigation is checked on Kryex Server against that person's permissions before it executes. Every command the agent proposes is checked against your company's command rules — on Kryex Server for every model call through it — before it reaches the laptop." },
       { q: "What is the default?", a: "Deny. No configuration state ever defaults to permissive: the absence of a permission is a denial. Anything a classifier can't recognize — a SQL statement, a browser action, a URL — is treated as the highest-risk category." },
       { q: "How fine-grained is it?", a: "READ, WRITE and ADMIN per person and per system, and finer than the database: Allow, Ask or Block per table and per operation, with destructive statements kept admin-only if you choose." },
       { q: "Can a developer approve their own risky action?", a: "A developer can confirm an action, but never past their own access — someone with read access can't approve a write. Sensitive access can require an admin to approve the exact call, and no admin can approve their own request." },
@@ -81,7 +81,8 @@ const GROUPS: Group[] = [
     title: "The desktop app",
     items: [
       { q: "How is the app hardened?", a: "Context isolation on, Node integration off, sandboxing on. The preload script exposes only a small, audited set of calls, not a general bridge to the operating system." },
-      { q: "What contains the agent?", a: "Agent activity runs inside a boundary that holds even in the app's most permissive mode. Shell commands follow the Allow, Ask or Block policy you set for each category, and the policy holds on devices that are offline." },
+      { q: "What contains the agent?", a: "Agent activity runs inside a boundary that holds even in the app's most permissive mode. Shell commands follow the Allow, Ask or Block rules you set per category, plus custom rules: Block is refused in every mode, Bypass included, and checked on Kryex Server for every model call through it, so a blocked command never reaches the device. Ask rules are confirmed under a signed device policy that holds even offline." },
+      { q: "What can't it cover?", a: "A person's own API keys and local models never pass through Kryex Server — choose \"Kryex models only\" and turn personal keys off for the strictest setup. Command rules match the command text and aren't a shell parser; turning the terminal off is the only absolute guarantee. The policy covers the agent's terminal, not commands a person types in their own terminal. And credentials already on a laptop (a .env file, a logged-in cloud CLI) stay reachable through allowed commands — keep governed systems' credentials only on Kryex Server." },
       { q: "What about the browser?", a: "Pages the agent views run in their own isolated process, apart from the app and your files. You choose observe, interact or full control, and allowed domains are checked with the server before every navigation." },
     ],
   },

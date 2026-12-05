@@ -11,7 +11,7 @@ import RevealText from "./RevealText";
    Grounded in the real architecture (Figma "01 · System Architecture",
    fileKey Pv72255cYrgE7KKMKvyUpA, node 1:2): Kryex IS the agent. Every
    action already runs through Kryex's own Tool Proxy → PDP before it
-   happens. There's no separate client to trust and no other path in, so
+   happens. There's no separate client to trust; governed systems are reached only through Kryex Server, so
    there's nothing to compare against and nothing to pick between.
 
    REVISED — this used to present three integration paths (Native /
@@ -36,11 +36,11 @@ export default function Deployment({ compact = false }: { compact?: boolean }) {
           {!compact && (
             <>
               <span className="dep2-eyebrow">How it deploys</span>
-              <RevealText as="h2" lines={["Kryex is the agent. There's no other path in."]} />
+              <RevealText as="h2" lines={["Kryex is the agent. Governed systems go through one gate."]} />
               <p className="dep2-sub">
                 No separate client to trust, no config pointing somewhere else — Kryex already is
-                the client, so every read, write, and execute already runs through the same gate
-                before it happens.
+                the client. Governed systems are reachable only through Kryex Server, as long as
+                their credentials live only there.
               </p>
             </>
           )}
@@ -67,7 +67,7 @@ export default function Deployment({ compact = false }: { compact?: boolean }) {
               </div>
               <div className="dep2-fact">
                 <dt>Enforcement</dt>
-                <dd>Structural. Every read, write, and execute passes through Kryex's own Tool Proxy → PDP before it runs.</dd>
+                <dd>Server-side. Database, MCP and browser actions pass through Kryex&apos;s own Tool Proxy → PDP before they run; proposed commands are checked against your command rules.</dd>
               </div>
             </dl>
           </div>

@@ -69,9 +69,10 @@ export default function GettingStarted() {
             <h3>Install Kryex Code</h3>
             <p>
               Kryex is the coding agent — not a policy layer you bolt onto one you already run.
-              There&apos;s no separate client to configure and no other path in: every read,
-              write, and execute already passes through Kryex&apos;s own Tool Proxy →&nbsp;PDP
-              before it happens. See{" "}
+              There&apos;s no separate client to configure. Governed systems are reachable only
+              through Kryex Server, as long as their credentials live only there: database, MCP and
+              browser actions pass through Kryex&apos;s own Tool Proxy →&nbsp;PDP before they run, and
+              proposed commands are checked against your command rules. See{" "}
               <Link href="/docs/en/deployment-modes">how it deploys</Link> for the exact mechanics.
             </p>
           </div>

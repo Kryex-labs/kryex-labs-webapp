@@ -55,11 +55,12 @@ export default function Page() {
               never sees the call.
             </p>
             <p>
-              Not everything can be enforced on a server. A shell command runs on the developer&apos;s
-              own machine, so it can only be governed there. The practical design is both: put every
-              shared system — databases, internal tools, MCP servers, models — behind a server that
-              decides, and lock the device policy for what happens locally. That&apos;s how{" "}
-              <Link href="/kryex-admin">Kryex</Link> is built.
+              Shell commands are a split case. The command runs on the developer&apos;s own machine, but
+              it starts as the model&apos;s proposal — and a proposal can be checked on a server before the
+              app ever acts on it. The practical design covers both halves: put every shared system —
+              databases, internal tools, MCP servers, models — behind a server that decides, check each
+              proposed command there against the company&apos;s rules, and lock the device policy for what
+              is confirmed locally. That&apos;s how <Link href="/kryex-admin">Kryex</Link> is built.
             </p>
           </>
         ),
@@ -85,8 +86,8 @@ export default function Page() {
           },
           {
             t: "Lock what can only run on the device",
-            need: "Shell commands and file edits happen on the developer's machine, so their policy has to be enforced there and kept from drifting.",
-            how: "Admins set Allow, Ask or Block per command category — or block shell commands entirely. Ask and Block apply in every mode, Bypass included, and IT can lock the policy on each device, even offline.",
+            need: "Shell commands and file edits run on the developer's machine, but each command starts as the model's proposal — so the policy has to be checked before it runs and kept from drifting on the device.",
+            how: "Admins set Allow, Ask or Block per command category, plus custom rules, or turn the terminal off entirely. For every model call through Kryex Server, each proposed command is checked there, so a blocked command never reaches the laptop; Ask rules are confirmed under a signed device policy that holds even offline. Block applies in every mode, Bypass included.",
           },
           {
             t: "Re-check when anything changes",
@@ -111,7 +112,7 @@ export default function Page() {
         },
         {
           q: "Can shell commands be enforced on a server?",
-          a: "Not directly — a shell command runs on the developer's own machine. They're governed by a device policy, such as Kryex's Allow, Ask or Block per command category, locked on each device. What a server protects is the shared systems those commands might try to reach, by keeping their credentials off the machine.",
+          a: "Partly. The command runs on the developer's machine, but it starts as the model's proposal, and every model call through Kryex Server is checked there before the app can act on it — a command your company blocks never reaches the laptop. What a server can't cover: a person's own API keys or local models (use \"Kryex models only\" and turn personal keys off), commands someone types in their own terminal, and credentials already sitting on the laptop.",
         },
         {
           q: "What happens in Kryex if the policy server is unreachable?",

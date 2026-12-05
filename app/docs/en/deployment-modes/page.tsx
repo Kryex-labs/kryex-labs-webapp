@@ -19,7 +19,7 @@ import DocsPageHead from "@/components/DocsPageHead";
 export const metadata: Metadata = pageMeta({
   title: "Deployment: Self-Hosted and Air-Gapped — Kryex Docs",
   description:
-    "Kryex is the agent. There's no separate client to trust and no other path in — every action already runs through the same gate before it happens.",
+    "Kryex is the agent, with no separate client to trust. Governed systems are reachable only through Kryex Server, as long as their credentials live only there.",
   path: "/docs/en/deployment-modes",
   kicker: "Docs",
 });
@@ -30,8 +30,8 @@ export default function DeploymentDocs() {
       <DocsPageHead
         icon={I.Cpu}
         kicker="How It Deploys"
-        title="Kryex is the agent. There's no other path in."
-        lede="Kryex isn't a policy layer bolted onto whichever editor or agent a team already runs. It's self-hosted, and it is the coding agent — so there's nothing to configure, and no separate route to a model or a tool call that could bypass the gate."
+        title="Kryex is the agent. Governed systems go through one gate."
+        lede="Kryex isn't a policy layer bolted onto whichever editor or agent a team already runs. It's self-hosted, and it is the coding agent — so there's nothing to configure. Governed systems are reachable only through Kryex Server, as long as their credentials live only there."
       />
 
       <h2 id="how-it-works">The live trace</h2>

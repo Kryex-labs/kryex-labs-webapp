@@ -22,7 +22,7 @@ Key facts:
 - Kryex Code plans, edits code, runs commands, drives a browser, delegates to subagents and remembers the project, on the model you choose.
 - Every database statement, MCP tool call, browser and web-research action is checked against the person's live READ/WRITE/ADMIN grant on the server before it executes. Default is deny.
 - Credentials for governed systems stay encrypted on Kryex Server; they never reach the developer's machine.
-- Admins set Allow, Ask or Block per shell command category for every developer's agent, and can lock it on devices, even offline.
+- Admins set Allow, Ask or Block per shell command category (plus custom rules) for every developer's agent. For every model call through Kryex Server, each proposed command is checked there, so a blocked one never reaches the laptop; Ask rules hold under a signed device policy, even offline. Limits: personal API keys and local models don't pass through the server; turning the terminal off is the only absolute guarantee.
 - MCP tools stay quarantined until an admin approves them; a tool whose definition changes is re-quarantined.
 - Models: bring your own model and start working — your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
 - Platforms: the web (app.kryexlabs.com — nothing to install; sign in with Google, GitHub or email; each person gets a private cloud machine; not part of Enterprise), Windows 10/11 (64-bit) and macOS (one universal app for Apple Silicon and Intel). No Linux build.
