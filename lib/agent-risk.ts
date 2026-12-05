@@ -135,7 +135,7 @@ export const ENTERPRISE_FAQS: { q: string; a: string; link?: { href: string; lab
   },
   {
     q: "Can a developer or a prompt get around the limits?",
-    a: "Decisions are made on Kryex Server, and credentials never leave it. Changing the app, picking the most permissive local mode or calling the API directly doesn't change what the server allows — and a blocked command never reaches the laptop, even from a modified app. Repeated attempts end the turn and email your admins.",
+    a: "Decisions are made on Kryex Server, and credentials never leave it. Changing the app, picking the most permissive local mode or calling the API directly doesn't change what the server allows — and for every model call through Kryex Server, a blocked command never reaches the laptop, even from a modified app. Repeated attempts end the turn and email your admins.",
   },
   {
     q: "What can't the server cover?",

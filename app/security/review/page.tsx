@@ -53,7 +53,7 @@ const GROUPS: Group[] = [
     id: "authorization",
     title: "Authorization",
     items: [
-      { q: "What is checked, and when?", a: "Every database query, MCP tool call and browser navigation is checked on Kryex Server against that person's permissions before it executes. Every command the agent proposes is checked against your company's command rules — on Kryex Server for every model call through it — before it reaches the laptop." },
+      { q: "What is checked, and when?", a: "Every database query, MCP tool call and browser navigation is checked on Kryex Server against that person's permissions before it executes. Every command the agent proposes is checked against your company's command rules before it runs — on Kryex Server for every model call through it, so a blocked command never reaches the laptop." },
       { q: "What is the default?", a: "Deny. No configuration state ever defaults to permissive: the absence of a permission is a denial. Anything a classifier can't recognize — a SQL statement, a browser action, a URL — is treated as the highest-risk category." },
       { q: "How fine-grained is it?", a: "READ, WRITE and ADMIN per person and per system, and finer than the database: Allow, Ask or Block per table and per operation, with destructive statements kept admin-only if you choose." },
       { q: "Can a developer approve their own risky action?", a: "A developer can confirm an action, but never past their own access — someone with read access can't approve a write. Sensitive access can require an admin to approve the exact call, and no admin can approve their own request." },

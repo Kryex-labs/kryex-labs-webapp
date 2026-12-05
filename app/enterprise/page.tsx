@@ -22,7 +22,7 @@ import { INCIDENTS, STATS, ACTION_PATH, REVIEW_NOW, REVIEW_ROADMAP, ENTERPRISE_F
 export const metadata: Metadata = pageMeta({
   title: "Kryex Enterprise — The Secure AI Coding Agent, Inside Your Walls",
   description:
-    "A coding agent can do everything you can, faster than you can stop it. Kryex checks every database, shell, MCP and browser action against each person's permissions before it runs, keeps credentials off laptops, and runs self-hosted or air-gapped.",
+    "A coding agent can do everything you can, faster than you can stop it. Kryex checks every database, MCP and browser action against each person's permissions, and every proposed command against your company's rules, before it runs, keeps credentials off laptops, and runs self-hosted or air-gapped.",
   path: "/enterprise",
   card: "A coding agent can do everything you can. Kryex checks every action first.",
   kicker: "Kryex Enterprise",
@@ -128,9 +128,9 @@ export default function EnterprisePage() {
               </h1>
               <p className="pd-lede">
                 Kryex Code is the coding agent your security team can say yes to. Every database query, MCP tool
-                call and page visit is checked on Kryex Server against that person&apos;s permissions before it runs —
-                and every command the agent proposes is checked against your company&apos;s rules before it reaches
-                the laptop. All inside your walls.
+                call and page visit is checked on Kryex Server against that person&apos;s permissions, and every
+                command the agent proposes is checked against your company&apos;s rules — all before it runs, inside
+                your walls.
               </p>
               <div className="pd-ctas">
                 <Link className="btn btn-primary" href="/demo">Request a demo</Link>
