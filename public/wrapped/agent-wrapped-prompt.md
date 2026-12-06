@@ -306,7 +306,9 @@ def git(args, cwd, timeout=20):
 def commits():
     if not shutil.which("git"): return 0
     roots = set()
-    for c in list(CWDS)[:400]:
+    # Every folder, in a fixed order (a set's order changes from run to run, so a cut-off list gave a different
+    # count each time). Each folder asks git for its own nearest repo, so nested repos are counted correctly.
+    for c in sorted({os.path.normcase(os.path.abspath(x)) for x in CWDS}):
         if not os.path.isdir(c): continue
         top = git(["rev-parse", "--show-toplevel"], c, 10).strip()
         if top: roots.add(os.path.normcase(os.path.abspath(top))); continue

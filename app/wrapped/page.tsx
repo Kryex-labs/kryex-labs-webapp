@@ -88,7 +88,7 @@ export default function WrappedPage() {
               </ul>
             </div>
             <figure className="aw-card">
-              <Image src="/wrapped/example-card.png" alt="Example Agent Wrapped card: The Orchestrator, 1,365 commits shipped, 5,421 prompts, 767 hours with agents, peak hours 11 PM to 2 AM" width={1080} height={1350} sizes="(max-width: 900px) 92vw, 440px" priority />
+              <Image src="/wrapped/example-card-2026.png" alt="Example Agent Wrapped card: The Orchestrator, 1,366 commits shipped, 5,423 prompts, 767 hours with agents, peak hours 11 PM to 2 AM" width={1080} height={1350} sizes="(max-width: 900px) 92vw, 440px" priority />
               <figcaption>Example: Deepak, Kryex Labs</figcaption>
             </figure>
           </div>
