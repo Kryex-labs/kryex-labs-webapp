@@ -1,0 +1,104 @@
+/* Agent Wrapped (app/wrapped/page.tsx). House rules: flat surfaces, hairlines,
+   mono labels, two-tone headlines; no glows, no gradient text, no pill shapes.
+   Site tokens only, so it follows the light / dark switch. The example card is
+   an image of a dark card and stays dark in both themes. */
+
+.aw h1, .aw h2, .aw h3 { font-family: var(--font-display); color: var(--text-1); }
+.aw-dim { color: var(--text-3); }
+.aw-label {
+  font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3);
+}
+
+/* hero */
+.aw-hero { padding: 128px 0 72px; }
+.aw-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 64px; align-items: center; }
+.aw-hero h1 { margin: 20px 0 0; font-size: clamp(44px, 6.4vw, 88px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 500; }
+.aw-sub { max-width: 560px; margin: 26px 0 0; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.aw-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.aw-ctas .btn { height: 44px; padding: 0 20px; font-size: 14.5px; }
+.aw-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; padding: 0; font-size: 13.5px; color: var(--text-3); }
+.aw-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.aw-facts li::before { content: ""; width: 5px; height: 5px; border-radius: 1.5px; background: var(--text-4); }
+
+.aw-card { margin: 0; justify-self: center; width: 100%; max-width: 440px; }
+.aw-card img {
+  display: block; width: 100%; height: auto; border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 40px 80px -48px rgba(0, 0, 0, 0.65);
+}
+.aw-card figcaption { margin-top: 12px; font-size: 13px; color: var(--text-3); text-align: center; }
+
+/* sections */
+.aw-section { padding: 88px 0; border-top: 1px solid var(--line); }
+.aw-section h2 { margin: 14px 0 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 500; }
+.aw-section h3 { margin: 0; font-size: 18px; letter-spacing: -0.015em; font-weight: 500; }
+.aw-section p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+
+/* steps */
+.aw-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 48px 0 0; padding: 0; }
+.aw-steps li { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.aw-num { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--text-3); }
+.aw-steps .btn { margin-top: 4px; height: 30px; font-size: 12.5px; padding: 0 12px; }
+
+/* tools */
+.aw-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 48px; }
+.aw-tool { padding: 20px 22px; border-radius: var(--r-ovl); background: var(--surface-1); box-shadow: var(--ring); }
+.aw-tool-name { font: 500 15px/1.3 var(--font-ui); color: var(--text-1); margin-bottom: 8px; }
+.aw-tool p { font-size: 14px; color: var(--text-2); }
+.aw-tool-muted { grid-column: 1 / -1; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.aw-tool-muted .aw-tool-name, .aw-tool-muted p { color: var(--text-3); }
+
+/* archetypes */
+.aw-arch { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.aw-arch li {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: baseline;
+  padding: 18px 0; border-bottom: 1px solid var(--line);
+}
+.aw-arch-name { font: 500 20px/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--text-1); }
+.aw-arch-tag { font-size: 15px; color: var(--text-2); }
+.aw-arch-rule { font: 400 12.5px/1.5 var(--font-mono); color: var(--text-3); }
+
+/* privacy */
+.aw-privacy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 44px; }
+.aw-privacy > div { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.aw-privacy .ico { width: 18px; height: 18px; color: var(--text-2); }
+
+/* the prompt */
+.aw-prompt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.aw-prompt-head .btn { height: 44px; padding: 0 20px; }
+.aw-pre {
+  margin: 32px 0 0; padding: 22px 24px; max-height: 460px; overflow: auto;
+  font: 400 13px/1.65 var(--font-mono); color: var(--text-2); white-space: pre-wrap; word-break: break-word;
+  background: var(--surface-1); border-radius: var(--r-ovl); box-shadow: var(--ring);
+}
+.aw-pre:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.aw-pre-code { white-space: pre; word-break: normal; margin-top: 14px; }
+.aw-script { margin-top: 14px; }
+.aw-script summary {
+  cursor: pointer; width: fit-content; padding: 8px 12px; border-radius: var(--r-in);
+  font: 500 13.5px/1.3 var(--font-ui); color: var(--text-2); box-shadow: var(--ring-strong);
+}
+.aw-script summary:hover { color: var(--text-1); background: var(--surface-2); }
+.aw-script summary:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.aw-downloads { margin-top: 18px !important; font-size: 14px !important; color: var(--text-3) !important; }
+.aw-downloads a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.aw-downloads a:hover { text-decoration-color: var(--text-2); }
+
+/* faq */
+.aw-faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; }
+.aw-faq { margin: 0; border-top: 1px solid var(--line-strong); }
+.aw-faq > div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.aw-faq dt { font: 500 16px/1.4 var(--font-ui); color: var(--text-1); }
+.aw-faq dd { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
+
+.aw-end { padding: 56px 0 96px; }
+.aw-end p { font-size: 14.5px; color: var(--text-3); }
+.aw-end a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+
+@media (max-width: 900px) {
+  .aw-hero { padding: 104px 0 56px; }
+  .aw-hero-grid, .aw-faq-grid { grid-template-columns: 1fr; gap: 44px; }
+  .aw-steps, .aw-tools, .aw-privacy { grid-template-columns: 1fr; }
+  .aw-arch li { grid-template-columns: 1fr; gap: 4px; }
+  .aw-section { padding: 64px 0; }
+  .wrap.aw-hero-grid, .aw .wrap { padding: 0 20px; }
+}
