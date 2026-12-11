@@ -13,14 +13,14 @@
 export const BUSINESS = {
   brand: "Kryex Labs",
   /* FILL IN before submitting Razorpay activation: the name exactly as on the PAN used for KYC. */
-  legalName: "[Legal name as on PAN]",
+  legalName: "Deepak Khimavath B B",
   /* FILL IN: a full postal address Razorpay can verify. */
   address: "[Full postal address, city, state, PIN code], India",
   city: "[City]",
   /* FILL IN: a phone number customers and Razorpay can reach. */
   phone: "[+91 phone number]",
   email: "support@kryexlabs.com",
-  grievanceOfficer: "[Legal name as on PAN]",
+  grievanceOfficer: "Deepak Khimavath B B",
   grievanceTitle: "Grievance Officer",
   /* Commitments the pages make. */
   replyHours: 48,          // every support, payment or grievance email is answered within this many hours
