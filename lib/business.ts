@@ -14,11 +14,11 @@ export const BUSINESS = {
   brand: "Kryex Labs",
   /* FILL IN before submitting Razorpay activation: the name exactly as on the PAN used for KYC. */
   legalName: "Deepak Khimavath B B",
-  /* FILL IN: a full postal address Razorpay can verify. */
-  address: "[Full postal address, city, state, PIN code], India",
-  city: "[City]",
-  /* FILL IN: a phone number customers and Razorpay can reach. */
-  phone: "[+91 phone number]",
+  /* The postal address Razorpay verifies (KYC). */
+  address: "Belenahalli Tandya, Belenahalli Post, Tarikere, Chikkamagaluru, Karnataka 577228, India",
+  city: "Chikkamagaluru, Karnataka",
+  phone: "+91 72042 09095",
+  phoneHref: "tel:+917204209095",
   email: "support@kryexlabs.com",
   grievanceOfficer: "Deepak Khimavath B B",
   grievanceTitle: "Grievance Officer",

@@ -9,6 +9,7 @@ import * as BI from "./BrandIcons";
 import { useReducedMotion } from "./useReveal";
 import ThemeSwitch from "./ThemeSwitch";
 import { DOC_CATEGORIES } from "@/lib/docs-nav";
+import { BUSINESS, SELLER } from "@/lib/business";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -208,7 +209,19 @@ export default function Footer() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/kryex-logo.png" alt="Kryex Labs" className="foot-bottom-logo" width={760} height={232} loading="lazy" decoding="async" />
           <div className="foot-bottom-meta">
-            <div className="foot-main">Kryex Labs · Bangalore, India</div>
+            <address className="foot-business">
+              <span className="foot-business-name">{SELLER.entity}</span>
+              {SELLER.address ? <span>{SELLER.address}</span> : null}
+              <span>
+                {SELLER.phone ? (
+                  <>
+                    Phone: <a href={BUSINESS.phoneHref}>{SELLER.phone}</a>
+                    {" · "}
+                  </>
+                ) : null}
+                Email: <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
+              </span>
+            </address>
             <p className="foot-legal">
               All product names, logos, and brands are property of their respective owners.
               Company, product, and service names used on this website are for identification

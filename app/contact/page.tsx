@@ -35,7 +35,7 @@ export default function ContactPage() {
               <li>
                 Email: <a href={`mailto:${B.email}`}>{B.email}</a>
               </li>
-              {S.phone ? <li>Phone: {S.phone}</li> : null}
+              {S.phone ? <li>Phone: <a href={B.phoneHref}>{S.phone}</a></li> : null}
               <li>
                 For payment enquiries, please write from the email address registered to your Kryex account and quote
                 the Razorpay payment ID (beginning <code>pay_</code>).
@@ -63,7 +63,7 @@ export default function ContactPage() {
               <li>
                 Email: <a href={`mailto:${B.email}`}>{B.email}</a>, with &quot;Grievance&quot; in the subject line
               </li>
-              {S.phone ? <li>Phone: {S.phone}</li> : null}
+              {S.phone ? <li>Phone: <a href={B.phoneHref}>{S.phone}</a></li> : null}
             </ul>
 
             <h2 id="enterprise">Enterprise sales</h2>
