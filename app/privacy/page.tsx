@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import AskAssistant from "@/components/AskAssistant";
 import DocsPageHead from "@/components/DocsPageHead";
 import * as I from "@/components/Icons";
+import { BUSINESS as B, SELLER as S } from "@/lib/business";
 
 export const metadata: Metadata = pageMeta({
   title: "Privacy Policy — Kryex Labs",
@@ -31,7 +32,7 @@ export default function PrivacyPage() {
             icon={I.Lock}
             kicker="Legal"
             title="Privacy Policy"
-            lede="Last updated 19 November 2026. This covers kryexlabs.com — this website — and Kryex Code on the web at app.kryexlabs.com (section 10). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
+            lede="Last updated 11 December 2026. This covers kryexlabs.com — this website — Kryex Code on the web at app.kryexlabs.com (section 10), and buying Kryex Pass (section 11). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
           />
 
           <div className="docs-content">
@@ -41,8 +42,14 @@ export default function PrivacyPage() {
               submit the demo form, or use the AI assistant embedded on the site. It does not
               govern how Kryex Code — the product — handles your organization&apos;s code, data,
               or credentials once you deploy it; that is governed by your own infrastructure&apos;s
-              security boundary and, once you&apos;re a customer, by a separate agreement. The one
-              exception is Kryex Code on the web, covered in <a href="#kryex-code-web">section 10</a>.
+              security boundary and, once you&apos;re a customer, by a separate agreement. The
+              exceptions are Kryex Code on the web, covered in <a href="#kryex-code-web">section 10</a>, and Kryex
+              Pass purchases, covered in <a href="#kryex-pass">section 11</a>.
+            </p>
+            <p>
+              Kryex Labs is {S.runBy}
+              {S.address ? `, ${S.address}` : ""}. That&apos;s who is responsible for your
+              information under this policy.
             </p>
 
             <h2 id="what-we-collect">2. What we collect</h2>
@@ -151,6 +158,10 @@ export default function PrivacyPage() {
                 <strong>Hostinger</strong> — delivers the confirmation and notification emails sent
                 after a demo request or a job application, and the download notifications described above.
               </li>
+              <li>
+                <strong>Razorpay</strong> (India), and <strong>PayPal</strong> if you pay with it — process Kryex
+                Pass payments (<a href="#kryex-pass">section 11</a>).
+              </li>
             </ul>
             <p>
               We&apos;d disclose information beyond this list only if legally required to — a valid
@@ -202,14 +213,39 @@ export default function PrivacyPage() {
               are deleted when you delete your account, and you can remove an allowed computer at any time.
             </p>
 
-            <h2 id="changes">11. Changes to this policy</h2>
+            <h2 id="kryex-pass">11. Buying Kryex Pass</h2>
+            <ul>
+              <li>
+                <strong>The payment:</strong> you pay on Razorpay&apos;s payment page (with PayPal, if you choose it).
+                Razorpay and PayPal collect your card, UPI or bank details under their own privacy policies. We never see
+                or store them.
+              </li>
+              <li>
+                <strong>What we get:</strong> Razorpay tells us the payment ID, the amount and currency, whether it
+                succeeded, and when. We keep these with your Kryex account and the pack you bought.
+              </li>
+              <li>
+                <strong>Your credit:</strong> to run Kryex Pass we keep your balance and a record of each model call it
+                paid for: the model, the number of tokens, the cost and the time. Never what you asked the model.
+              </li>
+              <li>
+                <strong>When something goes wrong:</strong> when you buy a pass, or a payment or pass call fails, we
+                email ourselves your account&apos;s email address and what happened, so we can help quickly.
+              </li>
+              <li>
+                <strong>How long we keep it:</strong> purchase records are kept as long as Indian tax and accounting law
+                requires, even after you delete your account. The record of calls is kept while your account is open.
+              </li>
+            </ul>
+
+            <h2 id="changes">12. Changes to this policy</h2>
             <p>
               If what this site actually collects changes, this page changes with it — the date at
               the top will move, and material changes will be called out here, not buried in a
               version history you have to dig for.
             </p>
 
-            <h2 id="contact">12. Contact</h2>
+            <h2 id="contact">13. Contact</h2>
             <p>
               Questions about this policy, or a request regarding your data: <a href="mailto:support@kryexlabs.com">support@kryexlabs.com</a>.
             </p>

@@ -6,7 +6,6 @@ const nextConfig = {
      redirected to their closest current page instead of dead-ending. */
   async redirects() {
     return [
-      { source: "/contact", destination: "/demo", permanent: true },
       { source: "/services", destination: "/", permanent: true },
       { source: "/services/:slug*", destination: "/", permanent: true },
     ];

@@ -213,3 +213,38 @@
   .pricing-cards { grid-template-columns: 1fr; max-width: 480px; }
   .pricing-note { flex-direction: column; align-items: flex-start; text-align: left; }
 }
+
+/* ── Kryex Pass (components/PricingPass.tsx) ── */
+.pricing-pass { padding: 0 0 120px; scroll-margin-top: 96px; }
+.pricing-pass-head { max-width: 1000px; margin: 0 auto 28px; }
+.pricing-pass-head h2 {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.pricing-pass-head p { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.pricing-pass-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1000px; margin: 0 auto;
+}
+.pricing-pass .pricing-price { margin: 18px 0 14px; }
+.pricing-pass .pricing-card-foot { margin-top: 14px; }
+.pricing-pass-parts { margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.pricing-pass-parts > div {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 7px 0; border-bottom: 1px solid var(--line);
+  font-size: 13.5px; line-height: 1.45; color: var(--text-2);
+}
+.pricing-pass-parts dt { margin: 0; }
+.pricing-pass-parts dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pricing-pass-parts > .pricing-pass-total { border-bottom: 0; color: var(--text-1); font-weight: 600; }
+.pricing-pass-links { flex: none; display: flex; gap: 16px; }
+.pricing-pass-links a { font: 500 13.5px/1 var(--font-ui); color: var(--accent); white-space: nowrap; }
+.pricing-pass-links a:hover { color: var(--accent-hover); }
+@media (max-width: 900px) {
+  .pricing-pass-cards { grid-template-columns: 1fr; max-width: 480px; }
+  .pricing-pass-head { max-width: 480px; }
+}

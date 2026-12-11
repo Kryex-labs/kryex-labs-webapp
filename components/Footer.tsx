@@ -170,7 +170,7 @@ export default function Footer() {
             <h3>Company</h3>
             <ul>
               <li><Link href="/about">About</Link></li>
-              <li><Link href="/demo">Contact</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
               <li><Link href="/careers">Careers</Link></li>
               <li><Link href="/blog">Blog</Link></li>
@@ -183,6 +183,8 @@ export default function Footer() {
             <ul>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Service</Link></li>
+              <li><Link href="/refunds">Refunds &amp; Cancellation</Link></li>
+              <li><Link href="/shipping">Shipping &amp; Delivery</Link></li>
               <li><Link href="/legal/eula">License Agreement</Link></li>
               <li><Link href="/security/disclosure">Security Disclosure</Link></li>
             </ul>

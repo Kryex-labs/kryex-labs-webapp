@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import PricingHero from "@/components/PricingHero";
 import PricingPlans from "@/components/PricingPlans";
+import PricingPass from "@/components/PricingPass";
 import AskAssistant from "@/components/AskAssistant";
 
 export const metadata: Metadata = pageMeta({
@@ -23,6 +24,7 @@ export default function PricingPage() {
       <main id="page-content">
         <PricingHero />
         <PricingPlans />
+        <PricingPass />
       </main>
       <Footer />
       <AskAssistant pageLabel="Pricing" />

@@ -38,6 +38,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/security/disclosure`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE_URL}/refunds`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE_URL}/shipping`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE_URL}/contact`, changeFrequency: "yearly", priority: 0.4 },
   ];
 
   const docPages: MetadataRoute.Sitemap = ALL_DOC_PAGES.map((page) => ({
