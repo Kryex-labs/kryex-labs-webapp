@@ -61,11 +61,15 @@ export const SELLER = {
    guidelines, and Razorpay's reviewer checks that the site matches the amount charged. The fee is ours,
    never called tax (Kryex Labs isn't GST-registered and charges no GST). */
 const FEE = "Payment and currency fees";
+/* The Claude bonus is shown as its own line, a minus on the price: the buyer sees the full $10 of
+   Claude credit they get and the $5 we take off, not a blended "$5 credit" row. */
+const CLAUDE = { label: "Claude credit", usd: 10 };
+const BONUS = { label: "Claude bonus, on us", usd: -5, bonus: true };
 export const PASS_PACKS = [
   {
     id: "pass",
     name: "Kryex Pass",
-    gets: "$10 of credit for 500+ models through Hopscotch (GPT, Gemini, DeepSeek, Kimi, GLM, Qwen and more)",
+    gets: "$10 of credit for 500+ models (GPT, Gemini, DeepSeek, Kimi, GLM, Qwen and more)",
     parts: [
       { label: "Credit for 500+ models", usd: 10 },
       { label: FEE, usd: 1 },
@@ -75,20 +79,19 @@ export const PASS_PACKS = [
     id: "pass_claude",
     name: "Kryex Pass + Claude",
     gets: "The same $10 for 500+ models, plus $10 of credit for Claude models ($5 paid + $5 bonus)",
-    parts: [
-      { label: "Credit for 500+ models", usd: 10 },
-      { label: "Claude credit ($5 + $5 bonus)", usd: 5 },
-      { label: FEE, usd: 1 },
-    ],
+    parts: [{ label: "Credit for 500+ models", usd: 10 }, CLAUDE, BONUS, { label: FEE, usd: 1 }],
   },
   {
     id: "claude",
     name: "Claude credit",
     gets: "$10 of credit for Claude models ($5 paid + $5 bonus), added to a Kryex Pass you already have",
-    parts: [{ label: "Claude credit ($5 + $5 bonus)", usd: 5 }],
+    parts: [CLAUDE, BONUS],
   },
 ] as const;
 
 /* What a pack costs in total: always the sum of its parts, so the two can never disagree. */
 export const packTotal = (p: { parts: readonly { usd: number }[] }) => p.parts.reduce((s, x) => s + x.usd, 0);
-export const usd = (v: number) => `$${v.toFixed(2)}`;
+export const usd = (v: number) => `${v < 0 ? "\u2212" : ""}$${Math.abs(v).toFixed(2)}`;
+/* What the buyer gets in credit: every part that isn't the fee or the bonus. */
+export const packCredit = (p: { parts: readonly { label: string; usd: number }[] }) =>
+  p.parts.filter((x) => x.usd > 0 && x.label !== FEE).reduce((s, x) => s + x.usd, 0);

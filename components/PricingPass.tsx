@@ -1,6 +1,6 @@
 import Link from "next/link";
 import * as I from "./Icons";
-import { BUSINESS, PASS_PACKS, packTotal, usd } from "@/lib/business";
+import { BUSINESS, PASS_PACKS, packCredit, packTotal, usd } from "@/lib/business";
 
 /* Kryex Pass on the pricing page: the three packs the cloud sells
    (lib/business.ts PASS_PACKS = app/kryex_pass.py PACKS), with how payment
@@ -25,6 +25,7 @@ export default function PricingPass() {
         <div className="pricing-pass-cards">
           {PASS_PACKS.map((p) => {
             const total = packTotal(p);
+            const credit = packCredit(p);
             return (
               <div className="pricing-card" key={p.id}>
                 <span className="pricing-tier">{p.id === "claude" ? "Add-on" : "One payment"}</span>
@@ -36,7 +37,7 @@ export default function PricingPass() {
                 <p className="pricing-card-sub">{p.gets}.</p>
                 <dl className="pricing-pass-parts" aria-label={`What the ${usd(total)} is made of`}>
                   {p.parts.map((x) => (
-                    <div key={x.label}>
+                    <div key={x.label} className={"bonus" in x ? "pricing-pass-bonus" : undefined}>
                       <dt>{x.label}</dt>
                       <dd>{usd(x.usd)}</dd>
                     </div>
@@ -45,6 +46,12 @@ export default function PricingPass() {
                     <dt>You pay</dt>
                     <dd>{usd(total)}</dd>
                   </div>
+                  {credit > total ? (
+                    <div className="pricing-pass-gets">
+                      <dt>You get</dt>
+                      <dd>{usd(credit)} of credit</dd>
+                    </div>
+                  ) : null}
                 </dl>
               </div>
             );

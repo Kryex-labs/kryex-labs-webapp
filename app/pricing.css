@@ -240,7 +240,9 @@
 }
 .pricing-pass-parts dt { margin: 0; }
 .pricing-pass-parts dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pricing-pass-parts > .pricing-pass-total { border-bottom: 0; color: var(--text-1); font-weight: 600; }
+.pricing-pass-parts > .pricing-pass-bonus { color: var(--accent); font-weight: 600; }
+.pricing-pass-parts > .pricing-pass-total { color: var(--text-1); font-weight: 600; }
+.pricing-pass-parts > .pricing-pass-gets { border-bottom: 0; color: var(--accent); font-weight: 600; }
 .pricing-pass-links { flex: none; display: flex; gap: 16px; }
 .pricing-pass-links a { font: 500 13.5px/1 var(--font-ui); color: var(--accent); white-space: nowrap; }
 .pricing-pass-links a:hover { color: var(--accent-hover); }

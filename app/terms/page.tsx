@@ -83,7 +83,7 @@ export default function TermsPage() {
                 what each includes are on the <Link href="/pricing#kryex-pass">pricing page</Link>.
               </li>
               <li>
-                Each model call uses credit at that model&apos;s own price: the price Hopscotch bills for its models, or
+                Each model call uses credit at that model&apos;s own price: what its provider charges for it, or
                 Anthropic&apos;s list price for Claude. The app shows what&apos;s left.
               </li>
               <li>
@@ -145,7 +145,7 @@ export default function TermsPage() {
             <h2 id="third-party">7. Other services</h2>
             <p>
               Kryex sends your requests to the model you pick, through that model&apos;s provider: for example
-              Anthropic, or the providers behind Hopscotch. Payments go through Razorpay and PayPal. The site is hosted
+              Anthropic, OpenAI or Google, or a model routing service that connects to them. Payments go through Razorpay and PayPal. The site is hosted
               on Vercel. Its AI assistant runs on Mistral AI, and email goes through Hostinger. The assistant is a
               guide, not advice; verify anything important with us. Each service works under its own terms. The <Link href="/privacy">Privacy Policy</Link> says
               what is shared with each.
