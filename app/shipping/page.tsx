@@ -12,7 +12,7 @@ import { BUSINESS as B, SELLER as S } from "@/lib/business";
 export const metadata: Metadata = pageMeta({
   title: "Shipping and Delivery Policy — Kryex Labs",
   description:
-    "Kryex Pass is delivered online, to your Kryex account, within moments of payment. Nothing is shipped.",
+    "Kryex Labs sells digital products only. Kryex Pass and Claude credit are delivered electronically to the customer's Kryex account on payment confirmation.",
   path: "/shipping",
   kicker: "Legal",
 });
@@ -27,64 +27,64 @@ export default function ShippingPage() {
             icon={I.List}
             kicker="Legal"
             title="Shipping and Delivery Policy"
-            lede={`Last updated ${B.updated}. Everything Kryex Labs sells is digital. Nothing is shipped, and there are no shipping charges.`}
+            lede={`Last updated ${B.updated}. This policy describes how Kryex Labs delivers its products.`}
           />
 
           <div className="docs-content">
-            <h2 id="what">1. What is delivered</h2>
-            <ul>
-              <li>
-                <strong>Kryex Pass and Claude credit:</strong> prepaid credit for using AI models inside the Kryex app.
-                It&apos;s added to the Kryex account you were signed in to when you bought it.
-              </li>
-              <li>
-                <strong>Kryex Code:</strong> free to <Link href="/download">download</Link> and to use on the{" "}
-                <Link href="/web">web</Link>.
-              </li>
-            </ul>
-
-            <h2 id="when">2. When it arrives</h2>
-            <ul>
-              <li>
-                The credit is added as soon as Razorpay confirms your payment. That&apos;s usually within a minute.
-              </li>
-              <li>
-                When you come back from the payment page, it says &quot;Payment received&quot; and shows your balance.
-              </li>
-              <li>
-                In the Kryex app, the pass&apos;s models appear in your model list under &quot;Kryex Pass&quot;, on
-                every device you sign in to. What&apos;s left is shown in Settings › Models.
-              </li>
-              <li>
-                Sometimes a bank takes longer to confirm a payment. The return page then says it&apos;s still
-                confirming and checks again by itself.
-              </li>
-            </ul>
-
-            <h2 id="late">3. If it doesn&apos;t arrive</h2>
+            <h2 id="digital">1. Digital delivery</h2>
             <p>
-              If money left your account but the credit isn&apos;t on your Kryex account within an hour, email{" "}
-              <a href={`mailto:${B.email}`}>{B.email}</a>. Send it from your Kryex account&apos;s email address and
-              include the Razorpay payment ID (it starts with <code>pay_</code>). We reply within {B.replyHours} hours.
-              If we can&apos;t add the credit within {B.deliveryHours} hours, we refund you in full (see the{" "}
-              <Link href="/refunds">Refund and Cancellation Policy</Link>).
+              Kryex Labs sells digital products only. No physical goods are shipped, and no shipping or handling charges
+              apply.
             </p>
 
-            <h2 id="where">4. Where we sell</h2>
+            <h2 id="method">2. Delivery method</h2>
             <ul>
-              <li>In India, you can pay with UPI, Indian cards and netbanking.</li>
               <li>
-                Outside India, you can pay with PayPal where it&apos;s offered on the payment page. PayPal shows the
-                amount in your own currency.
+                <strong>Kryex Pass and Claude credit</strong> are delivered electronically to the Kryex account used to
+                make the purchase.
               </li>
-              <li>The credit works the same wherever you are.</li>
+              <li>
+                <strong>Kryex Code</strong> is available free of charge for <Link href="/download">download</Link> and
+                on the <Link href="/web">web</Link>.
+              </li>
             </ul>
 
-            <h2 id="contact">5. Contact</h2>
+            <h2 id="timeline">3. Delivery timeline</h2>
+            <ul>
+              <li>
+                Credit is added to the customer&apos;s account immediately after Razorpay confirms the payment, normally
+                within minutes.
+              </li>
+              <li>
+                A confirmation page is shown on completion of payment. The credit is then available in the Kryex app on
+                every device signed in to the account, and the balance is shown under Settings › Models.
+              </li>
+              <li>
+                Where the customer&apos;s bank takes longer to confirm a payment, delivery is completed once
+                confirmation is received, and in any case within {B.deliveryHours} hours.
+              </li>
+            </ul>
+
+            <h2 id="issues">4. Delivery issues</h2>
             <p>
-              {S.who}
-              {S.address ? `, ${S.address}` : ""}. Email: <a href={`mailto:${B.email}`}>{B.email}</a>.
-              {S.phone ? ` Phone: ${S.phone}.` : ""}
+              If credit has not been received within {B.deliveryHours} hours of a successful payment, write to{" "}
+              <a href={`mailto:${B.email}`}>{B.email}</a> from the email address registered to the Kryex account,
+              quoting the Razorpay payment ID (beginning <code>pay_</code>). Kryex Labs responds within{" "}
+              {B.replyHours} hours. Undelivered orders are resolved as set out in the{" "}
+              <Link href="/refunds">Cancellation and Refund Policy</Link>.
+            </p>
+
+            <h2 id="area">5. Service area</h2>
+            <ul>
+              <li>India: payment by UPI, debit and credit cards, and netbanking.</li>
+              <li>International: payment by PayPal, where offered on the payment page.</li>
+            </ul>
+
+            <h2 id="contact">6. Contact</h2>
+            <p>
+              {S.entity}
+              {S.address ? `, ${S.address}` : ""}. Email: <a href={`mailto:${B.email}`}>{B.email}</a>
+              {S.phone ? `. Phone: ${S.phone}` : ""}.
             </p>
           </div>
         </div>

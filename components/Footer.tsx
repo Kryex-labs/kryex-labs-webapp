@@ -183,7 +183,7 @@ export default function Footer() {
             <ul>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms">Terms of Service</Link></li>
-              <li><Link href="/refunds">Refunds &amp; Cancellation</Link></li>
+              <li><Link href="/refunds">Cancellation &amp; Refunds</Link></li>
               <li><Link href="/shipping">Shipping &amp; Delivery</Link></li>
               <li><Link href="/legal/eula">License Agreement</Link></li>
               <li><Link href="/security/disclosure">Security Disclosure</Link></li>

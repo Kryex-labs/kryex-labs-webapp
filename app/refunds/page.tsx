@@ -10,9 +10,9 @@ import * as I from "@/components/Icons";
 import { BUSINESS as B, SELLER as S } from "@/lib/business";
 
 export const metadata: Metadata = pageMeta({
-  title: "Refund and Cancellation Policy — Kryex Labs",
+  title: "Cancellation and Refund Policy — Kryex Labs",
   description:
-    "Untouched Kryex Pass credit is refunded within 24 hours of buying; mistakes on our side are always refunded. How to cancel, and how long a refund takes.",
+    "Cancellation and refund terms for Kryex Pass and Claude credit purchased from Kryex Labs: one-time payments, final sale, and how duplicate or undelivered payments are resolved.",
   path: "/refunds",
   kicker: "Legal",
 });
@@ -26,145 +26,95 @@ export default function RefundsPage() {
           <DocsPageHead
             icon={I.List}
             kicker="Legal"
-            title="Refund and Cancellation Policy"
-            lede={`Last updated ${B.updated}. This covers Kryex Pass and Claude credit bought from Kryex Labs. Kryex Code itself is free and has nothing to refund.`}
+            title="Cancellation and Refund Policy"
+            lede={`Last updated ${B.updated}. This policy applies to all purchases of Kryex Pass and Claude credit made through kryexlabs.com and the Kryex app.`}
           />
 
           <div className="docs-content">
-            <h2 id="summary">1. In short</h2>
-            <ul>
-              <li>
-                Bought by mistake? If you haven&apos;t used any of the credit, ask within {B.refundHours} hours of buying
-                and we refund the full price.
-              </li>
-              <li>
-                After that, or once you&apos;ve started using it, credit can&apos;t be refunded. It never expires, so it
-                stays yours to use.
-              </li>
-              <li>Charged twice, or charged with no credit on your account? We always refund you, at any time.</li>
-              <li>There&apos;s no subscription and nothing renews, so there&apos;s nothing to cancel later.</li>
-              <li>
-                Write to <a href={`mailto:${B.email}`}>{B.email}</a>. We reply within {B.replyHours} hours.
-              </li>
-            </ul>
-
-            <h2 id="what-you-buy">2. What you buy</h2>
+            <h2 id="overview">1. Overview</h2>
             <p>
-              Kryex Pass is prepaid credit for using AI models inside the Kryex app. You pay once. The credit is added to
-              your Kryex account, and each model call uses up a little of it. The credit never expires. The packs and
-              prices are on the <Link href="/pricing#kryex-pass">pricing page</Link>.
+              Kryex Pass and Claude credit are digital products: prepaid credit for using AI models in the Kryex app,
+              delivered to the customer&apos;s Kryex account on payment. Every purchase is a one-time payment. Kryex
+              Labs does not sell subscriptions and does not charge customers on a recurring basis. Packs and prices are
+              listed on the <Link href="/pricing#kryex-pass">pricing page</Link>.
             </p>
 
-            <h2 id="cancel">3. Cancelling an order</h2>
+            <h2 id="cancellation">2. Cancellation</h2>
             <ul>
               <li>
-                <strong>Before you pay:</strong> close the payment page. Nothing is charged. The payment link stops
-                working by itself after 16 minutes.
+                An order may be cancelled at any time before payment is completed, by closing the payment page. No
+                amount is charged. Unpaid payment links expire automatically after {B.linkMinutes} minutes.
               </li>
               <li>
-                <strong>After you pay:</strong> the credit is on your account within moments (see the{" "}
-                <Link href="/shipping">Shipping and Delivery Policy</Link>). To undo a purchase you haven&apos;t used,
-                ask for a refund within {B.refundHours} hours, as described below.
-              </li>
-              <li>
-                <strong>Nothing renews:</strong> every purchase is a single payment. Kryex Labs never charges you again
-                unless you buy again.
+                Once payment is completed and the credit has been added to the customer&apos;s account, the order
+                cannot be cancelled.
               </li>
             </ul>
 
-            <h2 id="refunds">4. When we refund</h2>
-            <h3>Within {B.refundHours} hours of buying, with the credit untouched</h3>
-            <ul>
-              <li>We refund the full price, for any reason.</li>
-              <li>
-                Kryex Pass + Claude: if you&apos;ve used one part but not the other, we refund the untouched part. That
-                is $11 of the price for the 500+ models credit, or $5 for the Claude credit.
-              </li>
-              <li>The refunded credit is removed from your account when the refund is made.</li>
-            </ul>
-            <h3>At any time</h3>
-            <ul>
-              <li>You were charged more than once for the same purchase. We refund the extra payment in full.</li>
-              <li>
-                You were charged but the credit never reached your account, and we can&apos;t add it within{" "}
-                {B.deliveryHours} hours of hearing from you. We refund in full, or add the credit if you&apos;d rather
-                have it.
-              </li>
-              <li>
-                Kryex Labs stops offering Kryex Pass, or closes your account without you breaking our{" "}
-                <Link href="/terms">Terms</Link>. We refund the share of the price that matches your unused credit.
-              </li>
-              <li>
-                Pass calls fail because of a problem on our side. We put back the credit those calls used.
-              </li>
-            </ul>
-            <h3>When we don&apos;t refund</h3>
-            <ul>
-              <li>Credit you&apos;ve started using, and credit more than {B.refundHours} hours after you bought it.</li>
-              <li>
-                Unused credit on an account closed for fraud or for breaking our <Link href="/terms">Terms</Link>.
-              </li>
-              <li>
-                A model answering badly, or a provider changing or retiring a model you used.
-              </li>
-            </ul>
-            <p>Nothing in this policy takes away a right to a refund that the law where you live gives you.</p>
-
-            <h2 id="how">5. How to ask for a refund</h2>
+            <h2 id="refunds">3. Refunds</h2>
+            <p>
+              All purchases are final. Credit, whether used or unused, is non-refundable, except in the following
+              cases:
+            </p>
             <ol>
               <li>
-                Email <a href={`mailto:${B.email}`}>{B.email}</a> from the email address of your Kryex account.
+                <strong>Duplicate payment.</strong> Where a customer is charged more than once for the same order, the
+                duplicate amount is refunded in full.
               </li>
               <li>
-                Include the Razorpay payment ID from your receipt (it starts with <code>pay_</code>) and a line saying why
-                you want the refund.
+                <strong>Failed delivery.</strong> Where a payment succeeds but the credit is not added to the
+                customer&apos;s account within {B.deliveryHours} hours of the customer reporting it, Kryex Labs will,
+                at the customer&apos;s choice, add the credit or refund the payment in full.
               </li>
               <li>
-                We reply within {B.replyHours} hours. If a refund is due, we start it within {B.refundStartDays} working
-                days.
+                <strong>Where required by law.</strong> Where a refund is required under applicable law.
               </li>
             </ol>
 
-            <h2 id="timing">6. How you get the money back</h2>
+            <h2 id="request">4. Requesting a refund</h2>
+            <p>
+              To request a refund under section 3, write to <a href={`mailto:${B.email}`}>{B.email}</a> from the email
+              address registered to the Kryex account, quoting the Razorpay payment ID (beginning <code>pay_</code>)
+              and a description of the issue. Kryex Labs responds within {B.replyHours} hours.
+            </p>
+
+            <h2 id="processing">5. Processing</h2>
             <ul>
+              <li>Approved refunds are initiated within {B.refundStartDays} business days of approval.</li>
               <li>
-                Razorpay sends the refund to the card, UPI account, bank account or PayPal account you paid with. We
-                can&apos;t refund to anywhere else.
+                Refunds are made only to the original payment method. Depending on the bank or payment provider, the
+                amount is usually credited within 5–7 business days of initiation.
               </li>
               <li>
-                It usually arrives within 5–7 working days after we start it, depending on your bank. UPI is often
-                faster.
-              </li>
-              <li>
-                We refund in Indian rupees, the currency you were charged in. If you paid through PayPal in another
-                currency, PayPal converts it back. The amount you receive can differ slightly from what you paid,
-                because exchange rates move.
+                Refunds are issued in Indian rupees, the currency of the original charge. For payments made through
+                PayPal, PayPal converts the refund at its prevailing rate.
               </li>
             </ul>
 
-            <h2 id="disputes">7. Please talk to us first</h2>
+            <h2 id="disputes">6. Payment disputes</h2>
             <p>
-              If something&apos;s wrong with a payment, email us before you open a dispute with your bank or PayPal.
-              It&apos;s nearly always faster. If you&apos;re not happy with our answer, write to our grievance officer.
-              Their contact details are on the <Link href="/contact">contact page</Link>.
+              Customers are requested to contact Kryex Labs before raising a dispute or chargeback with their bank or
+              PayPal. Kryex Labs may suspend accounts associated with fraudulent or abusive chargebacks.
             </p>
 
-            <h2 id="seller">8. Who you&apos;re buying from</h2>
+            <h2 id="contact">7. Contact</h2>
             <p>
-              Kryex Pass is sold by {S.who}.{S.address ? ` Address: ${S.address}.` : ""} Email:{" "}
-              <a href={`mailto:${B.email}`}>{B.email}</a>.{S.phone ? ` Phone: ${S.phone}.` : ""}
+              {S.entity}
+              {S.address ? `, ${S.address}` : ""}. Email: <a href={`mailto:${B.email}`}>{B.email}</a>
+              {S.phone ? `. Phone: ${S.phone}` : ""}. Grievances may be raised as described on the{" "}
+              <Link href="/contact">contact page</Link>.
             </p>
 
-            <h2 id="changes">9. Changes to this policy</h2>
+            <h2 id="changes">8. Changes to this policy</h2>
             <p>
-              If this policy changes, the date at the top changes with it. A purchase is always covered by the policy
-              that was in force on the day you paid.
+              Kryex Labs may update this policy from time to time. The date at the top of this page shows when it was
+              last changed. A purchase is governed by the policy in force on the date of payment.
             </p>
           </div>
         </div>
       </main>
       <Footer />
-      <AskAssistant pageLabel="Refund and Cancellation Policy" />
+      <AskAssistant pageLabel="Cancellation and Refund Policy" />
     </>
   );
 }

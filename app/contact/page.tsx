@@ -10,8 +10,8 @@ import * as I from "@/components/Icons";
 import { BUSINESS as B, SELLER as S } from "@/lib/business";
 
 export const metadata: Metadata = pageMeta({
-  title: "Contact — Kryex Labs",
-  description: "How to reach Kryex Labs: support, payments and refunds, grievances, and enterprise.",
+  title: "Contact Us — Kryex Labs",
+  description: "Contact Kryex Labs: customer support, payments, grievance redressal and enterprise sales.",
   path: "/contact",
   kicker: "Contact",
 });
@@ -25,52 +25,53 @@ export default function ContactPage() {
           <DocsPageHead
             icon={I.List}
             kicker="Contact"
-            title="Contact us"
-            lede={`We answer every email within ${B.replyHours} hours, usually much sooner.`}
+            title="Contact Us"
+            lede={`Kryex Labs responds to every enquiry within ${B.replyHours} hours.`}
           />
 
           <div className="docs-content">
-            <h2 id="support">Support, payments and refunds</h2>
+            <h2 id="support">Customer support</h2>
             <ul>
               <li>
                 Email: <a href={`mailto:${B.email}`}>{B.email}</a>
               </li>
               {S.phone ? <li>Phone: {S.phone}</li> : null}
               <li>
-                About a payment? Send it from your Kryex account&apos;s email address and include the Razorpay payment ID
-                (it starts with <code>pay_</code>).
+                For payment enquiries, please write from the email address registered to your Kryex account and quote
+                the Razorpay payment ID (beginning <code>pay_</code>).
               </li>
             </ul>
 
-            <h2 id="business">Business details</h2>
+            <h2 id="business">Business information</h2>
             <ul>
+              <li>{S.entity}</li>
+              <li>{S.address ?? "India"}</li>
               <li>
-                Name: {B.brand}, {S.runBy}
+                Email: <a href={`mailto:${B.email}`}>{B.email}</a>
               </li>
-              {S.address ? <li>Address: {S.address}</li> : <li>Based in India</li>}
             </ul>
 
-            <h2 id="grievance">Grievance officer</h2>
+            <h2 id="grievance">Grievance redressal</h2>
             <p>
-              Not happy with how we handled something? Write to our grievance officer. We confirm we&apos;ve received
-              your complaint within {B.replyHours} hours, and resolve it within one month.
+              In accordance with the Information Technology Act, 2000 and the Consumer Protection (E-Commerce) Rules,
+              2020, complaints may be addressed to the Grievance Officer. Complaints are acknowledged within{" "}
+              {B.replyHours} hours and resolved within one month of receipt.
             </p>
             <ul>
+              {S.officer ? <li>Name: {S.officer}</li> : null}
+              <li>Designation: {B.grievanceTitle}</li>
               <li>
-                {S.officerLine}
-              </li>
-              <li>
-                Email: <a href={`mailto:${B.email}`}>{B.email}</a> (put &quot;Grievance&quot; in the subject)
+                Email: <a href={`mailto:${B.email}`}>{B.email}</a>, with &quot;Grievance&quot; in the subject line
               </li>
               {S.phone ? <li>Phone: {S.phone}</li> : null}
             </ul>
 
-            <h2 id="enterprise">Enterprise</h2>
+            <h2 id="enterprise">Enterprise sales</h2>
             <p>
-              Want Kryex inside your company? <Link href="/demo">Request a demo</Link>.
+              For Kryex deployments within an organisation, <Link href="/demo">request a demo</Link>.
             </p>
 
-            <h2 id="policies">Our policies</h2>
+            <h2 id="policies">Policies</h2>
             <ul>
               <li>
                 <Link href="/terms">Terms of Service</Link>
@@ -79,7 +80,7 @@ export default function ContactPage() {
                 <Link href="/privacy">Privacy Policy</Link>
               </li>
               <li>
-                <Link href="/refunds">Refund and Cancellation Policy</Link>
+                <Link href="/refunds">Cancellation and Refund Policy</Link>
               </li>
               <li>
                 <Link href="/shipping">Shipping and Delivery Policy</Link>
@@ -92,7 +93,7 @@ export default function ContactPage() {
         </div>
       </main>
       <Footer />
-      <AskAssistant pageLabel="Contact" />
+      <AskAssistant pageLabel="Contact Us" />
     </>
   );
 }

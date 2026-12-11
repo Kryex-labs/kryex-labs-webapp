@@ -47,9 +47,8 @@ export default function PrivacyPage() {
               Pass purchases, covered in <a href="#kryex-pass">section 11</a>.
             </p>
             <p>
-              Kryex Labs is {S.runBy}
-              {S.address ? `, ${S.address}` : ""}. That&apos;s who is responsible for your
-              information under this policy.
+              This website and Kryex accounts are operated by {S.entity}
+              {S.address ? `, ${S.address}` : ""}, which is responsible for your information under this policy.
             </p>
 
             <h2 id="what-we-collect">2. What we collect</h2>
@@ -216,25 +215,27 @@ export default function PrivacyPage() {
             <h2 id="kryex-pass">11. Buying Kryex Pass</h2>
             <ul>
               <li>
-                <strong>The payment:</strong> you pay on Razorpay&apos;s payment page (with PayPal, if you choose it).
-                Razorpay and PayPal collect your card, UPI or bank details under their own privacy policies. We never see
-                or store them.
+                <strong>Payment information:</strong> payments are made on Razorpay&apos;s payment page and, where
+                selected, through PayPal. Card, UPI and bank details are collected by Razorpay and PayPal under their own
+                privacy policies. Kryex Labs does not receive or store them.
               </li>
               <li>
-                <strong>What we get:</strong> Razorpay tells us the payment ID, the amount and currency, whether it
-                succeeded, and when. We keep these with your Kryex account and the pack you bought.
+                <strong>Transaction records:</strong> Razorpay provides us with the payment ID, amount, currency, status
+                and time of each payment. These are stored with the Kryex account and the pack purchased.
               </li>
               <li>
-                <strong>Your credit:</strong> to run Kryex Pass we keep your balance and a record of each model call it
-                paid for: the model, the number of tokens, the cost and the time. Never what you asked the model.
+                <strong>Usage records:</strong> to operate Kryex Pass we keep the credit balance and a record of each
+                model request charged to it: the model, the number of tokens, the cost and the time. The content of
+                requests is not recorded.
               </li>
               <li>
-                <strong>When something goes wrong:</strong> when you buy a pass, or a payment or pass call fails, we
-                email ourselves your account&apos;s email address and what happened, so we can help quickly.
+                <strong>Service notifications:</strong> purchases and payment or service errors are reported internally,
+                with the account&apos;s email address, so that issues can be resolved promptly.
               </li>
               <li>
-                <strong>How long we keep it:</strong> purchase records are kept as long as Indian tax and accounting law
-                requires, even after you delete your account. The record of calls is kept while your account is open.
+                <strong>Retention:</strong> transaction records are retained for the period required by applicable tax
+                and accounting law, including after an account is deleted. Usage records are retained while the account
+                is active.
               </li>
             </ul>
 

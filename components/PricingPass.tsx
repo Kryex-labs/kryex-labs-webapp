@@ -1,6 +1,6 @@
 import Link from "next/link";
 import * as I from "./Icons";
-import { BUSINESS, PASS_PACKS, packCredit, packTotal, usd } from "@/lib/business";
+import { PASS_PACKS, packCredit, packTotal, usd } from "@/lib/business";
 
 /* Kryex Pass on the pricing page: the three packs the cloud sells
    (lib/business.ts PASS_PACKS = app/kryex_pass.py PACKS), with how payment
@@ -65,12 +65,10 @@ export default function PricingPass() {
           <p>
             <strong>How you pay</strong>
             <br />
-            The price on each card is the whole price. Nothing is added at checkout, and no tax is charged: Kryex Labs
-            isn&apos;t registered for GST. In India you pay in rupees, at the live exchange rate when you go to pay, with
-            UPI, cards or netbanking. Outside India you pay with PayPal, which shows the same price in your own currency;
-            PayPal or your bank may add its own currency charge. Payments are processed by Razorpay. Credit reaches your
-            Kryex account within moments. Bought by mistake? Untouched credit is refunded within {BUSINESS.refundHours}{" "}
-            hours of buying.
+            The price on each card is the total amount payable; nothing is added at checkout. Payment is made in Indian
+            rupees at the prevailing exchange rate: by UPI, cards or netbanking in India, and by PayPal internationally.
+            Payments are processed securely by Razorpay, and credit is added to your Kryex account as soon as payment is
+            confirmed.
           </p>
           <span className="pricing-pass-links">
             <Link href="/refunds">Refunds</Link>
