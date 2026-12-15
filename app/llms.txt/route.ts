@@ -16,7 +16,7 @@ export function GET() {
   const docs = ALL_DOC_PAGES.map((p) => `- [${p.title}](${SITE_URL}/docs/en/${p.slug})`).join("\n");
   const body = `# Kryex
 
-> Kryex is a secure, self-hosted AI coding agent for enterprises — the agent itself, not a gateway or a policy layer added to other tools — built by Kryex Labs, an enterprise software company. Kryex Code is the coding agent — in the browser at app.kryexlabs.com or as a desktop app for Windows and macOS; Kryex Server authorizes every governed action before it runs and writes a hash-chained audit log; Kryex Admin is the admin console for Kryex Code, where an organization decides who can do what, on which system, with which model. Enterprise deployments run in your VPC or fully air-gapped.
+> Kryex is a secure, self-hosted AI coding agent for enterprises — the agent itself, not a gateway or a policy layer added to other tools — built by Kryex Labs, an enterprise software company. Kryex Code is the coding agent, a desktop app for Windows and macOS (Kryex Chat is also in the browser at app.kryexlabs.com); Kryex Server authorizes every governed action before it runs and writes a hash-chained audit log; Kryex Admin is the admin console for Kryex Code, where an organization decides who can do what, on which system, with which model. Enterprise deployments run in your VPC or fully air-gapped.
 
 Key facts:
 - Kryex Code plans, edits code, runs commands, drives a browser, delegates to subagents and remembers the project, on the model you choose.
@@ -25,11 +25,11 @@ Key facts:
 - Admins set Allow, Ask or Block per shell command category (plus custom rules) for every developer's agent. For every model call through Kryex Server, each proposed command is checked there, so a blocked one never reaches the laptop; Ask rules hold under a signed device policy, even offline. Limits: personal API keys and local models don't pass through the server; turning the terminal off is the only absolute guarantee.
 - MCP tools stay quarantined until an admin approves them; a tool whose definition changes is re-quarantined.
 - Models: bring your own model and start working — your own key for 20+ providers or run local models with Ollama or LM Studio. Enterprise runs only the models you connect, inside your walls.
-- Platforms: the web (app.kryexlabs.com — nothing to install; sign in with Google, GitHub or email; each person gets a private cloud machine; not part of Enterprise), Windows 10/11 (64-bit) and macOS (one universal app for Apple Silicon and Intel). No Linux build.
+- Platforms: Kryex Code runs on Windows 10/11 (64-bit) and macOS (one universal app for Apple Silicon and Intel). No Linux build. Kryex Chat also runs in the browser at app.kryexlabs.com (nothing to install; sign in with Google, GitHub or email; not part of Enterprise). Coding on the web ended on 16 December 2026.
 
 ## Product
-- [Try Kryex Code in your browser](https://app.kryexlabs.com/)
-- [Kryex Code on the web](${SITE_URL}/web)
+- [Chat with Kryex in your browser](https://app.kryexlabs.com/)
+- [Kryex on the web](${SITE_URL}/web)
 - [Kryex Code — governed AI coding agent](${SITE_URL}/kryex-code)
 - [Kryex Admin — the admin console for Kryex Code](${SITE_URL}/kryex-admin)
 - [Security](${SITE_URL}/security)

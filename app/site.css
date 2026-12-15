@@ -187,12 +187,13 @@
 .nav-mega-foot-link:hover .ico { transform: translateX(2px); }
 
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-/* Individual nav: "Download" is a quiet text link beside the main "Try Kryex Code" button. */
+/* Individual nav: "Open Chat" is a quiet text link beside the main "Download" button. */
 .nav-dl {
   font-size: 14px; color: var(--text-2); text-decoration: none; padding: 0 6px;
   transition: color var(--dur-2) var(--ease-out);
 }
 .nav-dl:hover { color: var(--text-1); }
+.nav-right .nav-chat-phone, .hero-ctas .hero-try-phone { display: none; }
 
 .theme-toggle {
   width: 34px; height: 34px; flex: none;
@@ -3082,6 +3083,10 @@ body.ask-resizing { transition: none; cursor: col-resize; user-select: none; }
 /* Phones can't run the desktop app: one clear way in, the browser. Download stays in the menu and on /download. */
 @media (max-width: 640px) {
   .hero-ctas .hero-dl { display: none; }
+  .nav-right .nav-get { display: none; }
+  .nav-right .nav-chat-phone { display: inline-flex; }
+  .hero-ctas .hero-try.btn-outline { display: none; }
+  .hero-ctas .hero-try-phone { display: inline-flex; }
 }
 
 /* Analytics cookie choice (components/AnalyticsConsent): asked first in the EU / EEA, the UK and Switzerland.

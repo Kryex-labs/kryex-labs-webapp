@@ -1,6 +1,5 @@
 import Link from "next/link";
 import * as I from "./Icons";
-import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 /* ═══════════════════════════════════════════════════════════════════════
    Individual home → three ways to run Kryex Code on your own machine.
@@ -13,7 +12,7 @@ export default function IndividualPlans() {
     <section className="ipl" id="plans">
       <div className="wrap">
         <h2 className="ipl-h2">
-          Three ways to use Kryex Code. <span className="ipl-muted">In your browser or on your desktop.</span>
+          Three ways to use Kryex Code. <span className="ipl-muted">On your own computer.</span>
         </h2>
 
         <div className="ipl-grid">
@@ -23,9 +22,9 @@ export default function IndividualPlans() {
             <p>
               The full Kryex Code app. Bring your own model and start working.
             </p>
-            <a className="ipl-link" href={WEB_APP_URL}>
-              {TRY_LABEL} <I.ArrowRight className="ico" />
-            </a>
+            <Link className="ipl-link" href="/download">
+              Download Kryex Code <I.ArrowRight className="ico" />
+            </Link>
           </article>
 
           <article className="ipl-card">

@@ -8,7 +8,7 @@ import MobileNav from "./MobileNav";
 import NavMegaMenu from "./NavMegaMenu";
 import EditionSwitch from "./EditionSwitch";
 import { PRODUCT_MENU, SECURITY_MENU, DOCS_MENU, RESOURCES_MENU } from "@/lib/nav-data";
-import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
+import { WEB_APP_URL } from "@/lib/web-app";
 import { pageEdition, rememberEdition, rememberedEdition, type Edition } from "@/lib/edition";
 
 /* Three items carry a real mega-menu (enough actual content underneath
@@ -126,8 +126,10 @@ export default function Nav() {
             <Link className="btn btn-primary" href="/demo">Request a demo</Link>
           ) : (
             <>
-              <Link className="nav-dl" href="/download">Download</Link>
-              <a className="btn btn-primary" href={WEB_APP_URL}>{TRY_LABEL}</a>
+              <a className="nav-dl" href={WEB_APP_URL}>Open Chat</a>
+              {/* a phone can't run the desktop app: Chat is its button (site.css) */}
+              <a className="btn btn-primary nav-chat-phone" href={WEB_APP_URL}>Open Chat</a>
+              <Link className="btn btn-primary nav-get" href="/download">Download</Link>
             </>
           )}
           <button

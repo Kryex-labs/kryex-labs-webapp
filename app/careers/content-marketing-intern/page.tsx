@@ -38,8 +38,8 @@ export default function ContentInternPage() {
               <h2>About Kryex</h2>
               <p>
                 Kryex Labs builds Kryex Code, an AI coding agent. You describe what you want built, and it reads your
-                project, writes the code, runs it and checks it: on your computer, on a Kryex cloud machine at
-                app.kryexlabs.com, or self-hosted inside a company. It works with Claude, GPT, Gemini and other models,
+                project, writes the code, runs it and checks it: on your computer, or self-hosted inside a
+                company. It works with Claude, GPT, Gemini and other models,
                 has plugins, and connects to tools like GitHub, Jira and Notion.
               </p>
             </section>
@@ -100,8 +100,7 @@ export default function ContentInternPage() {
               One task, no cover letter.
             </p>
             <ol className="careers-task">
-              <li>Try Kryex Code free: <a href="https://www.kryexlabs.com/download">download it</a> or use{" "}
-                <a href="https://app.kryexlabs.com">app.kryexlabs.com</a>.</li>
+              <li>Try Kryex Code free: <a href="https://www.kryexlabs.com/download">download it</a> for Windows or Mac.</li>
               <li>Write a LinkedIn post about what you tried. Publish it or send it as a draft, your choice.</li>
               <li>Apply below with that post, your LinkedIn profile and your resume.</li>
             </ol>

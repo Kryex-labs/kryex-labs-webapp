@@ -14,9 +14,9 @@ import * as BI from "@/components/BrandIcons";
 import { WEB_APP_URL, TRY_LABEL } from "@/lib/web-app";
 
 export const metadata: Metadata = pageMeta({
-  title: "Kryex Code — AI Coding Agent in Your Browser, on Windows and macOS",
+  title: "Kryex Code — AI Coding Agent for Windows and macOS",
   description:
-    "An AI coding agent that plans, edits, runs commands, drives a browser and delegates to subagents on any model. Try it free in your browser at app.kryexlabs.com, or download it for Windows and macOS.",
+    "An AI coding agent that plans, edits, runs commands, drives a browser and delegates to subagents on any model. Download it free for Windows and macOS.",
   path: "/kryex-code",
   card: "The coding agent your security team will approve.",
   kicker: "Kryex Code",
@@ -64,7 +64,7 @@ export default function KryexCodePage() {
         <header className="pd-hero">
           <div className="wrap">
             <div className="pd-hero-head">
-              <span className="pd-kicker"><I.Terminal className="ico" />Kryex Code · browser, Windows and Mac</span>
+              <span className="pd-kicker"><I.Terminal className="ico" />Kryex Code · Windows and Mac</span>
               <h1>
                 The coding agent your security team will approve.{" "}
                 <span className="pd-muted">Full power on the desktop, governed on every call.</span>
@@ -75,11 +75,7 @@ export default function KryexCodePage() {
                 that touches a governed system is checked on the server before it runs.
               </p>
               <div className="pd-ctas">
-                <a className="btn btn-primary" href={WEB_APP_URL}>
-                  {TRY_LABEL}
-                  <I.ArrowRight className="ico" />
-                </a>
-                <Link className="btn btn-outline" href="/download#windows">
+                <Link className="btn btn-primary" href="/download#windows">
                   <BI.WindowsColor className="hero-platform-ico" />
                   Download for Windows
                 </Link>
@@ -88,7 +84,7 @@ export default function KryexCodePage() {
                   Download for Mac
                 </Link>
               </div>
-              <p className="pd-note">Opens in your browser — nothing to install. Bring your own model and start working.</p>
+              <p className="pd-note">Free. Bring your own model and start working. Just want to ask something? <a href={WEB_APP_URL}>{TRY_LABEL}</a>.</p>
             </div>
             <div className="pd-stage">
               <KryexCodeLive />
@@ -200,13 +196,13 @@ export default function KryexCodePage() {
           <div className="wrap">
             <div className="pd-head">
               <span className="pd-eyebrow">Platforms</span>
-              <h2 className="pd-h2">In your browser, or on your desktop. <span className="pd-muted">The same Kryex Code.</span></h2>
+              <h2 className="pd-h2">Code on your computer. <span className="pd-muted">Chat anywhere.</span></h2>
             </div>
             <div className="pd-grid four">
               <a className="pd-cell" href={WEB_APP_URL}>
                 <I.Globe className="ico pd-cell-ico" />
                 <span className="pd-cell-t">In your browser</span>
-                <span className="pd-cell-d">Open app.kryexlabs.com and sign in — nothing to install. Your work runs on your own private cloud machine and stays there until you delete it.</span>
+                <span className="pd-cell-d">Chat with Kryex at app.kryexlabs.com from any computer or phone. The same chats are in the desktop app.</span>
               </a>
               <div className="pd-cell">
                 <BI.WindowsColor className="pd-cell-ico" />
@@ -229,16 +225,16 @@ export default function KryexCodePage() {
 
         <section className="pd-close">
           <div className="wrap">
-            <h2 className="pd-h2">Try it now. <span className="pd-muted">Free, in your browser.</span></h2>
+            <h2 className="pd-h2">Try it now. <span className="pd-muted">Free, on your computer.</span></h2>
             <div className="pd-ctas">
-              <a className="btn btn-primary" href={WEB_APP_URL}>
-                {TRY_LABEL}
-                <I.ArrowRight className="ico" />
-              </a>
-              <Link className="btn btn-outline" href="/download">
+              <Link className="btn btn-primary" href="/download">
                 <I.Download className="ico" />
                 Download for Windows or Mac
               </Link>
+              <a className="btn btn-outline" href={WEB_APP_URL}>
+                {TRY_LABEL}
+                <I.ArrowRight className="ico" />
+              </a>
             </div>
             <p className="pd-note"><Link href="/enterprise">Kryex for a team or a regulated company →</Link></p>
           </div>

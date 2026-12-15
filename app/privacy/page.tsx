@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             icon={I.Lock}
             kicker="Legal"
             title="Privacy Policy"
-            lede="Last updated 11 December 2026. This covers kryexlabs.com — this website — Kryex Code on the web at app.kryexlabs.com (section 10), and buying Kryex Pass (section 11). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
+            lede="Last updated 11 December 2026. This covers kryexlabs.com — this website — Kryex on the web at app.kryexlabs.com (section 10), and buying Kryex Pass (section 11). Beyond that, it does not cover Kryex Code, the product: in a self-hosted deployment, your data runs inside your own infrastructure and Kryex Labs never receives it. That distinction is the whole point of what we build, so it's worth stating here too, not just in the pitch."
           />
 
           <div className="docs-content">
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
               govern how Kryex Code — the product — handles your organization&apos;s code, data,
               or credentials once you deploy it; that is governed by your own infrastructure&apos;s
               security boundary and, once you&apos;re a customer, by a separate agreement. The
-              exceptions are Kryex Code on the web, covered in <a href="#kryex-code-web">section 10</a>, and Kryex
+              exceptions are Kryex on the web, covered in <a href="#kryex-code-web">section 10</a>, and Kryex
               Pass purchases, covered in <a href="#kryex-pass">section 11</a>.
             </p>
             <p>
@@ -200,16 +200,20 @@ export default function PrivacyPage() {
               don&apos;t knowingly collect information from anyone under 16.
             </p>
 
-            <h2 id="kryex-code-web">10. Kryex Code on the web</h2>
+            <h2 id="kryex-code-web">10. Kryex on the web</h2>
             <p>
-              Kryex Code on the web (app.kryexlabs.com). When you use Kryex Code in your browser, your sessions
-              and files are kept on the private disk of your own cloud machine, not in a shared database. So that
-              the Kryex Code desktop app can list your cloud sessions without starting that machine, Kryex Cloud
-              keeps a short list of them: each session&apos;s title, whether it&apos;s a Chat or a Code session, its
-              GitHub repository name, and when it was last updated. Never the conversation itself. We also keep
-              the computers you&apos;ve allowed to open your cloud machine (their name, platform and last IP
-              address), and a security log of when they connected. The session list and your allowed computers
-              are deleted when you delete your account, and you can remove an allowed computer at any time.
+              When you chat with Kryex in your browser (app.kryexlabs.com) or in the Chat tab of the desktop app,
+              your chats are kept in your Kryex account on Kryex Cloud, so that they are the same on every device.
+              They stay there until you delete them.
+            </p>
+            <p>
+              Coding sessions on the web ended on 16 December 2026. If you used them, your projects and
+              conversations are kept in your own private folder in our cloud storage so that you can download them
+              (app.kryexlabs.com, Code). Kryex Cloud also still holds the short list of those sessions (title, Chat or
+              Code, GitHub repository name, when it was last updated), the computers you allowed to open them (name,
+              platform and last IP address), and a security log of when they connected. To have your files deleted,
+              write to us from your account&apos;s email address; the list and the allowed computers are deleted when
+              you delete your account.
             </p>
 
             <h2 id="kryex-pass">11. Buying Kryex Pass</h2>

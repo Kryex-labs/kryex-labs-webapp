@@ -257,10 +257,10 @@ export default function DownloadPanel({
               <PlatformCard release={releases[other]} recommended={false} index={1} />
             </div>
 
-            {/* Can't or don't want to install (a work laptop, a Chromebook, a phone)? The same Kryex Code in the browser. */}
+            {/* Can't or don't want to install (a work laptop, a Chromebook, a phone)? Chat, in the browser. */}
             <a className="dl-web" href={WEB_APP_URL}>
               <span className="dl-web-text">
-                <strong>No install needed.</strong> The same Kryex Code runs in your browser — sign in and start.
+                <strong>Just want to chat?</strong> Kryex Chat runs in your browser, with nothing to install.
               </span>
               <span className="dl-web-go">{TRY_LABEL} →</span>
             </a>

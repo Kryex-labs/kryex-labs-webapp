@@ -125,16 +125,12 @@ export default function Hero() {
           </p>
 
           <div className="hero-ctas" ref={ctaRef}>
-            {/* The way in for everyone: the same Kryex Code in the browser, nothing to install. The desktop
-                downloads stay right beside it for people who want it on their own machine. */}
-            <a className="btn btn-primary hero-try" href={WEB_APP_URL}>
-              {TRY_LABEL}
-              <I.ArrowRight className="ico" />
-            </a>
-            {PLATFORMS.map(({ id, label, tag, icon: Icon }) => (
+            {/* Kryex Code is the desktop app: the downloads come first. The browser is Chat, for a first look or a
+                computer you can't install on. */}
+            {PLATFORMS.map(({ id, label, tag, icon: Icon }, i) => (
               <Link
                 key={id}
-                className="btn btn-outline hero-dl"
+                className={`btn ${i ? "btn-outline" : "btn-primary"} hero-dl`}
                 href={`/download#${id}`}
               >
                 <Icon className="hero-platform-ico" />
@@ -142,10 +138,18 @@ export default function Hero() {
                 {tag && <span className="hero-platform-tag">{tag}</span>}
               </Link>
             ))}
+            <a className="btn btn-outline hero-try" href={WEB_APP_URL}>
+              {TRY_LABEL}
+              <I.ArrowRight className="ico" />
+            </a>
+            <a className="btn btn-primary hero-try-phone" href={WEB_APP_URL}>
+              {TRY_LABEL}
+              <I.ArrowRight className="ico" />
+            </a>
           </div>
 
           <p className="hero-note" ref={noteRef}>
-            <span className="hero-free">Free. Nothing to install. Sign in and start.</span>
+            <span className="hero-free">Free for Windows and Mac.</span>
             Bring your own model and start working — Kryex never marks up your
             provider&apos;s bill.
           </p>
