@@ -37,7 +37,7 @@ export default function TermsPage() {
               {S.entity}
               {S.address ? `, ${S.address}` : ""}. &quot;You&quot; and &quot;customer&quot; refer to any person who
               accesses the website, holds a Kryex account or purchases Kryex Pass. &quot;Credit&quot; means prepaid
-              credit purchased as Kryex Pass or Claude credit.
+              credit purchased as Kryex Pass or Claude models credit.
             </p>
 
             <h2 id="acceptance">2. Acceptance</h2>

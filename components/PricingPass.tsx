@@ -1,6 +1,6 @@
 import Link from "next/link";
 import * as I from "./Icons";
-import { PASS_PACKS, packCredit, packTotal, usd } from "@/lib/business";
+import { PASS_MODELS, PASS_PACKS, packCredit, packTotal, usd } from "@/lib/business";
 
 /* Kryex Pass on the pricing page: the three packs the cloud sells
    (lib/business.ts PASS_PACKS = app/kryex_pass.py PACKS), with how payment
@@ -17,8 +17,8 @@ export default function PricingPass() {
           <span className="pricing-tier">Kryex Pass</span>
           <h2>Prepaid credit for models in Kryex</h2>
           <p>
-            Pay once. Use it on any of 500+ models in the Kryex app, at each model&apos;s own price. No API keys, and no
-            account with each provider. It never expires.
+            Pay once. Use it on {PASS_MODELS} in the Kryex app, and Claude models on the Claude credit, at each
+            model&apos;s list price. No API keys, and no account with each provider. It never expires.
           </p>
         </div>
 

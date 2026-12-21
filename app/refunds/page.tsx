@@ -12,7 +12,7 @@ import { BUSINESS as B, SELLER as S } from "@/lib/business";
 export const metadata: Metadata = pageMeta({
   title: "Cancellation and Refund Policy — Kryex Labs",
   description:
-    "Cancellation and refund terms for Kryex Pass and Claude credit purchased from Kryex Labs: one-time payments, final sale, and how duplicate or undelivered payments are resolved.",
+    "Cancellation and refund terms for Kryex Pass and Claude models credit purchased from Kryex Labs: one-time payments, final sale, and how duplicate or undelivered payments are resolved.",
   path: "/refunds",
   kicker: "Legal",
 });
@@ -27,13 +27,13 @@ export default function RefundsPage() {
             icon={I.List}
             kicker="Legal"
             title="Cancellation and Refund Policy"
-            lede={`Last updated ${B.updated}. This policy applies to all purchases of Kryex Pass and Claude credit made through kryexlabs.com and the Kryex app.`}
+            lede={`Last updated ${B.updated}. This policy applies to all purchases of Kryex Pass and Claude models credit made through kryexlabs.com and the Kryex app.`}
           />
 
           <div className="docs-content">
             <h2 id="overview">1. Overview</h2>
             <p>
-              Kryex Pass and Claude credit are digital products: prepaid credit for using AI models in the Kryex app,
+              Kryex Pass and Claude models credit are digital products: prepaid credit for using AI models in the Kryex app,
               delivered to the customer&apos;s Kryex account on payment. Every purchase is a one-time payment. Kryex
               Labs does not sell subscriptions and does not charge customers on a recurring basis. Packs and prices are
               listed on the <Link href="/pricing#kryex-pass">pricing page</Link>.

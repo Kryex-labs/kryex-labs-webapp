@@ -12,7 +12,7 @@ import { BUSINESS as B, SELLER as S } from "@/lib/business";
 export const metadata: Metadata = pageMeta({
   title: "Shipping and Delivery Policy — Kryex Labs",
   description:
-    "Kryex Labs sells digital products only. Kryex Pass and Claude credit are delivered electronically to the customer's Kryex account on payment confirmation.",
+    "Kryex Labs sells digital products only. Kryex Pass and Claude models credit are delivered electronically to the customer's Kryex account on payment confirmation.",
   path: "/shipping",
   kicker: "Legal",
 });
@@ -40,7 +40,7 @@ export default function ShippingPage() {
             <h2 id="method">2. Delivery method</h2>
             <ul>
               <li>
-                <strong>Kryex Pass and Claude credit</strong> are delivered electronically to the Kryex account used to
+                <strong>Kryex Pass and Claude models credit</strong> are delivered electronically to the Kryex account used to
                 make the purchase.
               </li>
               <li>
