@@ -27,7 +27,7 @@ export default function TermsPage() {
             icon={I.List}
             kicker="Legal"
             title="Terms of Service"
-            lede={`Last updated ${B.updated}. These Terms govern access to kryexlabs.com, the use of Kryex accounts and the purchase of Kryex Pass. Kryex Code is also subject to its License Agreement. Enterprise deployments are governed by a separate written agreement.`}
+            lede={`Last updated 26 December 2026. These Terms govern access to kryexlabs.com, the use of Kryex accounts and the purchase of Kryex Pass. Kryex Code is also subject to its License Agreement. Enterprise deployments are governed by a separate written agreement.`}
           />
 
           <div className="docs-content">
@@ -131,7 +131,11 @@ export default function TermsPage() {
             <h2 id="ip">6. Intellectual property</h2>
             <p>
               The website&apos;s content, including its design, text and the Kryex name and mark, belongs to Kryex Labs.
-              You may link to the website and quote it with attribution. You may not copy the website, its design or
+              You may link to the website and quote it with attribution. The source code in our
+              public GitHub projects, including this website&apos;s code, is licensed under the GNU Affero General
+              Public License, version 3.0. You may copy, change and share it under that license, and nothing in these
+              Terms or the License Agreement limits that. The license does not cover the Kryex name or mark.
+              Otherwise, you may not copy the website, its design or
               its product screens. Third-party product, brand and model names (including Anthropic, OpenAI, Google and
               Mistral) belong to their respective owners and are used only to describe compatibility with Kryex. Their
               use does not imply any partnership or endorsement.
